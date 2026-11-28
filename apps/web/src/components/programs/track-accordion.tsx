@@ -1,31 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowRight,
-  Briefcase,
-  Compass,
-  GraduationCap,
-  Languages,
-  Plus,
-  Target,
-} from "lucide-react";
+import { ArrowRight, Compass, GraduationCap, Languages, Plus } from "lucide-react";
 
 const tracks = [
-  {
-    label: "Study abroad",
-    desc: "Visa prep, university applications and documentation for the US, Canada and beyond.",
-    icon: GraduationCap,
-    bg: "var(--blue-bg)",
-    fg: "#2F5FE0",
-  },
-  {
-    label: "Work abroad",
-    desc: "Permits, eligibility and job-search groundwork for international careers.",
-    icon: Briefcase,
-    bg: "var(--mint-bg)",
-    fg: "#188A5D",
-  },
   {
     label: "English",
     desc: "Practical, confident communication for everyday life, interviews and exams.",
@@ -34,11 +12,11 @@ const tracks = [
     fg: "#DB8A2E",
   },
   {
-    label: "Career prep",
-    desc: "Interview frameworks, mock questions and professional delivery.",
-    icon: Target,
-    bg: "var(--lav-bg)",
-    fg: "#6B4CE0",
+    label: "IELTS",
+    desc: "Exam-focused lessons and mock tests across all four skills.",
+    icon: GraduationCap,
+    bg: "var(--mint-bg)",
+    fg: "#188A5D",
   },
 ];
 

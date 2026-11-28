@@ -16,19 +16,19 @@ export const metadata: Metadata = {
 const included = [
   {
     title: "Self-paced video lessons",
-    desc: "Bite-sized, expert-led modules built around real applications — learn on your own schedule.",
+    desc: "Short, expert-led lessons you can follow at your own pace.",
   },
   {
-    title: "Real documents & templates",
-    desc: "Every course ships with the actual forms, checklists and templates you'll need along the way.",
+    title: "Practice that sticks",
+    desc: "Quizzes, mock tests and step-by-step solutions after every module.",
   },
   {
-    title: "Guided start to finish",
-    desc: "From eligibility to post-arrival, courses map the entire journey so nothing slips through the cracks.",
+    title: "Companion course books",
+    desc: "Practice alongside each lesson with the included course book.",
   },
   {
-    title: "Support when you need it",
-    desc: "Ask questions and get answers from people who've navigated the same path — and helped others do it.",
+    title: "Live seminars & support",
+    desc: "Ask questions in live seminars and get help from people who've been there.",
   },
 ];
 
@@ -75,7 +75,7 @@ export default async function ProgramsPage() {
                     className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase px-2 py-[3px] rounded-full"
                     style={{ background: "var(--brand-soft)", color: "var(--brand-2)" }}
                   >
-                    4 pathways
+                    2 pathways
                   </span>
                 </div>
 
@@ -83,7 +83,7 @@ export default async function ProgramsPage() {
                   className="font-display font-semibold leading-[1.1] tracking-[-0.02em] text-balance"
                   style={{ fontSize: "clamp(36px,4.4vw,52px)", color: "var(--ink)" }}
                 >
-                  Every step of the journey,{" "}
+                  English and IELTS,{" "}
                   <span
                     style={{
                       background:
@@ -101,8 +101,8 @@ export default async function ProgramsPage() {
                   className="mt-6 max-w-[480px] text-[16.5px] leading-[1.7]"
                   style={{ color: "var(--body)" }}
                 >
-                  Self-paced, practical courses that take you from where you are now to studying,
-                  working and building a life abroad.
+                  Self-paced, practical courses that take you from where you are now to speaking
+                  English confidently or reaching your target IELTS band.
                 </p>
 
                 <div className="flex items-center gap-[18px] mt-9">
@@ -115,7 +115,7 @@ export default async function ProgramsPage() {
                       {formatUsersFull(totalUsers)} learners
                     </div>
                     <div className="text-[12px] mt-[5px]" style={{ color: "var(--body)" }}>
-                      already building their journey abroad
+                      already learning with us
                     </div>
                   </div>
                 </div>
@@ -198,7 +198,7 @@ export default async function ProgramsPage() {
                   className="text-[14.5px] mt-[10px] max-w-[520px]"
                   style={{ color: "var(--body)" }}
                 >
-                  Everything you need for study abroad and work abroad — all in one place.
+                  English speaking and IELTS courses — all in one place.
                 </p>
               </div>
 

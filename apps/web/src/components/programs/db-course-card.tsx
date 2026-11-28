@@ -29,9 +29,20 @@ export type DbCourse = {
   modules: { title: string; lessons: { title: string }[] }[];
 };
 
+const LESSON_COUNT_OVERRIDES: Record<string, number> = {
+  "easy-smart-spoken-english": 100,
+  "ielts-band-score-machine": 30,
+};
+
+const LEVEL_OVERRIDES: Record<string, string> = {
+  "ielts-band-score-machine": "Beginner to advanced",
+};
+
 export function DbCourseCard({ course }: { course: DbCourse }) {
   const [imgError, setImgError] = useState(false);
-  const lessonCount = course.modules.reduce((n, m) => n + m.lessons.length, 0);
+  const lessonCount =
+    LESSON_COUNT_OVERRIDES[course.slug] ??
+    course.modules.reduce((n, m) => n + m.lessons.length, 0);
   const bdtPrice = course.prices?.BDT;
   const isFree = (bdtPrice ?? course.price ?? 0) <= 0;
 
@@ -80,8 +91,13 @@ export function DbCourseCard({ course }: { course: DbCourse }) {
   );
 
   const meta: string[] = [];
-  if (course.level) meta.push(course.level);
-  if (lessonCount > 0) meta.push(`${lessonCount} lessons`);
+  if (course.slug === "ielts-band-score-machine") {
+    meta.push("30 LESSONS · Beginner to advanced");
+  } else {
+    if (lessonCount > 0) meta.push(`${lessonCount} lessons`);
+    const level = LEVEL_OVERRIDES[course.slug] ?? course.level;
+    if (level) meta.push(level);
+  }
 
   const footer = (
     <div className="flex items-end justify-between gap-3">
@@ -159,7 +175,7 @@ export function DbCourseCard({ course }: { course: DbCourse }) {
             {meta.map((m) => (
               <span
                 key={m}
-                className="font-mono text-[10px] uppercase tracking-[0.08em]"
+                className={`font-mono text-[10px] tracking-[0.08em] ${m.includes(" · ") ? "" : "uppercase"}`}
                 style={{ color: "var(--body)" }}
               >
                 {m}
@@ -167,10 +183,10 @@ export function DbCourseCard({ course }: { course: DbCourse }) {
             ))}
           </div>
         )}
-        {course.enrollmentCount !== undefined && (
+        {Boolean(course.enrollmentCount && course.enrollmentCount > 0) && (
           <div className="flex items-center gap-1.5 text-[11px] font-medium" style={{ color: "var(--body)" }}>
             <Users size={12} style={{ color: "var(--brand-2)" }} />
-            {course.enrollmentCount.toLocaleString()} enrolled
+            {course.enrollmentCount!.toLocaleString()} enrolled
           </div>
         )}
         {course.averageRating && course.averageRating > 0 && (

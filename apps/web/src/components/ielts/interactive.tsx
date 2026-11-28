@@ -874,10 +874,13 @@ export function BandScoreMachineConsole() {
                 <p className="mt-0.5 font-display text-[15px] font-semibold text-[#0F1F1A]">
                   Writing &amp; Speaking
                 </p>
+                <p className="mt-1 text-[9.5px] text-[#839088]">
+                  আনুমানিক band, অফিশিয়াল স্কোর নয়
+                </p>
               </div>
               <div className="text-right">
                 <span className="block text-[9px] uppercase tracking-[0.08em] text-[#839088]">
-                  Sample band
+                  আনুমানিক band
                 </span>
                 <span className="font-display text-[24px] font-semibold leading-none text-[#0D7A55]">
                   7.0
@@ -1319,7 +1322,7 @@ export function ExamWindow() {
 
 /* ───────────────────────── mock-test section: skill tabs ───────────────────────── */
 
-type SkillKey = "listening" | "reading" | "writing";
+type SkillKey = "listening" | "reading" | "writing" | "speaking";
 
 const SKILLS: {
   key: SkillKey;
@@ -1348,6 +1351,13 @@ const SKILLS: {
     Icon: Pencil,
     line: "কিবোর্ডে টাইপ করে লেখো, ঠিক কম্পিউটার-বেসড পরীক্ষার মতো।",
     benefit: "হাতে না লিখে কিবোর্ডে লেখার রিদম পরীক্ষার আগেই রপ্ত হয়ে যায়।",
+  },
+  {
+    key: "speaking",
+    label: "স্পিকিং",
+    Icon: Mic,
+    line: "মাইক্রোফোনে উত্তর দাও, পরীক্ষার মতো টাইমারসহ।",
+    benefit: "Part 1, 2 আর 3-এর উত্তর আগেই বলার অভ্যাস তৈরি হয়।",
   },
 ];
 
@@ -1461,10 +1471,49 @@ function WritingPane() {
   );
 }
 
+function SpeakingPane() {
+  return (
+    <div className="p-5 sm:p-6">
+      <div className="text-[12px] font-semibold mb-2" style={{ color: "var(--ib-muted)" }}>
+        Speaking Part 2 · Cue Card
+      </div>
+      <p className="text-[13.5px] leading-[1.65] font-medium" style={{ color: "var(--ib-ink)" }}>
+        Describe a skill you learned recently. Say what it was, how you learned it, and why it matters to you.
+      </p>
+      <div
+        className="ib-card-motion mt-4 flex items-center gap-3 rounded-[6px] px-4 py-4"
+        style={{ border: "1px solid var(--ib-line)", background: "#F7FAF8" }}
+      >
+        <span
+          className="flex h-11 w-11 items-center justify-center rounded-full"
+          style={{ background: "var(--ib-navy-2)" }}
+        >
+          <Mic className="w-[18px] h-[18px] text-white" />
+        </span>
+        <div className="flex-1">
+          <div className="text-[13px] font-semibold" style={{ color: "var(--ib-ink)" }}>
+            Prepare 01:00 · Speak 01:00–02:00
+          </div>
+          <div className="mt-1 flex items-center gap-[3px]" aria-hidden="true">
+            {WAVE.map((h, i) => (
+              <span
+                key={i}
+                className="w-[3px] rounded-full"
+                style={{ height: Math.max(4, h / 4), background: i < 18 ? "var(--ib-brand)" : "#C3CEDD" }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const PANES: Record<SkillKey, { bar: string; node: ReactNode }> = {
   listening: { bar: "Mock Test 07 · Listening", node: <ListeningPane /> },
   reading: { bar: "Mock Test 07 · Reading", node: <ReadingPane /> },
   writing: { bar: "Mock Test 07 · Writing", node: <WritingPane /> },
+  speaking: { bar: "Mock Test 07 · Speaking", node: <SpeakingPane /> },
 };
 
 export function SkillTabs() {
@@ -1484,7 +1533,7 @@ export function SkillTabs() {
 
   return (
     <div className="grid lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] gap-8 lg:gap-14 mt-12 items-start">
-      <div role="tablist" aria-label="মক টেস্টের তিনটা স্কিল" aria-orientation="vertical" className="flex flex-col">
+      <div role="tablist" aria-label="মক টেস্টের চারটা স্কিল" aria-orientation="vertical" className="flex flex-col">
         {SKILLS.map(({ key, label, Icon, line, benefit }, idx) => {
           const on = key === current;
           return (

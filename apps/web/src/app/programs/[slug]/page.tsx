@@ -270,18 +270,41 @@ export default async function ProgramPage({ params }: Props) {
       })
       .slice(0, 4);
 
+    const spokenPricing = publicCoursePricing(course);
+    const spokenPrice =
+      spokenPricing.price != null && spokenPricing.price > 0
+        ? formatMoney(spokenPricing.price, "BDT")
+        : (course.price ?? 0) > 0
+          ? formatMoney(course.price ?? 0, course.currency ?? "USD")
+          : "৳999";
+
     return (
       <SpokenEnglishLanding
         enrolled={enrolled}
         studentCount={studentCount}
         studentAvatars={students}
+        price={spokenPrice}
       />
     );
   }
 
   if (params.slug === "easy-smart-ielts-reading") {
     if (!course) notFound();
-    return <IeltsReadingLanding enrolled={enrolled} />;
+    const readingPricing = publicCoursePricing(course);
+    const readingPrice =
+      readingPricing.price != null && readingPricing.price > 0
+        ? formatMoney(readingPricing.price, "BDT")
+        : (course.price ?? 0) > 0
+          ? formatMoney(course.price ?? 0, course.currency ?? "USD")
+          : "শীঘ্রই ঘোষণা হবে";
+
+    return (
+      <IeltsReadingLanding
+        enrolled={enrolled}
+        upcoming={course.upcoming === true}
+        price={readingPrice}
+      />
+    );
   }
 
   const staticModules: ProgramModule[] = details?.modules ?? [];

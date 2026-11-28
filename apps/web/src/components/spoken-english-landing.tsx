@@ -42,7 +42,7 @@ const navigation = [
   { label: "কোর্স সম্পর্কে", href: "#course" },
   { label: "কী শিখবেন", href: "#outcomes" },
   { label: "কারিকুলাম", href: "#curriculum" },
-  { label: "FAQ", href: "/faq" },
+  { label: "FAQ", href: "#faq" },
 ];
 
 const facebookRecommendations = [
@@ -137,10 +137,12 @@ export function SpokenEnglishLanding({
   enrolled = false,
   studentCount = 0,
   studentAvatars = [],
+  price = "৳999",
 }: {
   enrolled?: boolean;
   studentCount?: number;
   studentAvatars?: SpokenEnglishStudentAvatar[];
+  price?: string;
 }) {
   const ctaHref = enrolled ? "/dashboard/courses/easy-smart-spoken-english/learn" : ENROLLMENT_HREF;
   const ctaLabel = enrolled ? "কোর্সে ফিরে যান" : "আজই শুরু করুন";
@@ -196,8 +198,8 @@ export function SpokenEnglishLanding({
               </div>
 
               <h1 id="spoken-english-title" className={styles.title}>
-                <span className={styles.titleBengali}>১০০ দিনে হয়ে উঠুন</span>
-                <span className={styles.titleAccent}>English-এর Boss</span>
+                <span className={styles.titleBengali}>১০০ দিনে নিজের কথা</span>
+                <span className={styles.titleAccent}>ইংরেজিতে বলা শুরু করুন</span>
               </h1>
 
               <p className={styles.problem}>
@@ -790,11 +792,14 @@ export function SpokenEnglishLanding({
         >
           <div className={styles.reviewsInner}>
             <div className={styles.reviewsIntro}>
-              <span className={styles.reviewsEyebrow}>FACEBOOK · STUDENT RECOMMENDATIONS</span>
+              <span className={styles.reviewsEyebrow}>FACEBOOK · PAGE &amp; BOOK REVIEWS</span>
               <h2 id="reviews-title" className={styles.reviewsTitle}>
-                What students say
+                Facebook পেজ আর বই নিয়ে শিক্ষার্থীদের মতামত
               </h2>
-              <p>Facebook-এ শিক্ষার্থীদের শেয়ার করা অভিজ্ঞতা ও recommendation.</p>
+              <p>
+                ২০২০–২০২১ সালে Facebook পেজ আর বই নিয়ে শেয়ার করা মন্তব্য — নতুন ১০০-দিনের
+                কোর্সের রিভিউ নয়।
+              </p>
             </div>
 
             <div className={styles.facebookReviewFeed}>
@@ -806,9 +811,7 @@ export function SpokenEnglishLanding({
                     </span>
                     <div className={styles.facebookReviewMeta}>
                       <strong>{review.name}</strong>
-                      <span>
-                        recommends <b>Easy &amp; Smart Spoken English.</b>
-                      </span>
+                      <span>Facebook পেজ / বই সম্পর্কে মন্তব্য</span>
                       <time dateTime={review.dateTime}>{review.date} · Facebook</time>
                     </div>
                     <span className={styles.facebookReviewMark} aria-label="Facebook">
@@ -819,11 +822,75 @@ export function SpokenEnglishLanding({
                   <footer className={styles.facebookReviewFooter}>
                     <span>
                       <ThumbsUp size={15} fill="currentColor" aria-hidden="true" />
-                      Facebook recommendation
+                      Facebook comment
                     </span>
-                    <span>Easy &amp; Smart Spoken English</span>
+                    <span>Page / book</span>
                   </footer>
                 </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="faq"
+          className="px-[clamp(20px,4.5vw,56px)] py-[clamp(56px,7vw,88px)]"
+          style={{ background: "#F7FAF8" }}
+          aria-labelledby="spoken-faq-title"
+        >
+          <div className="mx-auto max-w-[980px]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--brand-2)]">
+              FAQ
+            </span>
+            <h2
+              id="spoken-faq-title"
+              className="mt-3 font-display text-[clamp(24px,2.8vw,32px)] font-semibold"
+              style={{ color: "var(--ink)" }}
+            >
+              কোর্স সম্পর্কে প্রশ্ন
+            </h2>
+            <div className="mt-8 grid gap-3 md:grid-cols-2">
+              {[
+                {
+                  q: "কোর্সটা কী?",
+                  a: "১০০ দিনে ১০০টা লেসন — প্রতিদিন একটি করে, ১০টি ইউনিটে সাজানো।",
+                },
+                {
+                  q: "প্রতিদিন কত সময় লাগবে?",
+                  a: "প্রায় ২০ মিনিট। নিজের সময়ে, নিজের গতিতে শিখতে পারবেন।",
+                },
+                {
+                  q: "কোর্সের বই কি পাব?",
+                  a: "হ্যাঁ — Easy & Smart Spoken English Course Book কোর্সের সাথেই ফ্রি।",
+                },
+                {
+                  q: "লাইভ সাপোর্ট আছে কি?",
+                  a: "হ্যাঁ — নিয়মিত লাইভ সেমিনার আর সাপোর্ট পাবেন।",
+                },
+                {
+                  q: "এনরোল করার পর কোথায় পড়ব?",
+                  a: "আপনার ড্যাশবোর্ডে লেসন, বই আর প্র্যাকটিস সব এক জায়গায় থাকবে।",
+                },
+                {
+                  q: "সার্টিফিকেট পাব?",
+                  a: "কোর্স শেষ করে Completion certificate ডাউনলোড করতে পারবেন।",
+                },
+              ].map((item) => (
+                <details
+                  key={item.q}
+                  className="rounded-2xl border bg-white px-5 py-4"
+                  style={{ borderColor: "var(--line)" }}
+                >
+                  <summary
+                    className="cursor-pointer font-display text-[15px] font-semibold list-none [&::-webkit-details-marker]:hidden"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    {item.q}
+                  </summary>
+                  <p className="mt-3 text-[14px] leading-[1.8]" style={{ color: "var(--body)" }}>
+                    {item.a}
+                  </p>
+                </details>
               ))}
             </div>
           </div>
@@ -845,6 +912,13 @@ export function SpokenEnglishLanding({
                 ? "যেখান থেকে থেমেছিলেন, সেখান থেকেই আবার শুরু করুন।"
                 : "দিনে মাত্র ২০ মিনিট, এক লেসন করে—আজই শুরু করুন নিজের কথা ইংরেজিতে প্রকাশ করার প্র্যাকটিস।"}
             </p>
+            <div
+              className="mt-5 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-semibold"
+              style={{ borderColor: "rgba(255,255,255,0.28)", color: "#fff" }}
+            >
+              <span style={{ opacity: 0.75 }}>কোর্স ফি</span>
+              <strong className="text-[15px]">{price}</strong>
+            </div>
             <TrackedEnrollmentLink
               id="spoken-english-final-cta"
               className={styles.finalCtaButton}
@@ -860,7 +934,7 @@ export function SpokenEnglishLanding({
           </div>
         </section>
       </main>
-      <SpokenEnglishReviewToasts reviews={facebookRecommendations} />
+      <SpokenEnglishReviewToasts reviews={facebookRecommendations.slice(1)} />
       <SpokenEnglishMobileBar href={ctaHref} enrolled={enrolled} />
     </>
   );

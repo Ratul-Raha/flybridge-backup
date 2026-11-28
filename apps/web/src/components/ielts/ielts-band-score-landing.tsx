@@ -39,7 +39,6 @@ import { BengaliText } from "@/components/bengali-text";
 import { WaitlistForm } from "@/components/programs/waitlist-form";
 import {
   BandScoreMachineConsole,
-  Countdown,
   CurriculumExplorer,
   HeroDealTimer,
   HeroDirectCtaButton,
@@ -59,7 +58,6 @@ import { formatMoney } from "@/lib/pricing";
 
 const SLUG = "ielts-band-score-machine";
 const MOCK_TEST_COUNT = 15;
-const LAUNCH_DATE = "2026-10-01T00:00:00+06:00";
 
 export const dynamic = "force-dynamic";
 
@@ -170,7 +168,7 @@ const N = toBn(MOCK_TEST_COUNT);
 
 const COPY = {
   heroSupport:
-    "৩০টি ইন্টারঅ্যাকটিভ লেসন, ১৫টি কম্পিউটার-বেসড মক টেস্ট আর ইনস্ট্যান্ট Writing & Speaking evaluation—সব এক সিস্টেমে।",
+    "৩০টা লেসন, ১৫টি কম্পিউটার-বেসড মক টেস্ট আর ইনস্ট্যান্ট Writing & Speaking evaluation—সব এক সিস্টেমে।",
 
   systemTitle: "শিখুন, প্র্যাকটিস করুন, নিজেকে যাচাই করুন",
   systemDesc: "আলাদা কোর্স, আলাদা ফাইল আর আলাদা মক টেস্ট সাইট খুঁজে বেড়াতে হবে না।",
@@ -203,7 +201,7 @@ const HERO_RIBBON: { label: string; sub: string; englishSub?: boolean }[] = [
 const CORE_INCLUDES = [
   {
     icon: BookOpen,
-    title: "30 Interactive Lessons",
+    title: "৩০টা লেসন",
     desc: "Step-by-step modules across all four skills.",
   },
   {
@@ -224,7 +222,7 @@ const CORE_INCLUDES = [
   {
     icon: Sparkles,
     title: "Instant Writing & Speaking Evaluation",
-    desc: "Band-level feedback on your answers.",
+    desc: "আনুমানিক band feedback — অফিশিয়াল স্কোর নয়।",
   },
 ];
 
@@ -232,7 +230,7 @@ const BONUS_INCLUDES = [
   { icon: FileText, title: "IELTS Free Resources" },
   { icon: GraduationCap, title: "Scholarship Information" },
   { icon: Pencil, title: "SOP Generator" },
-  { icon: Users, title: "50+ University Network Access" },
+  { icon: Users, title: "১০০০+ বিশ্ববিদ্যালয়ে আবেদনে সহায়তা" },
   { icon: Library, title: "Access to Other Free Courses" },
   { icon: Percent, title: "10% Cashback on Every Referral" },
 ];
@@ -636,7 +634,7 @@ function LandingHeader({
           <a href="#included">কী পাচ্ছেন</a>
           <a href="#mock-tests">মক টেস্ট</a>
           <a href="#curriculum">কারিকুলাম</a>
-          <Link href="/faq">FAQ</Link>
+          <a href="#faq">FAQ</a>
         </nav>
 
         {versions?.length ? (
@@ -833,13 +831,13 @@ function Hero({
                 </span>
               </span>
               <span className="mt-3 block text-balance text-[clamp(22px,2.6vw,30px)] font-semibold leading-[1.4] text-[#0D7A55]">
-                <BengaliText>আপনার ব্যান্ড স্কোর বাড়বে সিস্টেমেটিক প্রসেসে</BengaliText>
+                <BengaliText>ব্যান্ড স্কোর বাড়ানোর সিস্টেমেটিক প্রসেস</BengaliText>
               </span>
             </h1>
 
             <p className="mt-4 max-w-[540px] text-[16px] leading-[1.8] text-[#5B6B65] sm:text-[17px]">
               <BengaliText>
-                প্রতিটি টপিক ভেঙে ভেঙে শেখানো সেলফ পেইসড এক্সপ্লেইনার লেসন, সাথে ১৫টি ফ্রী কম্পিউটার বেইজড মক টেস্ট, কুইজ, প্র্যাকটিস, বই, লাইভ ক্লাস। কোথায় নম্বর কাটছে, কীভাবে ঠিক করবেন—সব দেখতে পাবেন।
+                প্রতিটি টপিক ভেঙে ভেঙে শেখানো ৩০টা সেলফ পেইসড লেসন, সাথে ১৫টি ফ্রি কম্পিউটার বেইজড মক টেস্ট, কুইজ, প্র্যাকটিস, বই, লাইভ সেমিনার। কোথায় নম্বর কাটছে, কীভাবে ঠিক করবেন—সব দেখতে পাবেন।
               </BengaliText>
             </p>
 
@@ -847,12 +845,6 @@ function Hero({
               <HeroVersionSelectorDock versions={versions} />
             ) : (
               <>
-                {offer.mode === "waitlist" && (
-                  <div className="mt-4">
-                    <Countdown target={LAUNCH_DATE} />
-                  </div>
-                )}
-
                 {offer.mode === "buy" && offer.price ? (
                   <HeroSingleOfferDock offer={offer} note={pricingNote} />
                 ) : (
@@ -1063,7 +1055,7 @@ function SystemSection({
       verb: "শিখুন",
       title: "সেলফ-পেসড এক্সপ্লেইনার লেসন",
       text: "প্রতিটা টপিক সহজ ভাষায় ভেঙে বোঝানো। নিজের সুবিধামত সময়ে দেখুন।",
-      chip: `${toBn(moduleCount)} মডিউল, ${toBn(lessonCount)}টি লেসন`,
+      chip: `${toBn(moduleCount)} মডিউল, ${toBn(lessonCount)}টা লেসন`,
     },
     {
       icon: Pencil,
@@ -1078,7 +1070,7 @@ function SystemSection({
       icon: Monitor,
       verb: "নিজেকে যাচাই করুন",
       title: `${N}টি কম্পিউটার-বেসড মক টেস্ট`,
-      text: "রিডিং, রাইটিং আর লিসেনিং। পরীক্ষার মতো টাইমার আর স্ক্রিনে, ঘরে বসেই।",
+      text: "স্পিকিং, রিডিং, রাইটিং আর লিসেনিং। পরীক্ষার মতো টাইমার আর স্ক্রিনে, ঘরে বসেই।",
       chip: "প্যাকেজের সাথে ফ্রি",
     },
   ];
@@ -1311,10 +1303,13 @@ function HighlightsSection({
   // Fallback only states things that are always true for this course.
   const highlights = details.highlights ?? [
     {
-      title: `${toBn(lessonCount)}টি সেলফ-পেসড এক্সপ্লেইনার লেসন`,
+      title: `${toBn(lessonCount)}টা লেসন`,
       sub: "নিজের সময়মতো, নিজের গতিতে দেখুন",
     },
-    { title: `${N}টি ফ্রি কম্পিউটার-বেসড মক টেস্ট`, sub: "রিডিং, রাইটিং আর লিসেনিং" },
+    {
+      title: `${N}টি ফ্রি কম্পিউটার-বেসড মক টেস্ট`,
+      sub: "স্পিকিং, রিডিং, রাইটিং আর লিসেনিং",
+    },
     { title: "লাইফটাইম অ্যাক্সেস", sub: "আপনার সুবিধামত সময়ে কোর্স করুন" },
   ];
   return (
@@ -1655,6 +1650,57 @@ function ClosingSection({ details, offer }: { details: CourseDetails; offer: Off
   );
 }
 
+const EXTRA_FAQS = [
+  {
+    q: "মক টেস্টে কোন কোন স্কিল থাকবে?",
+    a: "Speaking, Writing, Listening ও Reading — চারটি স্কিলেই computer-based মক টেস্টের অভিজ্ঞতা পাবেন।",
+  },
+  {
+    q: "কোর্সের অ্যাক্সেস কতদিন থাকবে?",
+    a: "এনরোলমেন্টের পর লেসন, বই আর মক টেস্ট সারাজীবন আপনার অ্যাকাউন্টে থাকবে।",
+  },
+  {
+    q: "ফিডব্যাক কি অফিশিয়াল IELTS ব্যান্ড স্কোর?",
+    a: "না। এটি আনুমানিক band feedback, যা প্র্যাকটিসে কী ঠিক করতে হবে তা দেখায় — অফিশিয়াল স্কোর নয়।",
+  },
+];
+
+function FaqSection({ faqs }: { faqs: { q: string; a: string }[] }) {
+  const items = [...faqs, ...EXTRA_FAQS].slice(0, 8);
+
+  return (
+    <section id="faq" className={sectionY} style={{ background: "#F7FAF8" }}>
+      <div className={wrap}>
+        <Reveal>
+          <Heading
+            title="সাধারণ প্রশ্নের উত্তর"
+            desc="ভর্তির আগে যা জানতে চান, সব এখানে।"
+          />
+        </Reveal>
+        <div className="mt-10 grid gap-3 md:grid-cols-2">
+          {items.map((item) => (
+            <details
+              key={item.q}
+              className="group rounded-2xl border bg-white px-5 py-4"
+              style={{ borderColor: "var(--ib-line)" }}
+            >
+              <summary
+                className="cursor-pointer font-display text-[15px] font-semibold list-none [&::-webkit-details-marker]:hidden"
+                style={{ color: "var(--ib-ink)" }}
+              >
+                <BengaliText>{item.q}</BengaliText>
+              </summary>
+              <p className="mt-3 text-[14px] leading-[1.8]" style={{ color: "var(--ib-body)" }}>
+                <BengaliText>{item.a}</BengaliText>
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ───────────────────────── page ───────────────────────── */
 
 const dateFmt = (d: Date | string) =>
@@ -1821,13 +1867,11 @@ export default async function IeltsFullReadinessLandingPage() {
       const numericPrice =
         pricing.price != null ? pricing.price : (version.price ?? 0);
       const price =
-        pricing.price != null
-          ? pricing.price > 0
-            ? formatMoney(pricing.price, "BDT")
-            : "Free"
+        pricing.price != null && pricing.price > 0
+          ? formatMoney(pricing.price, "BDT")
           : (version.price ?? 0) > 0
             ? formatMoney(version.price ?? 0, version.currency ?? "USD")
-            : "Free";
+            : (details?.price ?? "৳2,999");
 
       return {
         slug: version.slug,
@@ -1877,7 +1921,7 @@ export default async function IeltsFullReadinessLandingPage() {
   const showWaitlistForm = !hasVersionOptions;
 
   const price = hasVersionOptions
-    ? undefined
+    ? (details?.price ?? "৳2,999")
     : livePricing?.price != null && livePricing.price > 0
       ? formatMoney(livePricing.price, "BDT")
       : (details?.price ?? details?.pricing?.price);
@@ -2009,6 +2053,8 @@ export default async function IeltsFullReadinessLandingPage() {
           )}
 
           {details.book && <BookBand book={details.book} />}
+
+          <FaqSection faqs={details.faqs ?? []} />
 
           {!isEnrolled && <ClosingSection details={details} offer={offer} />}
         </>

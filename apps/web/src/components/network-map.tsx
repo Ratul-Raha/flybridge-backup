@@ -101,7 +101,7 @@ export function NetworkMap() {
               className="font-display font-semibold tracking-[-0.01em] max-w-[560px]"
               style={{ fontSize: "clamp(26px,3vw,34px)", color: "var(--ink)" }}
             >
-              One bridge, two continents, fifty universities
+              One bridge, two continents, 40+ universities
             </h2>
           </div>
           <p className="text-[15px] max-w-[380px]" style={{ color: "var(--body)" }}>

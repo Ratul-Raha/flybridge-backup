@@ -156,7 +156,7 @@ export function UniversityNetwork() {
               className="cursor-pointer font-mono text-[10.5px] font-semibold uppercase tracking-[0.25em] transition-colors duration-150 hover:opacity-70"
               style={{ color: activeRegion ? "var(--body)" : "var(--brand-2)" }}
             >
-              {universities.length} partner universities
+              40+ partner universities · {universities.length} listed
             </button>
             {regionCounts.map(([region, count]) => {
               const active = activeRegion === region;

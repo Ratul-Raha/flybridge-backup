@@ -342,10 +342,10 @@ export function SuccessStories({ userCount = 10000 }: { userCount?: number }) {
 
           <div className="relative grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-3 shrink-0">
             {[
-              { value: "50+", label: "Countries" },
-              { value: "300+", label: "Universities" },
-              { value: "15+", label: "Years of Trust" },
-              { value: "24/7", label: "Learner Support" },
+              { value: "40+", label: "University partners" },
+              { value: "1000+", label: "Application opportunities" },
+              { value: "12+", label: "Years of experience" },
+              { value: "24/7", label: "Learner support" },
             ].map((s) => (
               <div key={s.label}>
                 <div className="font-display font-bold text-[20px] text-white" style={{ lineHeight: 1.1 }}>{s.value}</div>

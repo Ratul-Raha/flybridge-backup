@@ -70,9 +70,7 @@ export function SpokenEnglishReviewToasts({ reviews }: { reviews: SpokenEnglishS
           </span>
           <div className={styles.meta}>
             <strong>{review.name}</strong>
-            <span>
-              recommends <b>Easy &amp; Smart Spoken English.</b>
-            </span>
+            <span>Facebook পেজ / বই সম্পর্কে মন্তব্য</span>
             <time>{review.date} · Facebook</time>
           </div>
           <span className={styles.facebookMark} aria-label="Facebook">
@@ -83,8 +81,8 @@ export function SpokenEnglishReviewToasts({ reviews }: { reviews: SpokenEnglishS
         <p className={styles.text}>{review.text}</p>
 
         <footer className={styles.footer}>
-          <span>Facebook recommendation</span>
-          <span>Easy &amp; Smart Spoken English</span>
+          <span>Facebook comment</span>
+          <span>Page / book</span>
         </footer>
       </article>
     </aside>

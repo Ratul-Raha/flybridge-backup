@@ -105,10 +105,10 @@ export default async function CheckoutPage({ params }: Props) {
     { value: "লাইভ", label: "সাপোর্ট" },
   ];
   const ieltsStats = [
-    { value: "২৫", label: "ভিডিও মাস্টারক্লাস" },
-    { value: "০৫", label: "বোনাস ক্লাস" },
+    { value: "৩০", label: "লেসন" },
     { value: "১৫", label: "ফ্রি মক টেস্ট" },
-    { value: "০৪", label: "IELTS স্কিল" },
+    { value: "৪", label: "IELTS স্কিল" },
+    { value: "লাইভ", label: "সেমিনার" },
   ];
 
   const spokenEnglishItems = [
@@ -145,7 +145,7 @@ export default async function CheckoutPage({ params }: Props) {
 
   const ieltsItems = [
     {
-      title: "২৫টি IELTS video masterclass + ৫টি bonus class",
+      title: "৩০টা IELTS লেসন",
       description: "পরীক্ষার ফরম্যাট ও model answer ধরে ধাপে ধাপে শিখুন।",
     },
     {
@@ -221,7 +221,7 @@ export default async function CheckoutPage({ params }: Props) {
   const checkoutIntro = isSpokenEnglish
     ? "Don’t Translate, Just Express. দিনে মাত্র ২০ মিনিটে, এক লেসন করে ইংরেজিতে নিজের কথা প্রকাশের অনুশীলন শুরু করুন।"
     : isIelts
-      ? "চারটি IELTS skill, ২৫টি video masterclass, ৫টি bonus class আর ১৫টি computer-based mock test—আপনার প্রস্তুতির জন্য একটি সম্পূর্ণ practice system।"
+      ? "চারটি IELTS skill, ৩০টা লেসন আর ১৫টি computer-based mock test—আপনার প্রস্তুতির জন্য একটি সম্পূর্ণ practice system।"
       : (details?.desc ?? course.description);
   const includedItems = isSpokenEnglish
     ? spokenEnglishItems

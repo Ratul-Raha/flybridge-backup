@@ -3,7 +3,7 @@ import { GraduationCap } from "lucide-react";
 const stats = [
   { value: "40+", label: "University Partners" },
   { value: "12+", label: "Countries" },
-  { value: "14", label: "Years of Expertise" },
+  { value: "12+", label: "Years of experience" },
 ];
 
 export function PartnersStrip() {

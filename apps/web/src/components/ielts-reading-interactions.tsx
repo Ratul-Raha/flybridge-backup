@@ -66,9 +66,11 @@ export function IeltsReadingEnrollmentLink({
 export function IeltsReadingMobileBar({
   href,
   enrolled,
+  upcoming = true,
 }: {
   href: string;
   enrolled: boolean;
+  upcoming?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
 
@@ -118,7 +120,7 @@ export function IeltsReadingMobileBar({
         eventName="ielts_reading_mobile_cta_click"
         tabIndex={visible ? 0 : -1}
       >
-        {enrolled ? "কোর্সে যান" : "আজই শুরু করুন"}
+        {enrolled ? "কোর্সে যান" : upcoming ? "আপডেট পেতে অ্যাকাউন্ট খুলুন" : "আজই শুরু করুন"}
         <ArrowRight size={15} aria-hidden="true" />
       </IeltsReadingEnrollmentLink>
     </div>

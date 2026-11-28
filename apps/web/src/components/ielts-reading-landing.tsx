@@ -94,7 +94,7 @@ const phases = [
   {
     number: "03",
     title: "Guided Practice",
-    description: "বাস্তব প্যাসেজে লাইভ সমাধান ও কমন ট্র্যাপ ধরা",
+    description: "বাস্তব প্যাসেজে ধাপে ধাপে সমাধান ও কমন ট্র্যাপ ধরা",
     tag: "WORK THROUGH EVIDENCE",
   },
   {
@@ -105,11 +105,25 @@ const phases = [
   },
 ];
 
-export function IeltsReadingLanding({ enrolled = false }: { enrolled?: boolean }) {
+export function IeltsReadingLanding({
+  enrolled = false,
+  upcoming = true,
+  price = "শীঘ্রই ঘোষণা হবে",
+}: {
+  enrolled?: boolean;
+  upcoming?: boolean;
+  price?: string;
+}) {
   const ctaHref = enrolled
     ? `/dashboard/courses/${COURSE_SLUG}/learn`
-    : ENROLLMENT_HREF;
-  const ctaLabel = enrolled ? "কোর্সে ফিরে যান" : "আজই শুরু করুন";
+    : upcoming
+      ? "/login?mode=register"
+      : ENROLLMENT_HREF;
+  const ctaLabel = enrolled
+    ? "কোর্সে ফিরে যান"
+    : upcoming
+      ? "আপডেট পেতে অ্যাকাউন্ট খুলুন"
+      : "আজই শুরু করুন";
 
   return (
     <>
@@ -134,7 +148,7 @@ export function IeltsReadingLanding({ enrolled = false }: { enrolled?: boolean }
               <a href="#included">কী কী পাচ্ছেন</a>
               <a href="#outcomes">কী শিখবেন</a>
               <a href="#curriculum">কারিকুলাম</a>
-              <Link href="/faq">FAQ</Link>
+              <a href="#faq">FAQ</a>
             </nav>
 
             <IeltsReadingEnrollmentLink
@@ -155,6 +169,7 @@ export function IeltsReadingLanding({ enrolled = false }: { enrolled?: boolean }
               <div className={styles.eyebrow}>
                 <span aria-hidden="true" />
                 EASY &amp; SMART SERIES
+                {upcoming && !enrolled && <b> · শীঘ্রই আসছে</b>}
               </div>
               <p className={styles.programName}>
                 Easy &amp; Smart <span>IELTS</span> Reading
@@ -177,6 +192,12 @@ export function IeltsReadingLanding({ enrolled = false }: { enrolled?: boolean }
                 দিনে মাত্র ১টা ভিডিও, মাত্র ২০ মিনিটে। Skills, Strategy, Practice আর
                 Familiarity—সব একসাথে।
               </p>
+              <p
+                className="mt-3 text-[13px] font-semibold uppercase tracking-[0.12em]"
+                style={{ color: "var(--brand-2)" }}
+              >
+                Band 7 · Intermediate to Advanced
+              </p>
 
               <div className={styles.heroActions}>
                 <IeltsReadingEnrollmentLink
@@ -190,7 +211,8 @@ export function IeltsReadingLanding({ enrolled = false }: { enrolled?: boolean }
                 </IeltsReadingEnrollmentLink>
                 <div className={styles.heroMicrocopy}>
                   <span>
-                    <Check size={14} aria-hidden="true" /> সাথে সাথে অ্যাক্সেস
+                    <Check size={14} aria-hidden="true" />
+                    {upcoming && !enrolled ? "শীঘ্রই আসছে" : "সাথে সাথে অ্যাক্সেস"}
                   </span>
                   <i aria-hidden="true" />
                   <span>
@@ -359,25 +381,97 @@ export function IeltsReadingLanding({ enrolled = false }: { enrolled?: boolean }
           </div>
         </section>
 
+        <section
+          id="faq"
+          className="px-[clamp(20px,4.5vw,56px)] py-[clamp(56px,7vw,88px)]"
+          style={{ background: "#F7FAF8" }}
+          aria-labelledby="reading-faq-title"
+        >
+          <div className="mx-auto max-w-[980px]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--brand-2)]">
+              FAQ
+            </span>
+            <h2
+              id="reading-faq-title"
+              className="mt-3 font-display text-[clamp(24px,2.8vw,32px)] font-semibold"
+              style={{ color: "var(--ink)" }}
+            >
+              কোর্স সম্পর্কে প্রশ্ন
+            </h2>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full border bg-white px-4 py-2 text-[13px]">
+              <span style={{ color: "var(--body)" }}>কোর্স ফি</span>
+              <strong style={{ color: "var(--ink)" }}>{price}</strong>
+            </div>
+            <div className="mt-8 grid gap-3 md:grid-cols-2">
+              {[
+                {
+                  q: "কোর্সটা কখন শুরু হবে?",
+                  a: "কোর্সটি শীঘ্রই আসছে। অ্যাকাউন্ট খুললে আপডেট পাবেন।",
+                },
+                {
+                  q: "কতদিনে শেষ করা যায়?",
+                  a: "৪০ দিনে, দিনে ২০ মিনিট করে ৪০টি লেসন।",
+                },
+                {
+                  q: "কোন লেভেলের জন্য?",
+                  a: "Intermediate to Advanced — Band 7 লক্ষ্যে প্রস্তুতি।",
+                },
+                {
+                  q: "প্র্যাকটিস কীভাবে করব?",
+                  a: "প্রতিটি লেসনে ধাপে ধাপে প্রশ্ন সমাধান ও নিজের চেকলিস্ট থাকবে।",
+                },
+                {
+                  q: "কোথায় পড়ব?",
+                  a: "আপনার ড্যাশবোর্ডে লেসন ও প্র্যাকটিস সব এক জায়গায় থাকবে।",
+                },
+                {
+                  q: "সাপোর্ট পাব?",
+                  a: "হ্যাঁ — লাইভ সাপোর্ট আর কমিউনিটি পাবেন।",
+                },
+              ].map((item) => (
+                <details
+                  key={item.q}
+                  className="rounded-2xl border bg-white px-5 py-4"
+                  style={{ borderColor: "var(--line)" }}
+                >
+                  <summary
+                    className="cursor-pointer font-display text-[15px] font-semibold list-none [&::-webkit-details-marker]:hidden"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    {item.q}
+                  </summary>
+                  <p className="mt-3 text-[14px] leading-[1.8]" style={{ color: "var(--body)" }}>
+                    {item.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className={styles.finalCtaSection} id="final-enrollment" aria-labelledby="final-cta-title">
           <div className={styles.finalCtaInner}>
             <span className={styles.finalCtaEyebrow}>YOUR NEXT STEP</span>
             <h2 id="final-cta-title">আপনি কি জানেন?</h2>
-            <p>সঠিক পদ্ধতিতে প্রস্তুতি নিলে Reading-এ ভালো স্কোর করা অনেক সহজ। এবার আপনার পালা।</p>
+            <p>
+              {upcoming && !enrolled
+                ? "কোর্সটি শীঘ্রই আসছে — আপডেট পেতে এখনই অ্যাকাউন্ট খুলুন।"
+                : "সঠিক পদ্ধতিতে প্রস্তুতি নিলে Reading-এ ভালো স্কোর করা অনেক সহজ। এবার আপনার পালা।"}
+            </p>
             <IeltsReadingEnrollmentLink
               id="ielts-reading-final-cta"
               className={styles.finalCtaButton}
               href={ctaHref}
               eventName="ielts_reading_final_cta_click"
             >
-              {enrolled ? "কোর্সে ফিরে যান" : "চলুন শুরু করি"}
+              {ctaLabel}
               <ArrowRight size={17} aria-hidden="true" />
             </IeltsReadingEnrollmentLink>
             <span className={styles.finalCtaFootnote}>EASY &amp; SMART SERIES <i /> IELTS READING</span>
           </div>
         </section>
       </main>
-      <IeltsReadingMobileBar href={ctaHref} enrolled={enrolled} />
+      <IeltsReadingMobileBar href={ctaHref} enrolled={enrolled} upcoming={upcoming} />
     </>
   );
 }
