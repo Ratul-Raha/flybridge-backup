@@ -50,6 +50,21 @@ export type HeroVersionOption = {
   upcoming: boolean;
 };
 
+function VersionPrice({ version, primary = false }: { version: HeroVersionOption; primary?: boolean }) {
+  return (
+    <span className="flex shrink-0 items-center gap-2">
+      {version.originalPrice && (
+        <s className={`text-[10.5px] font-medium ${primary ? "text-white/65" : "text-[#839088]"}`}>
+          {version.originalPrice}
+        </s>
+      )}
+      <span className={`font-display text-[17px] font-bold leading-none tabular-nums ${primary ? "text-white" : "text-[#0D7A55]"}`}>
+        {version.price ?? "See price"}
+      </span>
+    </span>
+  );
+}
+
 export function HeroDealTimer({ endsAt }: { endsAt: string }) {
   const [remaining, setRemaining] = useState<number | null>(null);
 
@@ -211,9 +226,7 @@ function VersionSelectorDialog({
                   )}
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
-                  <span className="font-display text-[17px] font-bold tabular-nums">
-                    {version.price ?? "See price"}
-                  </span>
+                  <VersionPrice version={version} primary={primary} />
                   {available && (
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   )}
@@ -340,9 +353,7 @@ export function HeroVersionSelectorDock({ versions }: { versions: HeroVersionOpt
                 )}
               </span>
               <span className="flex shrink-0 items-center gap-2.5">
-                <span className={`font-display text-[17px] font-bold leading-none tabular-nums ${priceTone}`}>
-                  {version.price ?? "See price"}
-                </span>
+                <VersionPrice version={version} primary={primary} />
                 {available && (
                   <ArrowRight
                     className={`h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 ${priceTone}`}

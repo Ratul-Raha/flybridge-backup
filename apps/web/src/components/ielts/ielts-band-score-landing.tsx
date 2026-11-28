@@ -12,22 +12,14 @@ import { CourseReview } from "@/lib/models/course-review";
 import { readSession } from "@/lib/auth/session";
 import {
   ArrowRight,
-  BarChart3,
   BookOpen,
   Check,
-  ClipboardList,
   FileText,
   Flag,
   Gift,
-  GraduationCap,
-  Infinity as InfinityIcon,
-  Library,
   Monitor,
   Pencil,
-  Percent,
   Play,
-  Sparkles,
-  Users,
 } from "lucide-react";
 import {
   courseDetails,
@@ -73,6 +65,13 @@ function parseAmount(s?: string): number | null {
     .replace(/,/g, "")
     .match(/\d+(?:\.\d+)?/);
   return m ? Number(m[0]) : null;
+}
+
+function offerDiscount(offer: Offer): number | null {
+  const price = parseAmount(offer.price);
+  const original = parseAmount(offer.originalPrice);
+  if (price == null || original == null || original <= price) return null;
+  return Math.round(((original - price) / original) * 100);
 }
 
 type CourseCta = {
@@ -198,43 +197,6 @@ const HERO_RIBBON: { label: string; sub: string; englishSub?: boolean }[] = [
   { label: "লাইফটাইম অ্যাক্সেস", sub: "এনরোলমেন্টের পর সারাজীবন" },
 ];
 
-const CORE_INCLUDES = [
-  {
-    icon: BookOpen,
-    title: "৩০টা লেসন",
-    desc: "Step-by-step modules across all four skills.",
-  },
-  {
-    icon: ClipboardList,
-    title: "On-demand Practice & Quizzes",
-    desc: "Regenerative drills after every lesson.",
-  },
-  {
-    icon: Monitor,
-    title: "15 Computer-Based Mock Tests",
-    desc: "The real exam screen, before exam day.",
-  },
-  {
-    icon: BarChart3,
-    title: "Progress Tracker",
-    desc: "See what improved and what needs work.",
-  },
-  {
-    icon: Sparkles,
-    title: "Instant Writing & Speaking Evaluation",
-    desc: "আনুমানিক band feedback — অফিশিয়াল স্কোর নয়।",
-  },
-];
-
-const BONUS_INCLUDES = [
-  { icon: FileText, title: "IELTS Free Resources" },
-  { icon: GraduationCap, title: "Scholarship Information" },
-  { icon: Pencil, title: "SOP Generator" },
-  { icon: Users, title: "১০০০+ বিশ্ববিদ্যালয়ে আবেদনে সহায়তা" },
-  { icon: Library, title: "Access to Other Free Courses" },
-  { icon: Percent, title: "10% Cashback on Every Referral" },
-];
-
 /* ───────────────────────── atoms ───────────────────────── */
 
 const wrap = "max-w-[1240px] mx-auto px-[clamp(20px,4.5vw,56px)]";
@@ -339,6 +301,7 @@ function OfferCard({
   const isEnrolled = offer.mode === "enrolled";
   const hasScholarship = isWaitlist && offer.scholarshipPercent > 0;
   const headline = offer.price;
+  const discount = offerDiscount(offer);
 
   const ink = dark ? "#FFFFFF" : "var(--ib-ink)";
   const body = dark ? "#B7C4D6" : "var(--ib-body)";
@@ -384,12 +347,12 @@ function OfferCard({
                 )}
               </div>
             </div>
-            {offer.savings && (
+            {(discount != null || offer.savings) && (
               <span
                 className="mb-1 rounded-md px-2.5 py-1 text-[12px] font-bold whitespace-nowrap"
                 style={{ background: "var(--ib-mint)", color: "#052117" }}
               >
-                Save {offer.savings}
+                {discount != null ? `${discount}% OFF` : `Save ${offer.savings}`}
               </span>
             )}
           </div>
@@ -502,12 +465,12 @@ function OfferCard({
               >
                 <BengaliText>{headline}</BengaliText>
               </span>
-              {offer.savings && (
+              {(discount != null || offer.savings) && (
                 <span
                   className="mb-2 rounded-md px-2.5 py-1 text-[12.5px] font-bold"
                   style={{ background: "var(--ib-mint)", color: "#052117" }}
                 >
-                  Save {offer.savings}
+                  {discount != null ? `${discount}% OFF` : `Save ${offer.savings}`}
                 </span>
               )}
             </div>
@@ -631,9 +594,7 @@ function LandingHeader({
 
         <nav className="ib-nav" aria-label="কোর্স নেভিগেশন">
           <a href="#ielts-hero">কোর্স সম্পর্কে</a>
-          <a href="#included">কী পাচ্ছেন</a>
           <a href="#mock-tests">মক টেস্ট</a>
-          <a href="#curriculum">কারিকুলাম</a>
           <a href="#faq">FAQ</a>
         </nav>
 
@@ -910,127 +871,6 @@ function Hero({
                 </div>
               </div>
             ))}
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-/* ───────────────────────── what you get ───────────────────────── */
-
-function IncludedSection() {
-  return (
-    <section
-      id="included"
-      className="scroll-mt-24 py-[clamp(56px,7vw,84px)]"
-      style={{ background: "#F7F9FC" }}
-    >
-      <div className={wrap}>
-        <Reveal>
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-[680px]">
-              <div className="font-mono text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#0F6B48]">
-                What you get / 01
-              </div>
-              <h2
-                className="mt-3 font-display font-semibold leading-[1.2] tracking-[-0.035em] text-[#122043]"
-                style={{ fontSize: "clamp(30px,3.6vw,44px)" }}
-              >
-                Everything for Band 7+, in one place.
-              </h2>
-              <p className="mt-3 max-w-[560px] text-[14.5px] leading-[1.8] text-[#3A4761]">
-                <BengaliText>মূল প্রস্তুতি আর ফ্রি বোনাস—সব একসাথে, কোনো কনফিউশন ছাড়াই।</BengaliText>
-              </p>
-            </div>
-            <div className="shrink-0 rounded-full border border-[#E1E7EF] bg-white px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[#64728A]">
-              5 core · 6 bonuses
-            </div>
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <div className="mt-9 grid gap-4 lg:grid-cols-2">
-            <div className="ib-card-motion rounded-[6px] border border-[#E6EBF1] bg-white p-5 sm:p-6">
-              <div className="flex items-start justify-between gap-3 border-b border-[#EEF2F7] pb-4">
-                <div>
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#0F6B48]">
-                    Core program / 05
-                  </div>
-                  <h3 className="mt-1.5 font-display text-[20px] font-semibold tracking-[-0.02em] text-[#122043]">
-                    What the course includes
-                  </h3>
-                </div>
-                <span className="rounded-full bg-[#F2F6F3] px-2.5 py-1 font-mono text-[10px] font-semibold text-[#0F6B48]">
-                  INCLUDED
-                </span>
-              </div>
-
-              <ul className="mt-2 divide-y divide-[#F0F3F8]">
-                {CORE_INCLUDES.map(({ title, desc }) => (
-                  <li key={title} className="flex items-start gap-3 py-3.5">
-                    <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#E8F7F1] text-[#0F6B48]">
-                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="font-display text-[14.5px] font-semibold leading-[1.4] text-[#122043]">
-                        {title}
-                      </div>
-                      <div className="mt-0.5 text-[12.5px] leading-[1.6] text-[#7A8697]">
-                        {desc}
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="ib-card-motion rounded-[6px] bg-[#0C1A33] p-5 text-white sm:p-6">
-              <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
-                <div>
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#7CF0BD]">
-                    Bonus layer / 06
-                  </div>
-                  <h3 className="mt-1.5 font-display text-[20px] font-semibold tracking-[-0.02em]">
-                    Free extras with enrollment
-                  </h3>
-                </div>
-                <Gift className="h-5 w-5 shrink-0 text-[#7CF0BD]" strokeWidth={2.2} />
-              </div>
-
-              <ul className="mt-2 divide-y divide-white/10">
-                {BONUS_INCLUDES.map(({ icon: Icon, title }) => (
-                  <li
-                    key={title}
-                    className="flex items-center gap-3 py-3 text-[13.5px] text-white/75"
-                  >
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/10 text-[#7CF0BD]">
-                      <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
-                    </span>
-                    {title}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className="ib-card-motion mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[#DCEEE5] bg-[#F2FAF6] px-5 py-4">
-            <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-white text-[#0F6B48]">
-                <InfinityIcon className="h-5 w-5" strokeWidth={2.2} />
-              </span>
-              <div>
-                <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#6E8D80]">
-                  Included bonus
-                </div>
-                <div className="mt-1 font-display text-[18px] font-semibold tracking-[-0.02em] text-[#122043]">
-                  Lifetime access
-                </div>
-              </div>
-            </div>
-            <p className="text-[12.5px] text-[#6E8D80]">
-              One payment. Every future update included.
-            </p>
           </div>
         </Reveal>
       </div>
@@ -1883,11 +1723,11 @@ export default async function IeltsFullReadinessLandingPage() {
           : "Full English instruction + Mock System",
         price,
         numericPrice: numericPrice > 0 ? numericPrice : undefined,
-        originalPrice: pricing.originalPrice ?? undefined,
+        originalPrice: pricing.originalPrice ?? details?.originalPrice,
         savings:
           pricing.discounted && pricing.savings > 0
             ? `৳${pricing.savings.toLocaleString("en-US")}`
-            : undefined,
+            : details?.savings,
         discountLabel: pricing.discountLabel,
         endsAt: pricing.endsAt,
         href: enrolled
@@ -1925,14 +1765,10 @@ export default async function IeltsFullReadinessLandingPage() {
     : livePricing?.price != null && livePricing.price > 0
       ? formatMoney(livePricing.price, "BDT")
       : (details?.price ?? details?.pricing?.price);
-  const originalPrice = hasVersionOptions
-    ? undefined
-    : (livePricing?.originalPrice ?? details?.originalPrice);
-  const savings = hasVersionOptions
-    ? undefined
-    : livePricing?.discounted
-      ? `BDT ${livePricing.savings.toLocaleString("en-US")}`
-      : details?.savings;
+  const originalPrice = livePricing?.originalPrice ?? details?.originalPrice;
+  const savings = livePricing?.discounted
+    ? `BDT ${livePricing.savings.toLocaleString("en-US")}`
+    : details?.savings;
   const numericOfferPrice = parseAmount(price) ?? primaryVersion?.numericPrice;
 
   const offer: Offer = {
@@ -1959,8 +1795,8 @@ export default async function IeltsFullReadinessLandingPage() {
     numericPrice: numericOfferPrice,
     originalPrice,
     savings,
-    dealLabel: hasVersionOptions ? undefined : (livePricing?.discountLabel ?? details?.dealLabel),
-    dealNote: hasVersionOptions ? undefined : details?.dealNote,
+    dealLabel: livePricing?.discountLabel ?? details?.dealLabel,
+    dealNote: details?.dealNote,
     endsAt: hasVersionOptions ? undefined : livePricing?.endsAt,
     previewHref:
       !hasVersionOptions && isLive && !cta?.enrolled && liveCourse && hasFreePreview(liveCourse)
@@ -2028,7 +1864,7 @@ export default async function IeltsFullReadinessLandingPage() {
         studentAvatars={studentAvatars}
       />
 
-      <IncludedSection />
+      {details && !isEnrolled && <ClosingSection details={details} offer={offer} />}
 
       {details ? (
         <>
@@ -2040,23 +1876,9 @@ export default async function IeltsFullReadinessLandingPage() {
 
           <MockSection offer={offer} />
 
-          {details.curriculum ? (
-            <CurriculumSection
-              curriculum={details.curriculum}
-              details={details}
-              offer={offer}
-              lessonCount={lessonCount}
-              moduleCount={moduleCount}
-            />
-          ) : (
-            <HighlightsSection details={details} lessonCount={lessonCount} />
-          )}
-
           {details.book && <BookBand book={details.book} />}
 
           <FaqSection faqs={details.faqs ?? []} />
-
-          {!isEnrolled && <ClosingSection details={details} offer={offer} />}
         </>
       ) : (
         <section className={`${wrap} py-[96px] text-center`}>
