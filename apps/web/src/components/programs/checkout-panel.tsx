@@ -277,22 +277,7 @@ export function CheckoutPanel({
 
           <div className="px-4 pb-5 sm:px-6 sm:pb-6 lg:py-6 lg:pr-6">
             <div className="h-full rounded-[23px] border border-white/10 bg-white/[0.075] p-4 backdrop-blur-sm sm:p-5">
-              <div className="flex h-full items-center gap-4 sm:gap-5">
-                <div className="relative h-[112px] w-[92px] shrink-0 overflow-hidden rounded-[15px] bg-white/10 sm:h-[145px] sm:w-[120px]">
-                  {course.image ? (
-                    <Image
-                      src={course.image}
-                      alt=""
-                      fill
-                      sizes="(max-width: 640px) 92px, 120px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-[#B8F6DD]">
-                      <BookOpen className="h-8 w-8" strokeWidth={1.5} />
-                    </div>
-                  )}
-                </div>
+              <div className="flex h-full items-center">
                 <div className="min-w-0 py-1">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9F36A] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#142139]">
                     <Sparkles className="h-3 w-3" />
