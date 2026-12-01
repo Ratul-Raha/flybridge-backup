@@ -58,8 +58,45 @@
   :focus-visible { outline: 2px solid var(--brand-2); outline-offset: 3px; border-radius: 4px; }
 }
 
+@layer components {
+  .mission-cta {
+    background-color: #0B5E46;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(135deg, #0B5E46 0%, #0E7A55 55%, #14B57E 100%);
+    background-size: 28px 28px, 28px 28px, auto;
+    box-shadow: 0 30px 60px -30px rgba(11, 94, 70, 0.55);
+  }
+
+  .mission-cta::before,
+  .mission-cta::after {
+    content: "";
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+
+  .mission-cta::before {
+    top: -160px;
+    right: -120px;
+    width: 360px;
+    height: 360px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%);
+  }
+
+  .mission-cta::after {
+    bottom: -200px;
+    left: -110px;
+    width: 340px;
+    height: 340px;
+    background: radial-gradient(circle, rgba(20, 181, 126, 0.28), rgba(20, 181, 126, 0) 70%);
+  }
+}
+
 @layer utilities {
   .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
   .fb-pop-fade { animation: fb-pop-fade 0.25s ease-out both; }
   .fb-pop-up { animation: fb-pop-up 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
 }
