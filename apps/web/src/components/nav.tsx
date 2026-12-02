@@ -12,6 +12,7 @@ const links = [
   { label: "Programs", href: "/programs" },
   { label: "Seminars", href: "/seminars" },
   { label: "Blog", href: "/blogs" },
+  { label: "Reviews", href: "/reviews" },
   { label: "Scholarships", href: "/scholarships" },
   { label: "Affiliate", href: "/affiliate" },
   { label: "Resources", href: "/resources" },
