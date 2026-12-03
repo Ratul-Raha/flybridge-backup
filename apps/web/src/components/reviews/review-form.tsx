@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, PenLine, Send } from "lucide-react";
+import { CheckCircle2, Link2, Loader2, PenLine, Send } from "lucide-react";
 import { useAuth } from "@/lib/auth/auth-context";
 import { StarRatingInput } from "./stars";
 
@@ -31,11 +31,14 @@ const inputStyle = {
 
 type ReviewFormProps = {
   onSuccess?: () => void;
+  onChange?: (values: { rating: number; name: string; text: string }) => void;
   compact?: boolean;
   id?: string;
+  shareUrl?: string;
+  hideHeading?: boolean;
 };
 
-export function ReviewForm({ onSuccess, compact }: ReviewFormProps) {
+export function ReviewForm({ onSuccess, onChange, compact, id, shareUrl, hideHeading }: ReviewFormProps) {
   const { user } = useAuth();
   const router = useRouter();
 
@@ -48,6 +51,12 @@ export function ReviewForm({ onSuccess, compact }: ReviewFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    onChange?.({ rating, name, text });
+  }, [rating, name, text, onChange]);
+
 
   useEffect(() => {
     if (!user) return;
@@ -101,6 +110,17 @@ export function ReviewForm({ onSuccess, compact }: ReviewFormProps) {
     }
   }
 
+  async function handleCopyShareLink() {
+    const target = shareUrl ?? window.location.href;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(target);
+      }
+      setCopied(true);
+    } catch {}
+    window.setTimeout(() => setCopied(false), 2000);
+  }
+
   if (submitted) {
     return (
       <div
@@ -137,27 +157,30 @@ export function ReviewForm({ onSuccess, compact }: ReviewFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
+      id={id}
       className={compact ? "p-5 sm:p-6" : "p-6 sm:p-8"}
       style={cardStyle}
     >
-      <div className="flex items-center gap-3 mb-5">
-        <span
-          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
-          style={{ background: "var(--brand-soft)", color: "var(--brand-2)" }}
-        >
-          <PenLine className="w-[18px] h-[18px]" strokeWidth={1.75} />
-        </span>
-        <div>
-          <h3 className="text-[16px] font-semibold leading-tight" style={{ color: "var(--ink)" }}>
-            {compact ? "How much are you enjoying FlyBridge?" : "Share your FlyBridge experience"}
-          </h3>
-          <p className="text-[12.5px] mt-0.5" style={{ color: "var(--body)" }}>
-            {compact
-              ? "Rate us and tell us what you think. It takes a minute."
-              : "It takes less than a minute. No account needed."}
-          </p>
+      {!hideHeading && (
+        <div className="flex items-center gap-3 mb-5">
+          <span
+            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+            style={{ background: "var(--brand-soft)", color: "var(--brand-2)" }}
+          >
+            <PenLine className="w-[18px] h-[18px]" strokeWidth={1.75} />
+          </span>
+          <div>
+            <h3 className="text-[16px] font-semibold leading-tight" style={{ color: "var(--ink)" }}>
+              {compact ? "How much are you enjoying FlyBridge?" : "Share your FlyBridge experience"}
+            </h3>
+            <p className="text-[12.5px] mt-0.5" style={{ color: "var(--body)" }}>
+              {compact
+                ? "Rate us and tell us what you think. It takes a minute."
+                : "It takes less than a minute. No account needed."}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="mb-5">
         <div className="flex items-center justify-between mb-1.5">
@@ -293,6 +316,19 @@ export function ReviewForm({ onSuccess, compact }: ReviewFormProps) {
       >
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" strokeWidth={1.9} />}
         {loading ? "Submitting..." : "Submit review"}
+      </button>
+
+      <button
+        type="button"
+        onClick={handleCopyShareLink}
+        className="mt-3 w-full inline-flex items-center justify-center gap-2 text-[12.5px] font-semibold rounded-full px-5 py-2.5 transition-all duration-200 hover:-translate-y-0.5"
+        style={{
+          border: "1px solid var(--line)",
+          color: copied ? "var(--brand-2)" : "var(--body)",
+        }}
+      >
+        {copied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+        {copied ? "Review link copied!" : "Copy review link to share"}
       </button>
     </form>
   );

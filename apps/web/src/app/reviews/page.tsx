@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, MessageSquareQuote, Quote, ThumbsUp } from "lucide-react";
+import { ArrowUpRight, Quote, Star } from "lucide-react";
 import { Nav } from "@/components/nav";
-import { ReviewForm } from "@/components/reviews/review-form";
-import { Stars } from "@/components/reviews/stars";
+import { ReviewComposer } from "@/components/reviews/review-composer";
+import { ReviewsTicker } from "@/components/reviews/reviews-ticker";
+import { ReviewsWall, type WallReview } from "@/components/reviews/reviews-wall";
 import { socialMediaReviews } from "@/lib/social-reviews";
 import {
   getPlatformReviewStats,
@@ -17,19 +18,10 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Reviews | FlyBridge Education Group",
   description:
-    "Read what learners say about FlyBridge — app reviews plus social media feedback from our community. Share your own experience in under a minute.",
+    "An unfiltered archive of learner voices — FlyBridge app ratings and community reviews, in their own words.",
 };
 
 const PAGE_SIZE = 9;
-
-const AVATAR_GRADIENTS = [
-  "linear-gradient(135deg,#10B981,#067A4F)",
-  "linear-gradient(135deg,#2563EB,#1E40AF)",
-  "linear-gradient(135deg,#8B6BF0,#5B3FD6)",
-  "linear-gradient(135deg,#F59E0B,#D97706)",
-  "linear-gradient(135deg,#EF6C7D,#D9415C)",
-  "linear-gradient(135deg,#0EA5E9,#0369A1)",
-];
 
 const EMPTY_STATS: PlatformReviewStats = {
   average: 0,
@@ -37,200 +29,71 @@ const EMPTY_STATS: PlatformReviewStats = {
   distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
 };
 
-function initialsOf(name: string) {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .map((word) => word[0])
-      .filter(Boolean)
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "FB"
-  );
-}
-
-function gradientFor(name: string) {
-  const index =
-    [...name].reduce((acc, char) => acc + char.charCodeAt(0), 0) % AVATAR_GRADIENTS.length;
-  return AVATAR_GRADIENTS[index];
-}
-
 function formatDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-function RatingSummary({ stats }: { stats: PlatformReviewStats }) {
+function Distribution({ stats }: { stats: PlatformReviewStats }) {
   return (
-    <div
-      className="rounded-2xl p-6 sm:p-7"
-      style={{
-        border: "1px solid var(--line)",
-        background: "linear-gradient(180deg,#fff 0%,#FBFDFC 100%)",
-        boxShadow: "0 1px 2px rgba(16,24,40,0.04), 0 10px 28px -16px rgba(16,24,40,0.12)",
-      }}
-    >
-      <div className="flex items-end gap-2">
-        <span
-          className="font-display font-semibold tracking-[-0.02em] leading-none text-[48px]"
-          style={{ color: "var(--ink)" }}
-        >
-          {stats.average.toFixed(1)}
-        </span>
-        <span className="text-[13px] font-medium pb-1.5" style={{ color: "var(--body)" }}>
-          out of 5
-        </span>
-      </div>
-      <div className="mt-3">
-        <Stars value={stats.average} size={17} />
-      </div>
-      <p className="text-[12.5px] mt-2" style={{ color: "var(--body)" }}>
-        Based on {stats.total} app review{stats.total === 1 ? "" : "s"}
-      </p>
-
-      <div className="my-6 h-px" style={{ background: "var(--line)" }} />
-
-      <div className="space-y-2.5">
-        {[5, 4, 3, 2, 1].map((star) => {
-          const count = stats.distribution[star] ?? 0;
-          const pct = stats.total > 0 ? (count / stats.total) * 100 : 0;
-          return (
-            <div key={star} className="flex items-center gap-2.5">
+    <div className="space-y-2.5">
+      {[5, 4, 3, 2, 1].map((rating) => {
+        const count = stats.distribution[rating] ?? 0;
+        const pct = stats.total > 0 ? Math.round((count / stats.total) * 100) : 0;
+        return (
+          <div key={rating} className="flex items-center gap-3">
+            <span
+              className="flex w-8 items-center gap-1 font-mono text-[10.5px] font-semibold"
+              style={{ color: "var(--body)" }}
+            >
+              {rating}
+              <Star className="h-2.5 w-2.5" style={{ color: "#F59E0B", fill: "#F59E0B" }} strokeWidth={0} />
+            </span>
+            <span className="relative h-1.5 flex-1 overflow-hidden rounded-full" style={{ background: "var(--bg-soft)" }}>
               <span
-                className="text-[12px] font-semibold w-4 text-right tabular-nums"
-                style={{ color: "var(--ink)" }}
-              >
-                {star}
-              </span>
-              <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="#F59E0B">
-                <path d="M12 2.5l2.9 6.1 6.6.9-4.8 4.7 1.2 6.6-5.9-3.2-5.9 3.2 1.2-6.6L2.5 9.5l6.6-.9L12 2.5z" />
-              </svg>
-              <div className="flex-1 h-[7px] rounded-full overflow-hidden" style={{ background: "#EEF1F6" }}>
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${pct}%`,
-                    background: "linear-gradient(90deg,#FBBF24,#F59E0B)",
-                  }}
-                />
-              </div>
-              <span className="text-[12px] w-5 text-right tabular-nums" style={{ color: "var(--body)" }}>
-                {count}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+                className="absolute inset-y-0 left-0 rounded-full transition-all duration-500"
+                style={{ width: `${pct}%`, background: "var(--brand)" }}
+              />
+            </span>
+            <span className="w-8 text-right font-mono text-[10px] tabular-nums" style={{ color: "var(--body)" }}>
+              {pct}%
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
-function PlatformReviewCard({ review }: { review: PlatformReviewItem }) {
-  const initials = initialsOf(review.name);
-
+function StatCell({
+  label,
+  value,
+  sub,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+}) {
   return (
-    <article
-      className="rounded-2xl p-5 sm:p-6 transition-shadow duration-200 hover:shadow-[0_18px_40px_-22px_rgba(16,24,40,0.22)]"
-      style={{
-        border: "1px solid var(--line)",
-        background: "#fff",
-        boxShadow: "0 1px 2px rgba(16,24,40,0.04), 0 10px 28px -16px rgba(16,24,40,0.12)",
-      }}
-    >
-      <div className="flex items-start gap-3">
-        <span
-          className="w-[44px] h-[44px] rounded-full flex items-center justify-center text-[14px] font-semibold text-white shrink-0"
-          style={{
-            background: gradientFor(review.name),
-            boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,0.25)",
-          }}
-        >
-          {initials}
-        </span>
-        <div className="flex-1 min-w-0 pt-0.5">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[14.5px] font-semibold leading-tight" style={{ color: "var(--ink)" }}>
-              {review.name}
-            </span>
-            <span
-              className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-[3px] rounded-full"
-              style={{ background: "var(--brand-soft)", color: "var(--brand-2)" }}
-            >
-              App review
-            </span>
-          </div>
-          <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-            <Stars value={review.rating} size={13} />
-            <span className="text-[11.5px]" style={{ color: "var(--body)" }}>
-              {formatDate(review.createdAt)}
-            </span>
-          </div>
-        </div>
+    <div className="p-6 sm:p-7">
+      <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--body)" }}>
+        {label}
       </div>
-
-      {review.text ? (
-        <p className="mt-4 text-[14px] leading-[1.7] whitespace-pre-line" style={{ color: "var(--body)" }}>
-          {review.text}
-        </p>
-      ) : null}
-    </article>
-  );
-}
-
-function SocialReviewCard({ review }: { review: (typeof socialMediaReviews)[number] }) {
-  return (
-    <article
-      className="inline-block w-full break-inside-avoid mb-4 rounded-2xl p-5 transition-shadow duration-200 hover:shadow-[0_18px_40px_-22px_rgba(16,24,40,0.22)]"
-      style={{
-        border: "1px solid var(--line)",
-        background: "#fff",
-        boxShadow: "0 1px 2px rgba(16,24,40,0.04), 0 10px 28px -16px rgba(16,24,40,0.12)",
-      }}
-    >
-      <header className="flex items-start gap-3">
+      <div className="mt-3 flex items-end gap-1.5">
         <span
-          className="w-[42px] h-[42px] rounded-full flex items-center justify-center text-[15px] font-semibold shrink-0"
-          style={{ background: "#E3EDF9", color: "#254F86" }}
+          className="font-display text-[clamp(34px,4vw,50px)] font-semibold leading-none tracking-[-0.045em]"
+          style={{ color: "var(--ink)" }}
         >
-          {Array.from(review.name.trim())[0] || "F"}
+          {value}
         </span>
-        <div className="flex-1 min-w-0">
-          <strong className="block text-[13px] font-bold leading-tight" style={{ color: "var(--ink)" }}>
-            {review.name}
-          </strong>
-          <span className="block text-[10.5px] mt-0.5" style={{ color: "var(--body)" }}>
-            Facebook page / book feedback
+        {sub ? (
+          <span className="mb-1 font-mono text-[11px]" style={{ color: "var(--body)" }}>
+            {sub}
           </span>
-          <time className="block text-[10px] mt-1" style={{ color: "var(--body)" }} dateTime={review.dateTime}>
-            {review.date} · Facebook
-          </time>
-        </div>
-        <span
-          className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[16px] font-bold shrink-0"
-          style={{ background: "#1877F2", fontFamily: "Arial, sans-serif" }}
-          aria-label="Facebook"
-        >
-          f
-        </span>
-      </header>
-
-      <p className="mt-4 text-[13px] leading-[1.75] whitespace-pre-line" style={{ color: "#263448" }}>
-        {review.text}
-      </p>
-
-      <footer
-        className="mt-4 pt-3 flex items-center justify-between gap-2 text-[10px]"
-        style={{ borderTop: "1px solid #EDF0F3", color: "var(--body)" }}
-      >
-        <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: "#466181" }}>
-          <ThumbsUp className="w-3.5 h-3.5" style={{ color: "#1877F2" }} />
-          Facebook comment
-        </span>
-        <span>Page / book</span>
-      </footer>
-    </article>
+        ) : null}
+      </div>
+    </div>
   );
 }
 
@@ -258,289 +121,243 @@ export default async function ReviewsPage({
     console.error("reviews page load error", error);
   }
 
+  const appWall: WallReview[] = reviews.map((review) => ({
+    id: `app-${review.id}`,
+    name: review.name,
+    text: review.text,
+    source: "app",
+    rating: review.rating,
+    date: formatDate(review.createdAt),
+    dateTime: review.createdAt,
+  }));
+
+  const socialWall: WallReview[] = socialMediaReviews.map((review) => ({
+    id: `social-${review.id}`,
+    name: review.name,
+    text: review.text,
+    source: "facebook",
+    rating: null,
+    date: review.date,
+    dateTime: review.dateTime,
+  }));
+
+  const wallReviews = [...appWall, ...socialWall];
+  const fiveStarPct =
+    stats.total > 0 ? Math.round(((stats.distribution[5] ?? 0) / stats.total) * 100) : 0;
+  const archiveQuotes = [...socialMediaReviews]
+    .sort((a, b) => b.text.length - a.text.length)
+    .slice(0, 3);
+
   return (
     <>
       <Nav />
-      <main>
-        <section
-          className="pt-[150px] pb-[70px] px-[clamp(20px,4.5vw,56px)] relative overflow-hidden"
-          style={{
-            backgroundImage:
-              "radial-gradient(720px 440px at 90% 6%, rgba(15,169,104,0.09), transparent 62%), radial-gradient(620px 400px at 4% 92%, rgba(47,95,224,0.06), transparent 62%), radial-gradient(rgba(18,32,67,0.05) 1px, transparent 1px)",
-            backgroundSize: "auto, auto, 22px 22px",
-          }}
-        >
-          <div className="max-w-[1320px] mx-auto grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-[50px] items-center">
-            <div className="max-w-[640px]">
-              <div
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full font-mono text-[11.5px] font-medium tracking-[0.4px] mb-6"
-                style={{ background: "var(--brand-soft)", color: "var(--brand-2)" }}
-              >
-                <span className="w-[6px] h-[6px] rounded-full shrink-0" style={{ background: "var(--brand-2)" }} />
-                REVIEWS
-              </div>
+      <main className="overflow-x-clip">
+        <div className="pt-[70px]">
+          <ReviewsTicker />
+        </div>
 
+        <section className="px-[clamp(20px,4.5vw,56px)]">
+          <div className="mx-auto max-w-[1320px]">
+            <div
+              className="flex items-center justify-between border-b py-4 font-mono text-[10px] font-semibold uppercase tracking-[0.22em]"
+              style={{ borderColor: "var(--line)", color: "var(--body)" }}
+            >
+              <span>Community archive</span>
+              <span className="hidden sm:inline">Rated by learners, not algorithms</span>
+              <span>Est. 2021</span>
+            </div>
+
+            <div
+              className="grid gap-10 border-b py-12 lg:grid-cols-[1.5fr_0.5fr] lg:items-end lg:py-16"
+              style={{ borderColor: "var(--line)" }}
+            >
               <h1
-                className="font-display text-display-lg font-semibold leading-[1.08] tracking-[-0.02em] text-balance"
-                style={{ color: "var(--ink)" }}
+                className="font-display font-semibold leading-[0.84] tracking-[-0.06em]"
+                style={{ fontSize: "clamp(52px,10vw,132px)", color: "var(--ink)" }}
               >
-                Loved by learners.{" "}
-                <span style={{ color: "var(--brand-2)" }}>Built on your feedback.</span>
+                Unfiltered.
+                <br />
+                <span style={{ color: "var(--brand-2)" }}>In their words.</span>
               </h1>
 
-              <p className="mt-[22px] max-w-[520px] text-[16.5px] leading-[1.65]" style={{ color: "var(--body)" }}>
-                Real words from real learners across our app and our social community. Share your
-                experience and help someone take their next step with confidence.
-              </p>
-
-              <div className="flex items-center gap-4 mt-[34px] flex-wrap">
-                <a
-                  href="#write-review"
-                  className="inline-flex items-center gap-[9px] font-medium text-[15px] text-white rounded-full px-[26px] py-[15px] transition-all duration-250 hover:translate-y-[-1px]"
-                  style={{ background: "var(--brand)", boxShadow: "0 16px 28px -14px rgba(15,169,104,0.5)" }}
-                >
-                  Write a review
-                  <svg className="w-[15px] h-[15px]" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M5 12H19M19 12L13 6M19 12L13 18"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </a>
-                <a
-                  href="#social-reviews"
-                  className="inline-flex items-center gap-2 font-medium text-[15px]"
-                  style={{ color: "var(--ink)" }}
-                >
-                  Browse social reviews
-                  <ChevronRight className="w-[14px] h-[14px]" />
-                </a>
+              <div className="lg:pb-2 lg:text-right">
+                <div className="flex items-end gap-2 lg:justify-end">
+                  <span
+                    className="font-display font-semibold leading-[0.8] tracking-[-0.05em]"
+                    style={{ fontSize: "clamp(64px,9vw,120px)", color: "var(--ink)" }}
+                  >
+                    {stats.average > 0 ? stats.average.toFixed(1) : "New"}
+                  </span>
+                  {stats.average > 0 ? (
+                    <span className="mb-2 font-mono text-[13px]" style={{ color: "var(--body)" }}>
+                      / 5
+                    </span>
+                  ) : null}
+                </div>
+                <div className="mt-3 flex items-center gap-2 lg:justify-end">
+                  <span className="flex items-center gap-0.5">
+                    {[1, 2, 3, 4, 5].map((index) => {
+                      const filled = index <= Math.round(stats.average);
+                      return (
+                        <Star
+                          key={index}
+                          className="h-3.5 w-3.5"
+                          style={{
+                            color: filled ? "#F59E0B" : "#E2E6EF",
+                            fill: filled ? "#F59E0B" : "transparent",
+                          }}
+                          strokeWidth={1.5}
+                        />
+                      );
+                    })}
+                  </span>
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.14em]" style={{ color: "var(--body)" }}>
+                    {stats.total} app review{stats.total === 1 ? "" : "s"}
+                  </span>
+                </div>
               </div>
+            </div>
 
-              <div className="flex items-center gap-6 mt-[38px] flex-wrap">
-                <div>
-                  <div className="font-display font-semibold text-[26px] leading-none tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
-                    {stats.average > 0 ? `${stats.average.toFixed(1)}/5` : "New"}
-                  </div>
-                  <div className="font-mono text-[10.5px] font-medium tracking-[0.4px] uppercase mt-[6px]" style={{ color: "var(--body)" }}>
-                    App rating
-                  </div>
-                </div>
-                <span className="w-[1px] h-[38px]" style={{ background: "var(--line)" }} />
-                <div>
-                  <div className="font-display font-semibold text-[26px] leading-none tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
-                    {stats.total}
-                  </div>
-                  <div className="font-mono text-[10.5px] font-medium tracking-[0.4px] uppercase mt-[6px]" style={{ color: "var(--body)" }}>
-                    App reviews
-                  </div>
-                </div>
-                <span className="w-[1px] h-[38px]" style={{ background: "var(--line)" }} />
-                <div>
-                  <div className="font-display font-semibold text-[26px] leading-none tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
-                    {socialMediaReviews.length}
-                  </div>
-                  <div className="font-mono text-[10.5px] font-medium tracking-[0.4px] uppercase mt-[6px]" style={{ color: "var(--body)" }}>
-                    Social reviews
-                  </div>
-                </div>
+            <div className="grid grid-cols-2 border-b lg:grid-cols-4" style={{ borderColor: "var(--line)" }}>
+              <div className="border-b border-r lg:border-b-0" style={{ borderColor: "var(--line)" }}>
+                <StatCell label="Average rating" value={stats.average > 0 ? stats.average.toFixed(1) : "—"} sub="/ 5" />
+              </div>
+              <div className="border-b lg:border-r lg:border-b-0" style={{ borderColor: "var(--line)" }}>
+                <StatCell label="App reviews" value={String(stats.total)} />
+              </div>
+              <div className="border-r" style={{ borderColor: "var(--line)" }}>
+                <StatCell label="Community voices" value={String(socialMediaReviews.length)} />
+              </div>
+              <div>
+                <StatCell label="5-star share" value={stats.total > 0 ? `${fiveStarPct}%` : "—"} />
               </div>
             </div>
 
             <div
-              className="rounded-2xl p-7 sm:p-8"
-              style={{
-                border: "1px solid var(--line)",
-                background: "rgba(255,255,255,0.85)",
-                backdropFilter: "blur(8px)",
-                boxShadow: "0 24px 60px -32px rgba(18,32,67,0.28)",
-              }}
+              className="grid gap-8 border-b py-9 lg:grid-cols-[1.1fr_0.9fr] lg:items-start"
+              style={{ borderColor: "var(--line)" }}
             >
-              <div className="flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.35em] mb-5" style={{ color: "var(--brand-2)" }}>
-                <Quote className="w-4 h-4" />
-                WHAT LEARNERS SAY
-              </div>
-              <div className="flex items-center gap-3">
-                <span
-                  className="font-display font-semibold text-[52px] leading-none tracking-[-0.02em]"
-                  style={{ color: "var(--ink)" }}
-                >
-                  {stats.average > 0 ? stats.average.toFixed(1) : "—"}
-                </span>
-                <div>
-                  <Stars value={stats.average} size={18} />
-                  <p className="text-[12px] mt-1.5" style={{ color: "var(--body)" }}>
-                    {stats.total > 0
-                      ? `From ${stats.total} FlyBridge app review${stats.total === 1 ? "" : "s"}`
-                      : "Be the first to review FlyBridge"}
-                  </p>
+              <div className="max-w-[560px]">
+                <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: "var(--brand-2)" }}>
+                  01 — Why this exists
                 </div>
+                <p className="mt-3 text-[15px] leading-[1.75]" style={{ color: "var(--body)" }}>
+                  We publish what learners actually write — direct app ratings alongside years of
+                  Facebook comments from the community that started it all. No cherry-picking, no
+                  paid placements. Just the honest record.
+                </p>
               </div>
-              <p className="mt-5 text-[14px] leading-[1.7]" style={{ color: "var(--body)" }}>
-                “The courses are clear, practical and built for real life. Every piece of feedback helps
-                us make FlyBridge better for the next learner.”
-              </p>
-              <div className="mt-5 pt-4 flex items-center gap-2 text-[12px] font-medium" style={{ borderTop: "1px solid var(--line)", color: "var(--brand-2)" }}>
-                <MessageSquareQuote className="w-4 h-4" />
-                Your voice shapes what we build next.
+              <div className="max-w-[440px] lg:justify-self-end lg:w-full">
+                <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: "var(--body)" }}>
+                  Rating spread
+                </div>
+                <div className="mt-4">
+                  <Distribution stats={stats} />
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        <section id="app-reviews" className="px-[clamp(20px,4.5vw,56px)] pb-[90px]">
-          <div className="max-w-[1320px] mx-auto">
-            <div className="flex items-end justify-between flex-wrap gap-4 mb-8">
+        <section id="reviews-wall" className="scroll-mt-20 px-[clamp(20px,4.5vw,56px)] py-12">
+          <div className="mx-auto max-w-[1320px]">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2 font-mono text-[11.5px] font-medium tracking-[0.4px] mb-4" style={{ color: "var(--brand-2)" }}>
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--brand)" }} />
-                  FLYBRIDGE APP REVIEWS
+                <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: "var(--brand-2)" }}>
+                  02 — The wall
                 </div>
-                <h2 className="font-display font-semibold tracking-[-0.01em]" style={{ fontSize: "clamp(28px,3.4vw,38px)", color: "var(--ink)" }}>
-                  What learners say about us
+                <h2
+                  className="mt-2 font-display font-semibold leading-[1.02] tracking-[-0.035em]"
+                  style={{ fontSize: "clamp(26px,3.6vw,42px)", color: "var(--ink)" }}
+                >
+                  Every voice, one place.
                 </h2>
               </div>
-              <p className="text-[15px] max-w-[380px] leading-relaxed" style={{ color: "var(--body)" }}>
-                Reviews submitted directly on FlyBridge. No account is needed to share your experience.
+              <p className="max-w-[320px] text-[13.5px] leading-relaxed" style={{ color: "var(--body)" }}>
+                Filter by source, search for a name, or sort by the highest ratings. New app reviews
+                appear here after a quick check.
               </p>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
-              <aside className="space-y-6 lg:sticky lg:top-24">
-                <RatingSummary stats={stats} />
-                <div id="write-review" className="scroll-mt-24">
-                  <ReviewForm />
-                </div>
-              </aside>
-
-              <div className="space-y-4">
-                {reviews.length > 0 ? (
-                  reviews.map((review) => <PlatformReviewCard key={review.id} review={review} />)
-                ) : (
-                  <div
-                    className="rounded-2xl p-10 sm:p-14 text-center border border-dashed"
-                    style={{ borderColor: "var(--line)", background: "rgba(250,250,248,0.6)" }}
-                  >
-                    <div
-                      className="w-12 h-12 rounded-2xl mx-auto mb-4 flex items-center justify-center"
-                      style={{ background: "var(--brand-soft)", color: "var(--brand-2)" }}
-                    >
-                      <MessageSquareQuote className="w-6 h-6" strokeWidth={1.75} />
-                    </div>
-                    <h3 className="text-[15px] font-semibold" style={{ color: "var(--ink)" }}>
-                      No app reviews yet
-                    </h3>
-                    <p className="text-[13.5px] mt-1.5 max-w-[360px] mx-auto leading-relaxed" style={{ color: "var(--body)" }}>
-                      Be the first to share your experience and help other learners know what to expect.
-                    </p>
-                  </div>
-                )}
-
-                {pages > 1 && (
-                  <nav className="flex items-center justify-center gap-3 pt-4" aria-label="App reviews pages">
-                    <Link
-                      href={`/reviews?page=${Math.max(1, page - 1)}#app-reviews`}
-                      aria-disabled={page <= 1}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[13px] font-medium transition-colors ${
-                        page <= 1 ? "pointer-events-none opacity-40" : "hover:border-brand-2"
-                      }`}
-                      style={{ borderColor: "var(--line)", color: "var(--ink)" }}
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                      Prev
-                    </Link>
-                    <span className="text-[12.5px] tabular-nums" style={{ color: "var(--body)" }}>
-                      Page {page} of {pages}
-                    </span>
-                    <Link
-                      href={`/reviews?page=${Math.min(pages, page + 1)}#app-reviews`}
-                      aria-disabled={page >= pages}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[13px] font-medium transition-colors ${
-                        page >= pages ? "pointer-events-none opacity-40" : "hover:border-brand-2"
-                      }`}
-                      style={{ borderColor: "var(--line)", color: "var(--ink)" }}
-                    >
-                      Next
-                      <ChevronRight className="w-4 h-4" />
-                    </Link>
-                  </nav>
-                )}
-              </div>
-            </div>
+            <ReviewsWall reviews={wallReviews} page={page} pages={pages} />
           </div>
         </section>
 
         <section
-          id="social-reviews"
-          className="px-[clamp(20px,4.5vw,56px)] pb-[100px]"
+          id="write-review"
+          className="scroll-mt-20 border-y px-[clamp(20px,4.5vw,56px)] py-14"
+          style={{ background: "var(--bg-soft)", borderColor: "var(--line)" }}
         >
-          <div className="max-w-[1320px] mx-auto rounded-2xl px-[clamp(20px,4.5vw,56px)] py-[60px]" style={{ background: "var(--bg-soft)" }}>
-            <div className="flex items-end justify-between flex-wrap gap-4 mb-10">
+          <div className="mx-auto max-w-[1320px]">
+            <ReviewComposer />
+          </div>
+        </section>
+
+        <section className="px-[clamp(20px,4.5vw,56px)] py-14">
+          <div className="mx-auto max-w-[1320px]">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2 font-mono text-[11.5px] font-medium tracking-[0.4px] mb-4" style={{ color: "var(--brand-2)" }}>
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--brand)" }} />
-                  SOCIAL MEDIA REVIEWS
+                <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: "var(--brand-2)" }}>
+                  04 — Archive, 2021
                 </div>
-                <h2 className="font-display font-semibold tracking-[-0.01em]" style={{ fontSize: "clamp(28px,3.4vw,38px)", color: "var(--ink)" }}>
-                  From our community
+                <h2
+                  className="mt-2 font-display font-semibold leading-[1.02] tracking-[-0.035em]"
+                  style={{ fontSize: "clamp(26px,3.6vw,42px)", color: "var(--ink)" }}
+                >
+                  Where it started.
                 </h2>
               </div>
-              <p className="text-[15px] max-w-[420px] leading-relaxed" style={{ color: "var(--body)" }}>
-                Feedback shared on our Facebook page and book over the years — the words that started
-                it all.
-              </p>
+              <Link
+                href="#reviews-wall"
+                className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]"
+                style={{ color: "var(--ink)" }}
+              >
+                See all voices
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
             </div>
 
-            <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
-              {socialMediaReviews.map((review) => (
-                <SocialReviewCard key={review.id} review={review} />
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {archiveQuotes.map((review) => (
+                <figure
+                  key={review.id}
+                  className="flex flex-col rounded-3xl border p-6 transition-shadow duration-200 hover:shadow-[0_24px_50px_-30px_rgba(16,24,40,0.3)]"
+                  style={{ borderColor: "var(--line)", background: "#fff" }}
+                >
+                  <Quote className="h-6 w-6" style={{ color: "var(--brand-2)" }} strokeWidth={1.5} />
+                  <blockquote className="mt-4 line-clamp-6 flex-1 text-[15px] leading-[1.7]" style={{ color: "#263448" }}>
+                    {review.text}
+                  </blockquote>
+                  <figcaption
+                    className="mt-5 flex items-center justify-between gap-3 border-t pt-4 font-mono text-[10px] font-semibold uppercase tracking-[0.1em]"
+                    style={{ borderColor: "var(--line)", color: "var(--body)" }}
+                  >
+                    <span className="truncate">{review.name}</span>
+                    <span style={{ color: "#1877F2" }}>Facebook</span>
+                  </figcaption>
+                </figure>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="px-[clamp(20px,4.5vw,56px)] pb-[100px]">
-          <div className="max-w-[1320px] mx-auto">
-            <div
-              className="rounded-2xl p-10 md:p-16 text-center relative overflow-hidden"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(135deg, #0B5E46, #0E7A55 55%, #14B57E)",
-                backgroundSize: "36px 36px, 36px 36px, auto",
-              }}
+        <section className="px-[clamp(20px,4.5vw,56px)] pb-16">
+          <div
+            className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-6 border-t pt-8"
+            style={{ borderColor: "var(--line)" }}
+          >
+            <p className="max-w-[520px] text-[13px] leading-relaxed" style={{ color: "var(--body)" }}>
+              Reviews are moderated for spam and privacy only. Names are shown exactly as submitted,
+              and contact details are never published.
+            </p>
+            <Link
+              href="/reviews/new"
+              className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5"
+              style={{ background: "var(--ink)" }}
             >
-              <div className="relative">
-                <div className="font-mono text-[11px] font-medium tracking-[0.2em] uppercase mb-5" style={{ color: "rgba(255,255,255,0.75)" }}>
-                  Your turn
-                </div>
-                <h2 className="font-display text-[clamp(28px,3.4vw,40px)] font-semibold leading-[1.15] tracking-[-0.02em] text-white text-balance mx-auto max-w-[640px]">
-                  How much are you enjoying FlyBridge?
-                </h2>
-                <p className="text-[16.5px] leading-[1.65] mx-auto max-w-[540px] mt-4 mb-9" style={{ color: "rgba(255,255,255,0.85)" }}>
-                  Share a rating and a few words. It takes less than a minute, and it helps another
-                  learner take their next step.
-                </p>
-                <a
-                  href="#write-review"
-                  className="inline-flex items-center gap-[9px] font-medium text-[15px] rounded-full px-[28px] py-[14px] transition-all duration-250 hover:translate-y-[-1px]"
-                  style={{ background: "#ffffff", color: "#0B5E46", boxShadow: "0 16px 28px -14px rgba(0,0,0,0.4)" }}
-                >
-                  Write a review
-                  <svg className="w-[15px] h-[15px]" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M5 12H19M19 12L13 6M19 12L13 18"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </a>
-              </div>
-            </div>
+              Open the shareable form
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
           </div>
         </section>
       </main>

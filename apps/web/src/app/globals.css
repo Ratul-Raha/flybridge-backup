@@ -305,3 +305,20 @@
   .fb-card:hover { transform: none; }
   .fb-card::after { display: none; }
 }
+
+@keyframes reviews-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.reviews-ticker-track {
+  animation: reviews-marquee 52s linear infinite;
+}
+
+.reviews-ticker:hover .reviews-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reviews-ticker-track { animation: none; }
+}

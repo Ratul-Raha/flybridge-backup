@@ -19,6 +19,7 @@ const staticRoutes = [
   "/help",
   "/success-stories",
   "/reviews",
+  "/reviews/new",
   "/readiness",
 ];
 
