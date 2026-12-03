@@ -390,6 +390,9 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
   const [emailRecipients, setEmailRecipients] = useState<
     { id: string; name: string; email: string }[] | null
   >(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [removingBulk, setRemovingBulk] = useState(false);
+  const headerCheckRef = useRef<HTMLInputElement | null>(null);
 
   const certCaptureRef = useRef<HTMLDivElement>(null);
 
@@ -554,6 +557,10 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
     setPage(1);
   }, [query, sort, statusFilter, perPage]);
 
+  useEffect(() => {
+    setSelected(new Set());
+  }, [query, sort, statusFilter]);
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     const arr = members.filter((m) => {
@@ -590,6 +597,83 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
     }
     return arr;
   }, [members, query, sort, statusFilter]);
+
+  const allVisibleSelected =
+    visible.length > 0 && visible.every((m) => selected.has(m.userId));
+  const someVisibleSelected = visible.some((m) => selected.has(m.userId));
+
+  useEffect(() => {
+    if (headerCheckRef.current) {
+      headerCheckRef.current.indeterminate =
+        someVisibleSelected && !allVisibleSelected;
+    }
+  }, [someVisibleSelected, allVisibleSelected]);
+
+  const toggleSelect = useCallback((id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const clearSelection = useCallback(() => setSelected(new Set()), []);
+
+  const toggleSelectAll = useCallback(() => {
+    if (allVisibleSelected) {
+      clearSelection();
+    } else {
+      setSelected(new Set(visible.map((m) => m.userId)));
+    }
+  }, [allVisibleSelected, visible, clearSelection]);
+
+  const emailSelected = useCallback(() => {
+    const recips = visible
+      .filter((m) => selected.has(m.userId))
+      .map((m) => ({ id: m.userId, name: m.name, email: m.email }));
+    if (recips.length === 0) {
+      alert("Select one or more members first.");
+      return;
+    }
+    setEmailRecipients(recips);
+  }, [visible, selected]);
+
+  const removeSelected = useCallback(async () => {
+    if (!isAdmin) return;
+    const ids = [...selected].filter((id) =>
+      visible.some((m) => m.userId === id)
+    );
+    if (ids.length === 0) {
+      alert("Select one or more members first.");
+      return;
+    }
+    const confirmed = window.confirm(
+      `Remove ${ids.length} selected member${ids.length === 1 ? "" : "s"} from this course?\n\nThis revokes their enrollment and deletes their progress and certificates. This cannot be undone.`
+    );
+    if (!confirmed) return;
+    setRemovingBulk(true);
+    try {
+      const res = await fetch(
+        `/api/courses/${encodeURIComponent(courseSlug)}/enrollments`,
+        {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userIds: ids }),
+        }
+      );
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error ?? "Failed to remove members");
+      }
+      clearSelection();
+      await load();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Failed to remove members");
+    } finally {
+      setRemovingBulk(false);
+    }
+  }, [isAdmin, selected, visible, courseSlug, clearSelection, load]);
 
   const totalPages = Math.max(1, Math.ceil(visible.length / perPage));
   const safePage = Math.min(page, totalPages);
@@ -804,6 +888,61 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
         </div>
       )}
 
+      {/* Bulk actions */}
+      {selected.size > 0 && (
+        <div
+          className="rounded-lg border px-4 py-3 flex flex-col sm:flex-row flex-wrap items-center gap-2.5"
+          style={{ borderColor: "rgba(47,95,224,0.35)", background: "rgba(47,95,224,0.05)" }}
+        >
+          <div className="inline-flex items-center gap-2 shrink-0">
+            <span
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-white"
+              style={{ background: "var(--brand)" }}
+            >
+              <CheckCircle2 size={15} />
+            </span>
+            <span className="text-[13.5px] font-semibold" style={{ color: "var(--ink)" }}>
+              {selected.size.toLocaleString()} selected
+            </span>
+            <button
+              type="button"
+              onClick={clearSelection}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-semibold transition-colors duration-150 hover:bg-[rgba(47,95,224,0.1)]"
+              style={{ color: "var(--body)" }}
+            >
+              <X size={12} />
+              Clear
+            </button>
+          </div>
+
+          <span className="hidden sm:block flex-1" />
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={emailSelected}
+              className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-[9px] text-[12.5px] font-semibold text-white transition-all duration-200 hover:opacity-90"
+              style={{ background: "var(--brand)" }}
+            >
+              <Mail size={14} />
+              Email selected
+            </button>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={removeSelected}
+                disabled={removingBulk}
+                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-[9px] text-[12.5px] font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none"
+                style={{ background: "#C0392B" }}
+              >
+                {removingBulk ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                Remove access
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Table */}
       <div
         className="rounded-lg border bg-white overflow-hidden"
@@ -813,7 +952,19 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
           className={`hidden md:grid gap-3 px-5 py-2.5 border-b bg-[var(--bg-soft)] ${GRID_COLS}`}
           style={{ borderColor: "var(--line)" }}
         >
-          {["#", "Member", "Email", "Enrolled", "Course progress", "Quizzes", "Quiz avg", "Cert", "Status", "Actions"].map((c) => (
+          <div className="flex items-center">
+            <input
+              ref={headerCheckRef}
+              type="checkbox"
+              checked={allVisibleSelected}
+              disabled={visible.length === 0}
+              onChange={toggleSelectAll}
+              aria-label="Select all members"
+              className="h-4 w-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+              style={{ accentColor: "var(--brand)" }}
+            />
+          </div>
+          {["Member", "Email", "Enrolled", "Course progress", "Quizzes", "Quiz avg", "Cert", "Status", "Actions"].map((c) => (
             <span key={c} className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--body)" }}>
               {c}
             </span>
@@ -834,7 +985,6 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
         ) : (
           <div className="flex flex-col">
             {paged.map((m, idx) => {
-              const serial = (safePage - 1) * perPage + idx + 1;
               return (
                 <div
                   key={m.id}
@@ -845,20 +995,34 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
                   style={{ borderColor: "var(--line)" }}
                   title={`View ${m.name}'s progress`}
                 >
-                  <span
-                    className="hidden md:block font-mono text-[11.5px] tabular-nums"
-                    style={{ color: "#A6ADC0" }}
+                  <div
+                    className="hidden md:flex items-center"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    #{String(serial).padStart(2, "0")}
-                  </span>
+                    <input
+                      type="checkbox"
+                      checked={selected.has(m.userId)}
+                      onChange={() => toggleSelect(m.userId)}
+                      aria-label={`Select ${m.name}`}
+                      className="h-4 w-4 cursor-pointer"
+                      style={{ accentColor: "var(--brand)" }}
+                    />
+                  </div>
 
                   {/* Name */}
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className="md:hidden font-mono text-[11.5px] shrink-0 tabular-nums"
-                      style={{ color: "#A6ADC0" }}
+                      className="md:hidden flex items-center"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      #{String(serial).padStart(2, "0")}
+                      <input
+                        type="checkbox"
+                        checked={selected.has(m.userId)}
+                        onChange={() => toggleSelect(m.userId)}
+                        aria-label={`Select ${m.name}`}
+                        className="h-4 w-4 cursor-pointer"
+                        style={{ accentColor: "var(--brand)" }}
+                      />
                     </span>
                     <Avatar name={m.name} src={m.avatar} size={32} />
                     <div className="min-w-0">

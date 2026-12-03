@@ -5,6 +5,7 @@ import { readSession } from "@/lib/auth/session";
 import { Course } from "@/lib/models/course";
 import { CourseEnrollment } from "@/lib/models/enrollment";
 import { CourseProgress } from "@/lib/models/course-progress";
+import { revalidateUserDashboard } from "@/lib/dashboard/tags";
 
 type PopulatedUser = {
   _id: unknown;
@@ -134,6 +135,59 @@ export async function GET(
     });
   } catch (error) {
     console.error("course enrollments error", error);
+    return NextResponse.json({ error: "Something went wrong" }, { status: 500 });
+  }
+}
+
+/**
+ * Bulk-removes members from a course: revokes each selected user's enrollment
+ * plus their progress/certificate for this course. Order records are left
+ * intact as financial history. Admin only.
+ */
+export async function DELETE(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  const session = await readSession();
+  if (!session || session.role !== "admin") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  try {
+    const body = await request.json().catch(() => null);
+    const userIds: unknown = body?.userIds;
+    if (!Array.isArray(userIds) || userIds.length === 0 || userIds.length > 1000) {
+      return NextResponse.json(
+        { error: "Select between 1 and 1000 members" },
+        { status: 400 }
+      );
+    }
+
+    await connectDb();
+    const key = params.id;
+    const isObjectId = Types.ObjectId.isValid(key);
+    const course = await Course.findOne(
+      isObjectId ? { _id: key } : { slug: key.toLowerCase() }
+    );
+    if (!course) {
+      return NextResponse.json({ error: "Course not found" }, { status: 404 });
+    }
+
+    const ids = [...new Set(userIds.map(String))];
+    const enrollment = await CourseEnrollment.deleteMany({
+      course: course._id,
+      user: { $in: ids },
+    });
+    await CourseProgress.deleteMany({
+      course: course._id,
+      user: { $in: ids },
+    });
+
+    revalidateUserDashboard();
+
+    return NextResponse.json({ ok: true, removed: enrollment.deletedCount ?? 0 });
+  } catch (error) {
+    console.error("course enrollments DELETE error", error);
     return NextResponse.json({ error: "Something went wrong" }, { status: 500 });
   }
 }
