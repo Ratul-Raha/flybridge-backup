@@ -14,14 +14,18 @@ import {
   GraduationCap,
   Loader2,
   Lock,
+  Mail,
   Search,
+  Trash2,
   Users,
   X,
 } from "lucide-react";
 import { Avatar } from "@/components/dashboard/avatar";
 import { PageLoader } from "@/components/dashboard/page-loader";
 import { ScreenError, ScreenLoading } from "@/components/dashboard/user/ui";
+import { BulkEmailModal } from "@/components/dashboard/user/bulk-email-modal";
 import { CertificateFace, type CertificateGrade } from "@/components/dashboard/certificate-face";
+import { useAuth } from "@/lib/auth/auth-context";
 import { qrCodeDataUrl } from "@/lib/qr-code";
 import { csvFilename, downloadCsv } from "@/lib/csv";
 import {
@@ -124,7 +128,7 @@ const selectClass =
   "text-[13px] rounded-xl border bg-white px-3 py-[10px] transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-brand-2/30 cursor-pointer";
 
 const GRID_COLS =
-  "grid-cols-[44px_minmax(0,1fr)_200px_100px_150px_90px_90px_80px_100px]";
+  "grid-cols-[44px_minmax(0,1fr)_200px_100px_150px_90px_90px_80px_100px_72px]";
 
 const PAGE_SIZES = [10, 20, 50];
 
@@ -355,6 +359,9 @@ function MemberDetailPanel({
 }
 
 export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
+  const { user: me } = useAuth();
+  const isAdmin = me?.accountType === "admin";
+
   const [course, setCourse] = useState<CourseInfo | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
@@ -379,6 +386,10 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
   } | null>(null);
   const [certBusy, setCertBusy] = useState(false);
   const [certError, setCertError] = useState("");
+  const [removingMember, setRemovingMember] = useState<string | null>(null);
+  const [emailRecipients, setEmailRecipients] = useState<
+    { id: string; name: string; email: string }[] | null
+  >(null);
 
   const certCaptureRef = useRef<HTMLDivElement>(null);
 
@@ -489,6 +500,51 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
     },
     [courseSlug, course?.title, certBusy]
   );
+
+  const removeMember = useCallback(
+    async (m: Member) => {
+      if (!isAdmin || !course) return;
+      const confirmed = window.confirm(
+        `Remove ${m.name} from this course?\n\nThis revokes their enrollment and deletes their progress and certificate for "${course.title}". This cannot be undone.`
+      );
+      if (!confirmed) return;
+      setRemovingMember(m.userId);
+      try {
+        const res = await fetch(
+          `/api/admin/users/${m.userId}/enrollments/${course.id}`,
+          { method: "DELETE" }
+        );
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error ?? "Failed to remove member");
+        }
+        setMembers((prev) => prev.filter((x) => x.userId !== m.userId));
+      } catch (e) {
+        alert(e instanceof Error ? e.message : "Failed to remove member");
+      } finally {
+        setRemovingMember(null);
+      }
+    },
+    [isAdmin, course]
+  );
+
+  const openEmailFor = useCallback((m: Member) => {
+    setEmailRecipients([{ id: m.userId, name: m.name, email: m.email }]);
+  }, []);
+
+  const emailAll = useCallback(() => {
+    if (members.length === 0) {
+      alert("No members to email.");
+      return;
+    }
+    const confirmed = window.confirm(
+      `Email all ${members.length} member${members.length === 1 ? "" : "s"} of this course?`
+    );
+    if (!confirmed) return;
+    setEmailRecipients(
+      members.map((m) => ({ id: m.userId, name: m.name, email: m.email }))
+    );
+  }, [members]);
 
   useEffect(() => {
     load();
@@ -719,6 +775,16 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
         </select>
         <button
           type="button"
+          onClick={emailAll}
+          disabled={members.length === 0}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-[10px] text-[12.5px] font-semibold transition-colors duration-150 hover:bg-[var(--bg-soft)] disabled:opacity-50 disabled:pointer-events-none"
+          style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+        >
+          <Mail size={14} />
+          Email all
+        </button>
+        <button
+          type="button"
           onClick={exportCsv}
           disabled={visible.length === 0}
           className="inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-[10px] text-[12.5px] font-semibold transition-colors duration-150 hover:bg-[var(--bg-soft)] disabled:opacity-50 disabled:pointer-events-none"
@@ -747,7 +813,7 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
           className={`hidden md:grid gap-3 px-5 py-2.5 border-b bg-[var(--bg-soft)] ${GRID_COLS}`}
           style={{ borderColor: "var(--line)" }}
         >
-          {["#", "Member", "Email", "Enrolled", "Course progress", "Quizzes", "Quiz avg", "Cert", "Status"].map((c) => (
+          {["#", "Member", "Email", "Enrolled", "Course progress", "Quizzes", "Quiz avg", "Cert", "Status", "Actions"].map((c) => (
             <span key={c} className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--body)" }}>
               {c}
             </span>
@@ -932,6 +998,40 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
                     )}
                   </div>
 
+                  {/* Actions */}
+                  <div
+                    className="hidden md:flex items-center justify-end gap-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => openEmailFor(m)}
+                      aria-label={`Email ${m.name}`}
+                      title="Send email"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 hover:text-[var(--brand)]"
+                      style={{ borderColor: "var(--line)", color: "var(--body)" }}
+                    >
+                      <Mail size={14} />
+                    </button>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => removeMember(m)}
+                        disabled={removingMember !== null}
+                        aria-label={`Remove ${m.name}`}
+                        title="Remove access"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 hover:text-[#C0392B] hover:border-[#C0392B] disabled:opacity-50 disabled:pointer-events-none"
+                        style={{ borderColor: "var(--line)", color: "var(--body)" }}
+                      >
+                        {removingMember === m.userId ? (
+                          <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                          <Trash2 size={14} />
+                        )}
+                      </button>
+                    )}
+                  </div>
+
                   {/* Mobile meta */}
                   <div className="md:hidden flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="text-[11.5px] truncate" style={{ color: "var(--body)" }}>
@@ -993,6 +1093,35 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
                         Completed
                       </span>
                     )}
+                    <span className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEmailFor(m)}
+                        aria-label={`Email ${m.name}`}
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[10px] font-semibold"
+                        style={{ background: "var(--brand-soft)", color: "var(--brand)" }}
+                      >
+                        <Mail size={10} />
+                        Email
+                      </button>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => removeMember(m)}
+                          disabled={removingMember !== null}
+                          aria-label={`Remove ${m.name}`}
+                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[10px] font-semibold disabled:opacity-50"
+                          style={{ background: "#FDF1F0", color: "#C0392B" }}
+                        >
+                          {removingMember === m.userId ? (
+                            <Loader2 size={10} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={10} />
+                          )}
+                          Remove
+                        </button>
+                      )}
+                    </span>
                   </div>
                 </div>
               );
@@ -1076,6 +1205,14 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
           detail={detail}
           loading={detailLoading}
           onClose={() => setDetailOpen(false)}
+        />
+      )}
+
+      {emailRecipients && (
+        <BulkEmailModal
+          recipients={emailRecipients}
+          onClose={() => setEmailRecipients(null)}
+          onSent={() => setEmailRecipients(null)}
         />
       )}
 
