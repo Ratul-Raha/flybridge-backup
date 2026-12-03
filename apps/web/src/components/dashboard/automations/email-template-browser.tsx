@@ -16,6 +16,8 @@ import {
   RotateCcw,
   Loader2,
   AlertTriangle,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import { eventLabel } from "@/lib/events/catalog";
 import { renderEmailTemplate, renderEmailSubject } from "@/lib/automation/render";
@@ -36,6 +38,7 @@ export type TemplatePreview = {
 
 const ACCENT = "#6E4CFF";
 const DEFAULT_BY_ID = new Map(EMAIL_TEMPLATES.map((t) => [t.id, { subject: t.subject, body: t.body }]));
+const isCustomId = (id: string) => id.startsWith("custom_");
 
 export function EmailTemplateBrowser({ templates, initialTemplateId }: { templates: TemplatePreview[]; initialTemplateId?: string }) {
   const [list, setList] = useState<TemplatePreview[]>(templates);
@@ -47,9 +50,14 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
   const [tab, setTab] = useState<"preview" | "code" | "edit">("preview");
   const [device, setDevice] = useState<"mobile" | "desktop">("desktop");
   const [copied, setCopied] = useState<string | null>(null);
-  const [draft, setDraft] = useState<{ subject: string; body: string } | null>(null);
+  const [draft, setDraft] = useState<{ subject: string; body: string; name?: string; description?: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createForm, setCreateForm] = useState({ name: "", description: "", subject: "", body: "" });
+  const [createError, setCreateError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -76,7 +84,7 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
       setDraft(null);
       return;
     }
-    setDraft({ subject: selected.subjectSource, body: selected.bodySource });
+    setDraft({ subject: selected.subjectSource, body: selected.bodySource, name: selected.name, description: selected.description });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId]);
 
@@ -101,12 +109,15 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
     }
   }, [selected, draft]);
 
+  const selectedIsCustom = useMemo(() => !!selected && isCustomId(selected.id), [selected]);
+
   const isCustom = useMemo(
     () =>
       !!selected &&
+      !selectedIsCustom &&
       (selected.subjectSource !== DEFAULT_BY_ID.get(selected.id)?.subject ||
         selected.bodySource !== DEFAULT_BY_ID.get(selected.id)?.body),
-    [selected]
+    [selected, selectedIsCustom]
   );
 
   const previewHtml = live?.html && !live.error ? live.html : selected?.html ?? "";
@@ -131,17 +142,39 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
     if (!selected || !draft) return;
     setSaving(true);
     try {
-      const res = await fetch(`/api/admin/email-templates/${selected.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject: draft.subject, body: draft.body }),
-      });
+      const res = await fetch(
+        selectedIsCustom
+          ? `/api/admin/email-templates/custom/${selected.id}`
+          : `/api/admin/email-templates/${selected.id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(
+            selectedIsCustom
+              ? {
+                  name: draft.name ?? selected.name,
+                  description: draft.description ?? selected.description,
+                  subject: draft.subject,
+                  body: draft.body,
+                }
+              : { subject: draft.subject, body: draft.body }
+          ),
+        }
+      );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Save failed");
       setList((prev) =>
         prev.map((t) =>
           t.id === selected.id
-            ? { ...t, subjectSource: draft.subject, bodySource: draft.body, subject: previewSubject, html: previewHtml }
+            ? {
+                ...t,
+                name: draft.name ?? t.name,
+                description: draft.description ?? t.description,
+                subjectSource: draft.subject,
+                bodySource: draft.body,
+                subject: previewSubject,
+                html: previewHtml,
+              }
             : t
         )
       );
@@ -187,6 +220,61 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
     }
   };
 
+  const deleteCustom = async () => {
+    if (!selected) return;
+    const confirmed = window.confirm(`Delete template "${selected.name}"? This cannot be undone.`);
+    if (!confirmed) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/email-templates/custom/${selected.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Delete failed");
+      setList((prev) => prev.filter((t) => t.id !== selected.id));
+      setSelectedId(null);
+      flashSoon("Template deleted");
+    } catch (err) {
+      flashSoon(`Delete failed — ${err instanceof Error ? err.message : "try again"}`);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const createTemplate = async () => {
+    setCreating(true);
+    setCreateError(null);
+    try {
+      const res = await fetch("/api/admin/email-templates/custom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(createForm),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Create failed");
+      const newPreview: TemplatePreview = {
+        id: data.id,
+        name: createForm.name.trim(),
+        description: createForm.description.trim(),
+        previewBody: createForm.description.trim() || "Custom email template",
+        events: [],
+        subject: renderEmailSubject(createForm.subject, {}),
+        html: renderEmailTemplate(createForm.body, {}),
+        subjectSource: createForm.subject,
+        bodySource: createForm.body,
+        samplePayload: {},
+      };
+      setList((prev) => [newPreview, ...prev]);
+      setSelectedId(data.id);
+      setCreateOpen(false);
+      setCreateForm({ name: "", description: "", subject: "", body: "" });
+      setTab("preview");
+      flashSoon("Template created");
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : "Create failed");
+    } finally {
+      setCreating(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-1.5">
@@ -203,6 +291,19 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
               Customized
             </span>
           )}
+          <span className="flex-1" />
+          <button
+            type="button"
+            onClick={() => {
+              setCreateError(null);
+              setCreateOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12.5px] font-semibold text-white transition hover:opacity-90"
+            style={{ background: ACCENT }}
+          >
+            <Plus size={14} />
+            Create template
+          </button>
         </div>
         <p className="text-[13px]" style={{ color: "var(--body)" }}>
           Every template used by automation flows. Preview with realistic sample data, or edit the subject and HTML source — saved edits override the built-in templates.
@@ -325,7 +426,17 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
                 </button>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                {isCustom && (
+                {selectedIsCustom ? (
+                  <button
+                    onClick={deleteCustom}
+                    disabled={deleting}
+                    className="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition hover:bg-black/5 disabled:opacity-50"
+                    style={{ borderColor: "var(--line)", color: "#C0392B" }}
+                  >
+                    {deleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+                    Delete
+                  </button>
+                ) : isCustom ? (
                   <button
                     onClick={resetTemplate}
                     disabled={resetting}
@@ -335,7 +446,7 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
                     {resetting ? <Loader2 size={13} className="animate-spin" /> : <RotateCcw size={13} />}
                     Reset
                   </button>
-                )}
+                ) : null}
                 {tab === "edit" && (
                   <button
                     onClick={saveTemplate}
@@ -446,6 +557,34 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
                     </div>
                   )}
                   <div className="space-y-4">
+                    {selectedIsCustom && (
+                      <>
+                        <div>
+                          <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                            Template name
+                          </label>
+                          <input
+                            value={draft?.name ?? ""}
+                            onChange={(e) => setDraft((d) => (d ? { ...d, name: e.target.value } : d))}
+                            className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] font-medium outline-none transition focus:ring-2 focus:ring-[#6E4CFF]/30"
+                            style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                            placeholder="e.g. Weekly newsletter"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                            Description <span className="font-normal" style={{ color: "var(--body)" }}>(optional)</span>
+                          </label>
+                          <input
+                            value={draft?.description ?? ""}
+                            onChange={(e) => setDraft((d) => (d ? { ...d, description: e.target.value } : d))}
+                            className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] font-medium outline-none transition focus:ring-2 focus:ring-[#6E4CFF]/30"
+                            style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                            placeholder="Short note about this template"
+                          />
+                        </div>
+                      </>
+                    )}
                     <div>
                       <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
                         Subject
@@ -498,6 +637,125 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {createOpen && (
+        <div
+          className="fixed inset-0 z-[95] flex items-start justify-center overflow-y-auto p-3 sm:p-6"
+          style={{ background: "rgba(18,22,42,0.55)", backdropFilter: "blur(3px)" }}
+          onClick={() => {
+            if (!creating) setCreateOpen(false);
+          }}
+        >
+          <div
+            className="w-full rounded-lg border bg-white overflow-hidden"
+            style={{ maxWidth: 720, borderColor: "var(--line)", boxShadow: "0 40px 80px -30px rgba(18,32,67,0.45)" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b" style={{ borderColor: "var(--line)" }}>
+              <div className="flex items-center gap-2">
+                <Plus size={16} style={{ color: ACCENT }} />
+                <h2 className="font-display text-[15px] font-semibold" style={{ color: "var(--ink)" }}>
+                  Create email template
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                disabled={creating}
+                className="flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 hover:bg-[var(--bg-soft)] disabled:opacity-40"
+                style={{ borderColor: "var(--line)", color: "var(--body)" }}
+                aria-label="Close"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="space-y-4 px-5 py-4">
+              <div>
+                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                  Template name
+                </label>
+                <input
+                  value={createForm.name}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, name: e.target.value }))}
+                  placeholder="e.g. Weekly newsletter"
+                  className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#6E4CFF]/30"
+                  style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                  Description <span className="font-normal" style={{ color: "var(--body)" }}>(optional)</span>
+                </label>
+                <input
+                  value={createForm.description}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, description: e.target.value }))}
+                  placeholder="Short note about this template"
+                  className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#6E4CFF]/30"
+                  style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                  Subject
+                </label>
+                <input
+                  value={createForm.subject}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, subject: e.target.value }))}
+                  placeholder="e.g. Your weekly update"
+                  className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#6E4CFF]/30"
+                  style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                />
+              </div>
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                    HTML body
+                  </label>
+                  <span className="text-[11px]" style={{ color: "var(--body)" }}>
+                    {createForm.body.length.toLocaleString()} chars
+                  </span>
+                </div>
+                <textarea
+                  value={createForm.body}
+                  onChange={(e) => setCreateForm((f) => ({ ...f, body: e.target.value }))}
+                  spellCheck={false}
+                  placeholder="Paste your HTML here. Use {{user.name}}, {{siteUrl}}, {{now|date}}…"
+                  className="w-full rounded-xl border bg-[#0F1524] px-3 py-3 text-[12px] leading-relaxed text-white/85 font-mono outline-none focus:ring-2 focus:ring-[#6E4CFF]/40 resize-y"
+                  style={{ borderColor: "var(--line)", minHeight: "34vh", maxHeight: "60vh" }}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 px-5 py-4 border-t" style={{ borderColor: "var(--line)" }}>
+              {createError && (
+                <span className="mr-auto text-[12.5px] font-semibold" style={{ color: "#C0392B" }}>
+                  {createError}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                disabled={creating}
+                className="rounded-xl border px-4 py-2 text-[13px] font-semibold transition-colors duration-150 hover:bg-[var(--bg-soft)] disabled:opacity-40"
+                style={{ borderColor: "var(--line)", color: "var(--body)" }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={createTemplate}
+                disabled={creating || !createForm.name.trim() || !createForm.subject.trim() || !createForm.body.trim()}
+                className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none"
+                style={{ background: ACCENT }}
+              >
+                {creating ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                {creating ? "Creating…" : "Create template"}
+              </button>
             </div>
           </div>
         </div>

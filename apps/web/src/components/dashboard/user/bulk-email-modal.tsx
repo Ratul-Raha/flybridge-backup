@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Code2, Eye, Loader2, Mail, RotateCcw, Send, X } from "lucide-react";
 import { EMAIL_TEMPLATES } from "@/lib/automation/email-templates";
 import { renderEmailSubject, renderEmailTemplate } from "@/lib/automation/render";
@@ -38,6 +38,27 @@ export function BulkEmailModal({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<string | null>(null);
+  const [customTemplates, setCustomTemplates] = useState<typeof EMAIL_TEMPLATES>([]);
+
+  // Load admin-created templates so they appear in the "Start from a template"
+  // picker alongside the built-ins. Non-admins (or a failed fetch) just see the
+  // built-ins, which is the previous behaviour.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/admin/email-templates/custom", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data?.templates)) {
+          setCustomTemplates(data.templates as typeof EMAIL_TEMPLATES);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const templates = useMemo(() => [...EMAIL_TEMPLATES, ...customTemplates], [customTemplates]);
 
   const hasPlaceholders = /\{\{\s*[\w.]+/.test(subject) || /\{\{\s*[\w.]+/.test(body);
   const tooManyForPersonalization = hasPlaceholders && recipients.length > MAX_PERSONALIZED;
@@ -55,7 +76,7 @@ export function BulkEmailModal({
   const applyTemplate = (id: string) => {
     setTemplateId(id);
     if (!id) return;
-    const t = EMAIL_TEMPLATES.find((x) => x.id === id);
+    const t = templates.find((x) => x.id === id);
     if (t) {
       setSubject(t.subject);
       setBody(t.body);
@@ -195,7 +216,7 @@ export function BulkEmailModal({
                     aria-label="Email template"
                   >
                     <option value="">Blank message…</option>
-                    {EMAIL_TEMPLATES.map((t) => (
+                    {templates.map((t) => (
                       <option key={t.id} value={t.id}>
                         {t.name}
                       </option>
