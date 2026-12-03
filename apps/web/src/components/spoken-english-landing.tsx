@@ -22,6 +22,7 @@ import { SpokenEnglishCurriculum } from "./spoken-english-curriculum";
 import { SpokenEnglishReviewToasts } from "./spoken-english-review-toasts";
 import {
   SpeakingLessonPreview,
+  SpokenEnglishIntroVideo,
   SpokenEnglishMobileBar,
   SpokenEnglishPageView,
   TrackedEnrollmentLink,
@@ -151,6 +152,7 @@ export function SpokenEnglishLanding({
                   {ctaLabel}
                   <ArrowRight aria-hidden="true" size={18} />
                 </TrackedEnrollmentLink>
+                <SpokenEnglishIntroVideo />
               </div>
 
               <div className={styles.trust} aria-label="কোর্স সুবিধা">

@@ -11,7 +11,8 @@ type SpokenEnglishEvent =
   | "spoken_english_final_cta_click"
   | "spoken_english_mobile_cta_click"
   | "spoken_english_curriculum_expand"
-  | "spoken_english_course_preview_play";
+  | "spoken_english_course_preview_play"
+  | "spoken_english_intro_play";
 
 declare global {
   interface Window {
@@ -134,6 +135,72 @@ export function SpeakingLessonPreview() {
         </div>
       </div>
     </div>
+  );
+}
+
+export function SpokenEnglishIntroVideo() {
+  const [open, setOpen] = useState(false);
+
+  function openIntro() {
+    setOpen(true);
+    trackSpokenEnglishEvent("spoken_english_intro_play");
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.watchIntroButton}
+        onClick={openIntro}
+        aria-haspopup="dialog"
+      >
+        <Play size={17} fill="currentColor" aria-hidden="true" />
+        Watch Intro
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Easy & Smart Spoken English intro video"
+        >
+          <div
+            className="absolute inset-0 bg-[rgba(18,32,67,0.78)] backdrop-blur-[4px]"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            className="relative w-full max-w-[980px] overflow-hidden rounded-[24px] border border-white/10 bg-black"
+            style={{ boxShadow: "0 50px 100px -40px rgba(0,0,0,0.7)" }}
+          >
+            <video
+              src="/videos/easy-smart-spoken.mp4"
+              controls
+              autoPlay
+              playsInline
+              className="aspect-video w-full"
+            />
+          </div>
+          <button
+            type="button"
+            aria-label="Close video"
+            onClick={() => setOpen(false)}
+            className="absolute right-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition-all duration-200 hover:bg-white hover:text-[var(--ink)]"
+          >
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M18 6L6 18M6 6L18 18" />
+            </svg>
+          </button>
+        </div>
+      )}
+    </>
   );
 }
 
