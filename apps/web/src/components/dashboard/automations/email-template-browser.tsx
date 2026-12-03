@@ -19,7 +19,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { eventLabel } from "@/lib/events/catalog";
+import { eventLabel, EVENT_LIST } from "@/lib/events/catalog";
 import { renderEmailTemplate, renderEmailSubject } from "@/lib/automation/render";
 import { EMAIL_TEMPLATES } from "@/lib/automation/email-templates";
 
@@ -39,6 +39,13 @@ export type TemplatePreview = {
 const ACCENT = "#6E4CFF";
 const DEFAULT_BY_ID = new Map(EMAIL_TEMPLATES.map((t) => [t.id, { subject: t.subject, body: t.body }]));
 const isCustomId = (id: string) => id.startsWith("custom_");
+
+function withoutMedia<T>(value: T): T {
+  return JSON.parse(
+    JSON.stringify(value),
+    (key, val) => (/image$|thumbnail|hero/i.test(key) ? undefined : val)
+  ) as T;
+}
 
 export function EmailTemplateBrowser({ templates, initialTemplateId }: { templates: TemplatePreview[]; initialTemplateId?: string }) {
   const [list, setList] = useState<TemplatePreview[]>(templates);
@@ -60,11 +67,20 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
   const [createError, setCreateError] = useState<string | null>(null);
   const [createTab, setCreateTab] = useState<"edit" | "preview">("edit");
   const [createDevice, setCreateDevice] = useState<"mobile" | "desktop">("desktop");
+  const [createSample, setCreateSample] = useState<string>("");
+
+  const createSamplePayload = useMemo(() => {
+    if (!createSample) return {} as Record<string, unknown>;
+    const entry = EVENT_LIST.find((e) => e.name === createSample);
+    return entry
+      ? (withoutMedia(entry.samplePayload()) as Record<string, unknown>)
+      : ({} as Record<string, unknown>);
+  }, [createSample]);
 
   const createLive = useMemo(() => {
     try {
-      const subject = renderEmailSubject(createForm.subject, {});
-      const html = renderEmailTemplate(createForm.body, {});
+      const subject = renderEmailSubject(createForm.subject, createSamplePayload);
+      const html = renderEmailTemplate(createForm.body, createSamplePayload);
       return { subject, html, error: null as string | null };
     } catch (err) {
       return {
@@ -73,7 +89,7 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
         error: err instanceof Error ? err.message : "Invalid template syntax",
       };
     }
-  }, [createForm.subject, createForm.body]);
+  }, [createForm.subject, createForm.body, createSamplePayload]);
   const [flash, setFlash] = useState<string | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -764,6 +780,25 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
               </div>
             ) : (
               <div className="px-5 py-4">
+                <div className="mb-3 flex items-center gap-2">
+                  <label className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--body)" }}>
+                    Sample data
+                  </label>
+                  <select
+                    value={createSample}
+                    onChange={(e) => setCreateSample(e.target.value)}
+                    className="flex-1 rounded-xl border bg-white px-3 py-2 text-[13px] outline-none focus:ring-2"
+                    style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                    aria-label="Sample data for preview"
+                  >
+                    <option value="">No sample data</option>
+                    {EVENT_LIST.map((e) => (
+                      <option key={e.name} value={e.name}>
+                        {e.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 {createLive.error && (
                   <div className="mb-3 flex items-start gap-2 rounded-lg border px-4 py-3 text-[12.5px] font-medium" style={{ borderColor: "#F5C6C6", background: "#FDECEC", color: "#C0392B" }}>
                     <AlertTriangle size={15} className="mt-0.5 shrink-0" />
