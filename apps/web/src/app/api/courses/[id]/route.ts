@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDb } from "@/lib/db";
 import { readSession } from "@/lib/auth/session";
 import { revalidateCourseListings } from "@/lib/course-cache";
+import { deleteMediaRefs } from "@/lib/storage";
 import { Course, isCourseCategory } from "@/lib/models/course";
 import { CourseEnrollment } from "@/lib/models/enrollment";
 import { sanitizePrices } from "@/lib/pricing";
@@ -46,6 +47,30 @@ function actorFor(session: EditSession, userId?: string) {
     : undefined;
 }
 
+/** Every media reference a course holds: cover image, lesson videos/PDFs, book
+ *  PDFs and the guideline PDF. Used to delete assets that are removed or when
+ *  the course is deleted, so S3 doesn't accumulate orphans. */
+function collectCourseMediaRefs(course: {
+  image?: string | null;
+  guidelinePdfUrl?: string | null;
+  modules?: { lessons?: { videoUrl?: string | null; pdfUrl?: string | null }[] }[];
+  books?: { pdfUrl?: string | null }[];
+}): string[] {
+  const refs: string[] = [];
+  if (course.image) refs.push(course.image);
+  if (course.guidelinePdfUrl) refs.push(course.guidelinePdfUrl);
+  for (const m of course.modules ?? []) {
+    for (const l of m.lessons ?? []) {
+      if (l.videoUrl) refs.push(l.videoUrl);
+      if (l.pdfUrl) refs.push(l.pdfUrl);
+    }
+  }
+  for (const b of course.books ?? []) {
+    if (b.pdfUrl) refs.push(b.pdfUrl);
+  }
+  return refs;
+}
+
 function eq(a: unknown, b: unknown): boolean {
   if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
   return String(a ?? "") === String(b ?? "");
@@ -68,6 +93,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
 
     const before: Record<string, unknown> = {};
     for (const key of Object.keys(COURSE_FIELD_LABELS)) before[key] = course.get(key);
+    const beforeMediaRefs = collectCourseMediaRefs(course);
 
     if (typeof body.title === "string" && body.title.trim()) {
       course.title = body.title.trim();
@@ -154,6 +180,14 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     }
 
     await course.save();
+
+    // Delete any media that was removed or replaced by this edit.
+    const afterMediaRefs = collectCourseMediaRefs(course);
+    const removedMedia = beforeMediaRefs.filter((ref) => !afterMediaRefs.includes(ref));
+    if (removedMedia.length > 0) {
+      await deleteMediaRefs(removedMedia);
+    }
+
     revalidateCourseListings(
       typeof before.slug === "string" ? before.slug : undefined,
       course.slug,
@@ -185,9 +219,12 @@ export async function DELETE(_request: NextRequest, { params }: { params: { id: 
     if (!course) {
       return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
+    const mediaRefs = collectCourseMediaRefs(course);
     await CourseEnrollment.deleteMany({ course: course._id });
     revalidateCourseListings(course.slug);
     await Course.findByIdAndDelete(course._id);
+    // Remove every image/video/PDF the course owned from storage.
+    await deleteMediaRefs(mediaRefs);
     await emitEvent("course.deleted", {
       course: { id: course._id.toString(), slug: course.slug, title: course.title },
       actor: actorFor(session),

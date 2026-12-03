@@ -2,7 +2,7 @@ import "server-only";
 import type { GetObjectCommandOutput } from "@aws-sdk/client-s3";
 import { GetObjectCommand } from "@aws-sdk/client-s3";
 import { destroyAsset } from "./cloudinary";
-import { S3_BUCKET, isS3Configured, presignGetUrl, deleteObject, s3Client } from "./s3";
+import { S3_BUCKET, S3_REGION, isS3Configured, presignGetUrl, deleteObject, s3Client } from "./s3";
 
 export function parseS3Ref(ref: string): { bucket: string; key: string } | null {
   if (!ref.startsWith("s3://")) return null;
@@ -19,6 +19,24 @@ export function isS3Ref(ref?: string | null): boolean {
 /** A bare object key stored directly (e.g. in a `publicId` field). */
 export function isS3Key(ref?: string | null): boolean {
   return Boolean(ref && (ref.startsWith("public/") || ref.startsWith("private/")));
+}
+
+/**
+ * Public images are persisted as a full S3 object URL
+ * (`https://<bucket>.s3.<region>.amazonaws.com/<key>`). Parse that back to the
+ * object key so `deleteMediaRef` can find and delete the object.
+ */
+function parsePublicObjectUrl(ref: string): string | null {
+  try {
+    const url = new URL(ref);
+    const host = `${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com`;
+    if (url.host.toLowerCase() === host.toLowerCase()) {
+      return decodeURIComponent(url.pathname.replace(/^\/+/, ""));
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 export function s3KeyOf(ref: string): string {
@@ -97,5 +115,38 @@ export async function deleteMediaRef(ref?: string | null, resourceType?: string)
     if (isS3Configured()) await deleteObject(ref);
     return;
   }
+  const publicKey = parsePublicObjectUrl(ref);
+  if (publicKey) {
+    if (isS3Configured()) await deleteObject(publicKey);
+    return;
+  }
   await destroyAsset(ref, resourceType);
+}
+
+/** Delete many media refs, never throwing — a failed delete must not break the
+ *  update/delete that triggered it. */
+export async function deleteMediaRefs(refs: (string | null | undefined)[]): Promise<void> {
+  await Promise.all(refs.filter((r): r is string => Boolean(r)).map((r) => deleteMediaRef(r).catch(() => {})));
+}
+
+/**
+ * Recursively collect media references from an arbitrary JSON value (e.g. a
+ * mock-test's `content` object). Only strings that point at storage are kept:
+ * `s3://…` refs, bare `public/`/`private/` keys, or public S3 object URLs.
+ * Plain text (passages, prompts) is ignored, so nothing is accidentally deleted.
+ */
+export function collectMediaRefs(value: unknown, into: string[] = []): string[] {
+  if (typeof value === "string") {
+    if (isS3Ref(value) || isS3Key(value) || parsePublicObjectUrl(value)) into.push(value);
+    return into;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectMediaRefs(item, into);
+    return into;
+  }
+  if (value && typeof value === "object") {
+    for (const v of Object.values(value)) collectMediaRefs(v, into);
+    return into;
+  }
+  return into;
 }

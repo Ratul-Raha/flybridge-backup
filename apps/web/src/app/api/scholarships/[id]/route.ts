@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDb } from "@/lib/db";
 import { readSession } from "@/lib/auth/session";
+import { deleteMediaRefs } from "@/lib/storage";
 import { Scholarship } from "@/lib/models/scholarship";
 
 const LEVELS = ["any", "undergraduate", "graduate", "postgraduate", "school"];
@@ -33,6 +34,8 @@ export async function PATCH(
     if (!scholarship) {
       return NextResponse.json({ error: "Scholarship not found" }, { status: 404 });
     }
+
+    const oldImageRef = scholarship.imagePublicId || scholarship.imageUrl;
 
     if (typeof body.institution === "string" && body.institution.trim()) {
       scholarship.institution = body.institution.trim();
@@ -79,6 +82,12 @@ export async function PATCH(
     }
 
     await scholarship.save();
+
+    const newImageRef = scholarship.imagePublicId || scholarship.imageUrl;
+    if (oldImageRef && oldImageRef !== newImageRef) {
+      await deleteMediaRefs([oldImageRef]);
+    }
+
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("scholarships PATCH error", error);
@@ -104,6 +113,7 @@ export async function DELETE(
     if (!scholarship) {
       return NextResponse.json({ error: "Scholarship not found" }, { status: 404 });
     }
+    await deleteMediaRefs([scholarship.imagePublicId, scholarship.imageUrl]);
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("scholarships DELETE error", error);

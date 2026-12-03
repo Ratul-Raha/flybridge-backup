@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDb } from "@/lib/db";
 import { readSession } from "@/lib/auth/session";
+import { deleteMediaRefs } from "@/lib/storage";
 import { SuccessStory } from "@/lib/models/success-story";
 
 function isManager(session: { role: string } | null) {
@@ -31,6 +32,8 @@ export async function PATCH(
     if (!story) {
       return NextResponse.json({ error: "Story not found" }, { status: 404 });
     }
+
+    const oldImageRef = story.imagePublicId || story.imageUrl;
 
     if (typeof body.name === "string" && body.name.trim()) {
       story.name = body.name.trim();
@@ -71,6 +74,12 @@ export async function PATCH(
     }
 
     await story.save();
+
+    const newImageRef = story.imagePublicId || story.imageUrl;
+    if (oldImageRef && oldImageRef !== newImageRef) {
+      await deleteMediaRefs([oldImageRef]);
+    }
+
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("success-stories PATCH error", error);
@@ -96,6 +105,7 @@ export async function DELETE(
     if (!story) {
       return NextResponse.json({ error: "Story not found" }, { status: 404 });
     }
+    await deleteMediaRefs([story.imagePublicId, story.imageUrl]);
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("success-stories DELETE error", error);

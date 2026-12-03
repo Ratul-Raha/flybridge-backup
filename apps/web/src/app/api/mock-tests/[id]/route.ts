@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDb } from "@/lib/db";
 import { readSession } from "@/lib/auth/session";
+import { collectMediaRefs, deleteMediaRefs } from "@/lib/storage";
 import { MockTest, type MockTestDoc } from "@/lib/models/mock-test";
 import { Course } from "@/lib/models/course";
 import { countMockTestQuestions, normalizeMockTestAnswers, resolveMockTestOwnership, testIsOwned } from "@/lib/mock-tests";
@@ -171,6 +172,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     const test = await MockTest.findById(params.id);
     if (!test) return NextResponse.json({ error: "Test not found" }, { status: 404 });
 
+    const beforeMedia = collectMediaRefs(test.content);
+
     if (typeof body.title === "string" && body.title.trim()) test.title = body.title.trim();
     if (body.skill) {
       if (body.skill !== "reading" && body.skill !== "listening" && body.skill !== "writing" && body.skill !== "speaking") {
@@ -201,6 +204,12 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
 
     await test.save();
 
+    const afterMedia = collectMediaRefs(test.content);
+    const removedMedia = beforeMedia.filter((ref) => !afterMedia.includes(ref));
+    if (removedMedia.length > 0) {
+      await deleteMediaRefs(removedMedia);
+    }
+
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("mock-test PATCH error", error);
@@ -218,7 +227,9 @@ export async function DELETE(_: NextRequest, { params }: { params: { id: string 
     await connectDb();
     const test = await MockTest.findById(params.id);
     if (!test) return NextResponse.json({ error: "Test not found" }, { status: 404 });
+    const media = collectMediaRefs(test.content);
     await test.deleteOne();
+    await deleteMediaRefs(media);
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("mock-test DELETE error", error);
