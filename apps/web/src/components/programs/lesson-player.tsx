@@ -13,6 +13,7 @@ import {
   Award,
   BookOpen,
   Lock,
+  PenLine,
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
@@ -154,6 +155,37 @@ function LockedLessonPanel({
   );
 }
 
+function ReviewLockedPanel({ freeLessons }: { freeLessons: number }) {
+  return (
+    <div className="flex-1 flex flex-col items-center justify-center gap-4 py-24 px-6 text-center">
+      <span
+        className="w-16 h-16 rounded-2xl flex items-center justify-center"
+        style={{ background: "var(--brand-soft, rgba(107,76,224,0.08))" }}
+      >
+        <PenLine size={28} style={{ color: "var(--brand)" }} />
+      </span>
+      <p className="font-display text-[20px] font-semibold" style={{ color: "var(--ink)" }}>
+        Unlock the rest of the course
+      </p>
+      <p className="text-[14px] max-w-[460px]" style={{ color: "var(--body)" }}>
+        You&apos;ve watched the first {freeLessons} lessons. Leave a quick review about
+        FlyBridge to continue the remaining lessons for free.
+      </p>
+      <a
+        href="/reviews#write-review"
+        className="inline-flex items-center gap-2 rounded-full text-white text-[14px] font-semibold px-6 py-[11px] hover:opacity-90 transition-opacity"
+        style={{ background: "var(--brand)" }}
+      >
+        <PenLine size={16} />
+        Leave a review
+      </a>
+      <p className="text-[12px]" style={{ color: "var(--body)" }}>
+        After submitting, come back here — the lessons unlock automatically.
+      </p>
+    </div>
+  );
+}
+
 export function LessonPlayer({
   course,
   lessons,
@@ -161,6 +193,7 @@ export function LessonPlayer({
   user,
   previewMode = false,
   freeLessonIndices = [],
+  reviewGate,
   checkoutUrl,
 }: {
   course: {
@@ -178,12 +211,15 @@ export function LessonPlayer({
   user?: { name?: string; email?: string } | null;
   previewMode?: boolean;
   freeLessonIndices?: number[];
+  reviewGate?: { active: boolean; freeLessons: number; hasReview: boolean };
   checkoutUrl?: string;
 }) {
   const router = useRouter();
   const [index, setIndex] = useState(initialIndex);
   const freeSet = useMemo(() => new Set(freeLessonIndices), [freeLessonIndices]);
   const isLocked = (i: number) => previewMode && !freeSet.has(i);
+  const isReviewLocked = (i: number) =>
+    Boolean(reviewGate?.active && !reviewGate.hasReview && i >= (reviewGate.freeLessons ?? 0));
   const [openModules, setOpenModules] = useState<Record<string, boolean>>({});
   const [tab, setTab] = useState<"lesson" | "quiz" | "guideline">("lesson");
   const [view, setView] = useState<"player" | "practice">("player");
@@ -455,7 +491,7 @@ export function LessonPlayer({
                                 : { background: "transparent" }
                             }
                           >
-                            {isLocked(globalIndex) ? (
+                            {isLocked(globalIndex) || isReviewLocked(globalIndex) ? (
                               <Lock size={15} style={{ color: "var(--body)" }} />
                             ) : isCompleted ? (
                               <CheckCircle2 size={15} style={{ color: "#16a34a" }} />
@@ -569,6 +605,8 @@ export function LessonPlayer({
           ) : current ? (
             currentLocked ? (
               <LockedLessonPanel title={current.title} checkoutUrl={checkoutUrl} />
+            ) : isReviewLocked(index) ? (
+              <ReviewLockedPanel freeLessons={reviewGate?.freeLessons ?? 5} />
             ) : (
             <div className="px-4 sm:px-8 py-6 flex flex-col">
               {/* Video player at top */}

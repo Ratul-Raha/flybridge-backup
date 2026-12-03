@@ -59,6 +59,8 @@ type Course = {
   featured: boolean;
   upcoming: boolean;
   certificateEnabled?: boolean;
+  reviewGateEnabled?: boolean;
+  reviewGateFreeLessons?: number;
   guidelinePdfUrl?: string;
   enrollmentCount?: number;
   wishlistCount?: number;
@@ -91,6 +93,8 @@ type FormState = {
   featured: boolean;
   upcoming: boolean;
   certificateEnabled: boolean;
+  reviewGateEnabled: boolean;
+  reviewGateFreeLessons: string;
   guidelinePdfUrl: string;
   modules: Module[];
   books: Book[];
@@ -124,6 +128,8 @@ const emptyForm: FormState = {
   featured: false,
   upcoming: false,
   certificateEnabled: true,
+  reviewGateEnabled: false,
+  reviewGateFreeLessons: "5",
   guidelinePdfUrl: "",
   modules: [],
   books: [],
@@ -220,6 +226,9 @@ export function CourseManage() {
       featured: c.featured ?? false,
       upcoming: c.upcoming ?? false,
       certificateEnabled: c.certificateEnabled ?? true,
+      reviewGateEnabled: c.reviewGateEnabled ?? false,
+      reviewGateFreeLessons:
+        c.reviewGateFreeLessons != null ? String(c.reviewGateFreeLessons) : "5",
       guidelinePdfUrl: c.guidelinePdfUrl ?? "",
       modules: (c.modules ?? []).map((m) => ({
         title: m.title,
@@ -299,6 +308,10 @@ export function CourseManage() {
           wishlistDiscountPercent: Math.max(
             0,
             Math.min(100, Number(form.wishlistDiscountPercent) || 0)
+          ),
+          reviewGateFreeLessons: Math.max(
+            0,
+            Math.floor(Number(form.reviewGateFreeLessons) || 0)
           ),
           modules: form.modules.filter((m) => m.title.trim() || m.lessons.length > 0),
           books: form.books.filter((b) => b.title.trim() && b.pdfUrl),
@@ -848,6 +861,37 @@ export function CourseManage() {
               />
               Coming soon (upcoming — not yet available for enrollment)
             </label>
+
+            <div className="md:col-span-2 rounded-xl border p-4 flex flex-col gap-3" style={{ borderColor: "var(--line)" }}>
+              <label className="flex items-start gap-2.5 text-[13.5px] font-medium cursor-pointer" style={{ color: "var(--ink)" }}>
+                <input
+                  type="checkbox"
+                  checked={form.reviewGateEnabled}
+                  onChange={(e) => setForm({ ...form, reviewGateEnabled: e.target.checked })}
+                  className="w-4 h-4 mt-0.5"
+                />
+                <span>
+                  Review gate
+                  <span className="block text-[12px] font-normal mt-0.5" style={{ color: "var(--body)" }}>
+                    Free students can open only the first N lessons until they leave a review about
+                    the app. Paid students are never gated.
+                  </span>
+                </span>
+              </label>
+              {form.reviewGateEnabled && (
+                <label className="flex items-center gap-2.5 text-[13px]" style={{ color: "var(--body)" }}>
+                  Free lessons
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.reviewGateFreeLessons}
+                    onChange={(e) => setForm({ ...form, reviewGateFreeLessons: e.target.value })}
+                    className="w-24 rounded-xl border bg-white px-3 py-[8px] text-[13px] focus:outline-none focus:ring-2 focus:ring-brand-2/30"
+                    style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                  />
+                </label>
+              )}
+            </div>
 
             <div className="md:col-span-2">
               <div className="flex items-center justify-between mb-3">

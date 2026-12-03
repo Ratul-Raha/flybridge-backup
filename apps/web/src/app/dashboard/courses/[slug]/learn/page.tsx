@@ -8,6 +8,7 @@ import { signMediaUrl, isS3Ref } from "@/lib/storage";
 import { recordLessonPlay } from "@/lib/refunds";
 import { resolveLessonSkill } from "@/lib/ai/quiz";
 import { freeLessonIndices } from "@/lib/course-preview";
+import { reviewGateState, lessonLockedByReview, type ReviewGateState } from "@/lib/course-access";
 import { LessonPlayer } from "@/components/programs/lesson-player";
 
 function videoPlaybackUrl(courseId: string, videoUrl?: string | null, flatIndex?: number): string {
@@ -80,13 +81,18 @@ export default async function LearnPage({ params, searchParams }: Props) {
   }
 
   const isStaff = session.role === "admin" || session.role === "moderator";
-  const enrolled =
-    session.userId &&
-    (await CourseEnrollment.exists({
-      user: session.userId,
-      course: course._id,
-      status: "active",
-    }));
+  const enrollment = isStaff
+    ? null
+    : session.userId
+      ? await CourseEnrollment.findOne({
+          user: session.userId,
+          course: course._id,
+          status: "active",
+        })
+          .select("order")
+          .lean()
+      : null;
+  const enrolled = isStaff ? true : Boolean(enrollment);
 
   if (!course.published && !isStaff) {
     return (
@@ -104,6 +110,18 @@ export default async function LearnPage({ params, searchParams }: Props) {
   const previewMode = !enrolled && !isStaff;
   const freeIndices = previewMode ? freeLessonIndices(course) : [];
   const freeSet = new Set(freeIndices);
+
+  // Review gate: a free enrollee is limited to the first N lessons until they
+  // leave a platform review. Review is checked first — an existing review skips
+  // the gate. Staff and paid students are never gated.
+  const gate: ReviewGateState = isStaff
+    ? { active: false, freeLessons: 5, hasReview: false, locked: false }
+    : await reviewGateState({
+        course,
+        userId: session.userId,
+        email: session.email,
+        freeEnrollment: enrolled && !enrollment?.order,
+      });
 
   if (previewMode && freeIndices.length === 0) {
     return (
@@ -123,7 +141,7 @@ export default async function LearnPage({ params, searchParams }: Props) {
     (course.modules ?? []).flatMap((m) =>
       (m.lessons ?? []).map(async (l) => {
         const idx = flatIndex++;
-        const accessible = !previewMode || freeSet.has(idx);
+        const accessible = previewMode ? freeSet.has(idx) : !lessonLockedByReview(gate, idx);
         return {
           moduleTitle: m.title,
           title: l.title,
@@ -143,6 +161,9 @@ export default async function LearnPage({ params, searchParams }: Props) {
   if (previewMode && !freeSet.has(initialIndex)) {
     initialIndex = freeIndices[0] ?? 0;
   }
+  if (!previewMode && lessonLockedByReview(gate, initialIndex)) {
+    initialIndex = 0;
+  }
 
   // Opening a lesson counts as playing it. Past the limit this forfeits the
   // 3-day refund — it never blocks the lesson itself.
@@ -157,7 +178,7 @@ export default async function LearnPage({ params, searchParams }: Props) {
       lessons: await Promise.all(
         (m.lessons ?? []).map(async (l) => {
           const idx = signedFlat++;
-          const accessible = !previewMode || freeSet.has(idx);
+          const accessible = previewMode ? freeSet.has(idx) : !lessonLockedByReview(gate, idx);
           return {
             title: l.title,
             duration: l.duration ?? "",
@@ -204,6 +225,11 @@ export default async function LearnPage({ params, searchParams }: Props) {
       }}
       previewMode={previewMode}
       freeLessonIndices={freeIndices}
+      reviewGate={{
+        active: gate.active,
+        freeLessons: gate.freeLessons,
+        hasReview: gate.hasReview,
+      }}
       checkoutUrl={`/programs/${params.slug}/checkout`}
     />
   );

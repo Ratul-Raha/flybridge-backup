@@ -117,6 +117,13 @@ const courseSchema = new Schema(
     featured: { type: Boolean, default: false },
     upcoming: { type: Boolean, default: false },
     certificateEnabled: { type: Boolean, default: true },
+    /**
+     * Review-gated access: when enabled, students who enrolled for free (no
+     * paid order) can open only the first `reviewGateFreeLessons` lessons
+     * until they leave a course review. Paid students are never gated.
+     */
+    reviewGateEnabled: { type: Boolean, default: false },
+    reviewGateFreeLessons: { type: Number, default: 5, min: 0 },
     /** Course-wide guideline PDF, rendered inline inside the members dashboard. */
     guidelinePdfUrl: { type: String, trim: true },
     modules: { type: [moduleSchema], default: [] },

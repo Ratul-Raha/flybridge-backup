@@ -6,6 +6,7 @@ import { CourseEnrollment } from "@/lib/models/enrollment";
 import { QuizPending } from "@/lib/models/quiz-pending";
 import { generateQuiz, resolveLessonSkill } from "@/lib/ai/quiz";
 import { isFreeLesson } from "@/lib/course-preview";
+import { isLessonReviewLocked } from "@/lib/course-access";
 
 export async function POST(
   request: NextRequest,
@@ -51,14 +52,31 @@ export async function POST(
     }
 
     if (!isStaff) {
-      const enrolled = await CourseEnrollment.exists({
+      const enrollment = await CourseEnrollment.findOne({
         user: session.userId,
         course: course._id,
         status: "active",
-      });
+      })
+        .select("order")
+        .lean();
+      const enrolled = Boolean(enrollment);
       // Free-preview lessons are open to any signed-in user.
       if (!enrolled && !isFreeLesson(lesson)) {
         return NextResponse.json({ error: "Not enrolled" }, { status: 403 });
+      }
+      // Review gate: a free enrollee can only quiz the first N lessons until
+      // they leave a review. Review is checked first — an existing review skips
+      // the gate.
+      const locked = await isLessonReviewLocked({
+        course,
+        userId: session.userId,
+        email: session.email,
+        freeEnrollment: enrolled && !enrollment?.order,
+        moduleIndex,
+        lessonIndex,
+      });
+      if (locked) {
+        return NextResponse.json({ error: "Review required" }, { status: 403 });
       }
     }
 

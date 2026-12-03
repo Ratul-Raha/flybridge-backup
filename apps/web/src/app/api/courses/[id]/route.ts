@@ -169,6 +169,10 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     if (typeof body.featured === "boolean") course.featured = body.featured;
     if (typeof body.upcoming === "boolean") course.upcoming = body.upcoming;
     if (typeof body.certificateEnabled === "boolean") course.certificateEnabled = body.certificateEnabled;
+    if (typeof body.reviewGateEnabled === "boolean") course.reviewGateEnabled = body.reviewGateEnabled;
+    if (typeof body.reviewGateFreeLessons === "number") {
+      course.reviewGateFreeLessons = Math.max(0, Math.floor(body.reviewGateFreeLessons));
+    }
     if (typeof body.guidelinePdfUrl === "string") {
       course.guidelinePdfUrl = body.guidelinePdfUrl.trim() || undefined;
     }

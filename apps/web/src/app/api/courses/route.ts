@@ -63,6 +63,8 @@ const prices = cleanPrices(c.prices);
     featured: c.featured ?? false,
     upcoming: c.upcoming ?? false,
     certificateEnabled: c.certificateEnabled ?? true,
+    reviewGateEnabled: c.reviewGateEnabled ?? false,
+    reviewGateFreeLessons: c.reviewGateFreeLessons ?? 5,
     averageRating: c.averageRating ?? 0,
     reviewCount: c.reviewCount ?? 0,
     ...(enrollmentCount !== undefined ? { enrollmentCount } : {}),

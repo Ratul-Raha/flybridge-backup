@@ -7,6 +7,7 @@ import { recordLessonPlay } from "@/lib/refunds";
 import { isS3Configured } from "@/lib/s3";
 import { isS3Ref, signMediaUrl } from "@/lib/storage";
 import { isFreeLesson, lessonAtFlatIndex } from "@/lib/course-preview";
+import { reviewGateState, lessonLockedByReview } from "@/lib/course-access";
 
 function parseIndex(raw: string): number {
   const n = Number.parseInt(raw, 10);
@@ -45,20 +46,37 @@ export async function GET(
       flatIndex
     );
 
-    const enrolled = isStaff
-      ? true
-      : Boolean(
-          await CourseEnrollment.exists({
-            user: session.userId,
-            course: course._id,
-            status: "active",
-          })
-        );
+    const enrollment = isStaff
+      ? null
+      : await CourseEnrollment.findOne({
+          user: session.userId,
+          course: course._id,
+          status: "active",
+        })
+          .select("order")
+          .lean();
+
+    const enrolled = isStaff ? true : Boolean(enrollment);
 
     // Free-preview lessons are playable by any signed-in user; everything else
     // still needs an active enrollment.
     if (!enrolled && !isFreeLesson(lesson)) {
       return NextResponse.json({ error: "Not enrolled" }, { status: 403 });
+    }
+
+    // Review gate: a free enrollee can only open the first N lessons until they
+    // leave a platform review. Review is checked first — an existing review
+    // skips the gate entirely. Paid students and staff are never gated.
+    if (enrolled && !isStaff) {
+      const gate = await reviewGateState({
+        course,
+        userId: session.userId,
+        email: session.email,
+        freeEnrollment: !enrollment?.order,
+      });
+      if (lessonLockedByReview(gate, flatIndex)) {
+        return NextResponse.json({ error: "Review required" }, { status: 403 });
+      }
     }
 
     // Backstop for the learn page counter: the very first request for a lesson

@@ -12,6 +12,7 @@ import { isSubjectiveLesson, resolveLessonSkill, type QuizQuestion } from "@/lib
 import { judgeObjectiveAnswers, judgeWrittenAnswers } from "@/lib/ai/quiz-judge";
 import { COURSE_CATEGORIES } from "@/lib/course-categories";
 import { isFreeLesson } from "@/lib/course-preview";
+import { isLessonReviewLocked } from "@/lib/course-access";
 import { emitEvent } from "@/lib/events/emit";
 
 /* ------------------------------------------------------------------ */
@@ -126,15 +127,29 @@ export async function POST(
     // and returned but never persisted as progress.
     let isEnrolled = isStaff;
     if (!isStaff) {
-      isEnrolled = Boolean(
-        await CourseEnrollment.exists({
-          user: session.userId,
-          course: course._id,
-          status: "active",
-        })
-      );
+      const enrollment = await CourseEnrollment.findOne({
+        user: session.userId,
+        course: course._id,
+        status: "active",
+      })
+        .select("order")
+        .lean();
+      isEnrolled = Boolean(enrollment);
       if (!isEnrolled && !isFreeLesson(lesson)) {
         return NextResponse.json({ error: "Not enrolled" }, { status: 403 });
+      }
+      // Review gate: free enrollees can only quiz the first N lessons until they
+      // review. Review is checked first.
+      const locked = await isLessonReviewLocked({
+        course,
+        userId: session.userId,
+        email: session.email,
+        freeEnrollment: isEnrolled && !enrollment?.order,
+        moduleIndex,
+        lessonIndex,
+      });
+      if (locked) {
+        return NextResponse.json({ error: "Review required" }, { status: 403 });
       }
     }
 
