@@ -58,6 +58,22 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
   const [creating, setCreating] = useState(false);
   const [createForm, setCreateForm] = useState({ name: "", description: "", subject: "", body: "" });
   const [createError, setCreateError] = useState<string | null>(null);
+  const [createTab, setCreateTab] = useState<"edit" | "preview">("edit");
+  const [createDevice, setCreateDevice] = useState<"mobile" | "desktop">("desktop");
+
+  const createLive = useMemo(() => {
+    try {
+      const subject = renderEmailSubject(createForm.subject, {});
+      const html = renderEmailTemplate(createForm.body, {});
+      return { subject, html, error: null as string | null };
+    } catch (err) {
+      return {
+        subject: "",
+        html: "",
+        error: err instanceof Error ? err.message : "Invalid template syntax",
+      };
+    }
+  }, [createForm.subject, createForm.body]);
   const [flash, setFlash] = useState<string | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -674,62 +690,119 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
               </button>
             </div>
 
-            <div className="space-y-4 px-5 py-4">
-              <div>
-                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
-                  Template name
-                </label>
-                <input
-                  value={createForm.name}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, name: e.target.value }))}
-                  placeholder="e.g. Weekly newsletter"
-                  className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#6E4CFF]/30"
-                  style={{ borderColor: "var(--line)", color: "var(--ink)" }}
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
-                  Description <span className="font-normal" style={{ color: "var(--body)" }}>(optional)</span>
-                </label>
-                <input
-                  value={createForm.description}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, description: e.target.value }))}
-                  placeholder="Short note about this template"
-                  className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#6E4CFF]/30"
-                  style={{ borderColor: "var(--line)", color: "var(--ink)" }}
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
-                  Subject
-                </label>
-                <input
-                  value={createForm.subject}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, subject: e.target.value }))}
-                  placeholder="e.g. Your weekly update"
-                  className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#6E4CFF]/30"
-                  style={{ borderColor: "var(--line)", color: "var(--ink)" }}
-                />
-              </div>
-              <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
-                    HTML body
-                  </label>
-                  <span className="text-[11px]" style={{ color: "var(--body)" }}>
-                    {createForm.body.length.toLocaleString()} chars
-                  </span>
-                </div>
-                <textarea
-                  value={createForm.body}
-                  onChange={(e) => setCreateForm((f) => ({ ...f, body: e.target.value }))}
-                  spellCheck={false}
-                  placeholder="Paste your HTML here. Use {{user.name}}, {{siteUrl}}, {{now|date}}…"
-                  className="w-full rounded-xl border bg-[#0F1524] px-3 py-3 text-[12px] leading-relaxed text-white/85 font-mono outline-none focus:ring-2 focus:ring-[#6E4CFF]/40 resize-y"
-                  style={{ borderColor: "var(--line)", minHeight: "34vh", maxHeight: "60vh" }}
-                />
-              </div>
+            <div className="flex items-center gap-1 rounded-xl border p-0.5 self-start mx-5 mt-4" style={{ borderColor: "var(--line)" }}>
+              {(["edit", "preview"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setCreateTab(t)}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition"
+                  style={createTab === t ? { background: ACCENT, color: "#fff" } : { color: "var(--body)" }}
+                >
+                  {t === "edit" ? <Pencil size={13} /> : <Eye size={13} />}
+                  {t === "edit" ? "Edit" : "Preview"}
+                </button>
+              ))}
             </div>
+
+            {createTab === "edit" ? (
+              <div className="space-y-4 px-5 py-4">
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                    Template name
+                  </label>
+                  <input
+                    value={createForm.name}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, name: e.target.value }))}
+                    placeholder="e.g. Weekly newsletter"
+                    className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#6E4CFF]/30"
+                    style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                    Description <span className="font-normal" style={{ color: "var(--body)" }}>(optional)</span>
+                  </label>
+                  <input
+                    value={createForm.description}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, description: e.target.value }))}
+                    placeholder="Short note about this template"
+                    className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#6E4CFF]/30"
+                    style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                    Subject
+                  </label>
+                  <input
+                    value={createForm.subject}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, subject: e.target.value }))}
+                    placeholder="e.g. Your weekly update"
+                    className="w-full rounded-xl border bg-white px-3 py-2 text-[13px] outline-none focus:ring-2 focus:ring-[#6E4CFF]/30"
+                    style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                  />
+                </div>
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label className="text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                      HTML body
+                    </label>
+                    <span className="text-[11px]" style={{ color: "var(--body)" }}>
+                      {createForm.body.length.toLocaleString()} chars
+                    </span>
+                  </div>
+                  <textarea
+                    value={createForm.body}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, body: e.target.value }))}
+                    spellCheck={false}
+                    placeholder="Paste your HTML here. Use {{user.name}}, {{siteUrl}}, {{now|date}}…"
+                    className="w-full rounded-xl border bg-[#0F1524] px-3 py-3 text-[12px] leading-relaxed text-white/85 font-mono outline-none focus:ring-2 focus:ring-[#6E4CFF]/40 resize-y"
+                    style={{ borderColor: "var(--line)", minHeight: "34vh", maxHeight: "60vh" }}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="px-5 py-4">
+                {createLive.error && (
+                  <div className="mb-3 flex items-start gap-2 rounded-lg border px-4 py-3 text-[12.5px] font-medium" style={{ borderColor: "#F5C6C6", background: "#FDECEC", color: "#C0392B" }}>
+                    <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+                    <span>Template error: {createLive.error}</span>
+                  </div>
+                )}
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <span className="text-[12.5px] font-semibold truncate" style={{ color: "var(--brand-2)" }}>
+                    {createLive.subject || "No subject"}
+                  </span>
+                  <div className="flex items-center rounded-full border p-0.5 shrink-0" style={{ borderColor: "var(--line)" }}>
+                    {(["mobile", "desktop"] as const).map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => setCreateDevice(d)}
+                        className="flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition"
+                        style={createDevice === d ? { background: "var(--ink)", color: "#fff" } : { color: "var(--body)" }}
+                      >
+                        {d === "mobile" ? <Smartphone size={12} /> : <Monitor size={12} />}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex justify-center rounded-lg p-4" style={{ background: "#E5E9F2" }}>
+                  <div
+                    className="overflow-hidden rounded-lg bg-white transition-all duration-200"
+                    style={{ width: createDevice === "mobile" ? 390 : "100%", boxShadow: "0 14px 40px -18px rgba(18,32,67,0.4)" }}
+                  >
+                    <iframe
+                      title="Template preview"
+                      srcDoc={createLive.html}
+                      className="w-full border-0 bg-white"
+                      style={{ height: "56vh", minHeight: 360 }}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="flex items-center justify-end gap-2 px-5 py-4 border-t" style={{ borderColor: "var(--line)" }}>
               {createError && (
