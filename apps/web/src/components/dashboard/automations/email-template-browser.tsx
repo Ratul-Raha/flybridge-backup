@@ -65,7 +65,7 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
   const [creating, setCreating] = useState(false);
   const [createForm, setCreateForm] = useState({ name: "", description: "", subject: "", body: "" });
   const [createError, setCreateError] = useState<string | null>(null);
-  const [createTab, setCreateTab] = useState<"edit" | "preview">("edit");
+  const [createTab, setCreateTab] = useState<"edit" | "preview" | "code">("edit");
   const [createDevice, setCreateDevice] = useState<"mobile" | "desktop">("desktop");
   const [createSample, setCreateSample] = useState<string>("");
 
@@ -707,7 +707,7 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
             </div>
 
             <div className="flex items-center gap-1 rounded-xl border p-0.5 self-start mx-5 mt-4" style={{ borderColor: "var(--line)" }}>
-              {(["edit", "preview"] as const).map((t) => (
+              {(["preview", "code", "edit"] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
@@ -715,8 +715,8 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
                   className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold transition"
                   style={createTab === t ? { background: ACCENT, color: "#fff" } : { color: "var(--body)" }}
                 >
-                  {t === "edit" ? <Pencil size={13} /> : <Eye size={13} />}
-                  {t === "edit" ? "Edit" : "Preview"}
+                  {t === "preview" ? <Eye size={13} /> : t === "code" ? <Code2 size={13} /> : <Pencil size={13} />}
+                  {t === "preview" ? "Preview" : t === "code" ? "HTML" : "Edit"}
                 </button>
               ))}
             </div>
@@ -776,6 +776,45 @@ export function EmailTemplateBrowser({ templates, initialTemplateId }: { templat
                     className="w-full rounded-xl border bg-[#0F1524] px-3 py-3 text-[12px] leading-relaxed text-white/85 font-mono outline-none focus:ring-2 focus:ring-[#6E4CFF]/40 resize-y"
                     style={{ borderColor: "var(--line)", minHeight: "34vh", maxHeight: "60vh" }}
                   />
+                </div>
+                <details className="rounded-lg border bg-white px-4 py-3" style={{ borderColor: "var(--line)" }}>
+                  <summary className="cursor-pointer text-[12.5px] font-semibold" style={{ color: "var(--ink)" }}>
+                    Template syntax &amp; sample data
+                  </summary>
+                  <div className="mt-2 space-y-1.5 text-[12.5px] leading-relaxed" style={{ color: "var(--body)" }}>
+                    <p>
+                      <code className="rounded bg-[#F1F4FB] px-1.5 py-0.5 text-[11.5px]">{"{{path}}"}</code> injects a value (auto-escaped). Filters:{" "}
+                      <code className="rounded bg-[#F1F4FB] px-1 py-0.5 text-[11.5px]">|raw, |upper, |lower, |date, |number, |first, |shortid, |url, |year</code>.
+                    </p>
+                    <p>
+                      Blocks: <code className="rounded bg-[#F1F4FB] px-1 py-0.5 text-[11.5px]">{"{{#if order.total === 0}}…{{else}}…{{/if}}"}</code> and{" "}
+                      <code className="rounded bg-[#F1F4FB] px-1 py-0.5 text-[11.5px]">{"{{#each order.items}}…{{/each}}"}</code>. Specials:{" "}
+                      <code className="rounded bg-[#F1F4FB] px-1 py-0.5 text-[11.5px]">{"{{siteUrl}}"}</code>, <code className="rounded bg-[#F1F4FB] px-1 py-0.5 text-[11.5px]">{"{{now}}"}</code>.
+                    </p>
+                    <pre className="mt-2 rounded-lg bg-[#F7FAFC] border border-[#E5EAF3] p-3 text-[11px] leading-relaxed text-[#4A5570] whitespace-pre-wrap break-all">
+                      {JSON.stringify(createSamplePayload, null, 2)}
+                    </pre>
+                  </div>
+                </details>
+              </div>
+            ) : createTab === "code" ? (
+              <div className="p-4">
+                <div className="rounded-lg bg-[#0F1524] p-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-white/40">
+                      email.html · {createLive.html.length.toLocaleString()} chars
+                    </span>
+                    <button
+                      onClick={() => copyText("createHtml", createLive.html)}
+                      className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold text-white transition bg-white/10 hover:bg-white/20"
+                    >
+                      {copied === "createHtml" ? <Check size={13} /> : <Copy size={13} />}
+                      {copied === "createHtml" ? "Copied" : "Copy HTML"}
+                    </button>
+                  </div>
+                  <pre className="max-h-[60vh] overflow-auto text-[12px] leading-relaxed text-white/85 whitespace-pre-wrap break-all">
+                    {createLive.html}
+                  </pre>
                 </div>
               </div>
             ) : (
