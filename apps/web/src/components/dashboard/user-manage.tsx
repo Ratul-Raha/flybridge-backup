@@ -270,6 +270,8 @@ export function UserManage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [savingRole, setSavingRole] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [removingCourse, setRemovingCourse] = useState<string | null>(null);
+  const [deletingRow, setDeletingRow] = useState<string | null>(null);
   const savingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const debouncedQuery = useDebounced(query, 350);
@@ -635,6 +637,67 @@ export function UserManage() {
       setDeleting(false);
     }
   }, [detail, isAdmin, closeDetail, page, users.length, load]);
+
+  const removeCourseAccess = useCallback(
+    async (courseId: string) => {
+      if (!detail || !isAdmin) return;
+      const enrollment = detail.courses.find((e) => e.course?.id === courseId);
+      const title = enrollment?.course?.title ?? "this course";
+      const confirmed = window.confirm(
+        `Remove access to "${title}"?\n\nThis revokes ${detail.user.name}'s enrollment and deletes their progress and certificate for this course. This cannot be undone.`
+      );
+      if (!confirmed) return;
+      setRemovingCourse(courseId);
+      try {
+        const res = await fetch(
+          `/api/admin/users/${detail.user.id}/enrollments/${courseId}`,
+          { method: "DELETE" }
+        );
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error ?? "Failed to remove access");
+        }
+        setDetail({
+          ...detail,
+          courses: detail.courses.filter((e) => e.course?.id !== courseId),
+        });
+        load();
+      } catch (e) {
+        alert(e instanceof Error ? e.message : "Failed to remove access");
+      } finally {
+        setRemovingCourse(null);
+      }
+    },
+    [detail, isAdmin, load]
+  );
+
+  const deleteUserRow = useCallback(
+    async (id: string, name: string, email: string) => {
+      if (!isAdmin) return;
+      const confirmed = window.confirm(
+        `Delete ${name} (${email})?\n\nThis permanently removes their account, course enrollments, seminar registrations, downloads, readiness assessments and notifications. This cannot be undone.`
+      );
+      if (!confirmed) return;
+      setDeletingRow(id);
+      try {
+        const res = await fetch(`/api/admin/users/${id}`, { method: "DELETE" });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error ?? "Failed to delete user");
+        }
+        if (page > 1 && users.length === 1) {
+          setPage(page - 1);
+        } else {
+          load();
+        }
+      } catch (e) {
+        alert(e instanceof Error ? e.message : "Failed to delete user");
+      } finally {
+        setDeletingRow(null);
+      }
+    },
+    [isAdmin, page, users.length, load]
+  );
 
   const totalPages = Math.max(1, Math.ceil(pagination.total / pagination.perPage));
   const safePage = Math.min(page, totalPages);
@@ -1301,6 +1364,23 @@ export function UserManage() {
                       >
                         <Mail size={14} />
                       </button>
+                      {isAdmin && me?.id !== u.id && (
+                        <button
+                          type="button"
+                          onClick={() => deleteUserRow(u.id, u.name, u.email)}
+                          disabled={deletingRow !== null}
+                          aria-label={`Delete ${u.name}`}
+                          title="Delete user"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border transition-colors duration-150 hover:text-[#C0392B] hover:border-[#C0392B] disabled:opacity-50 disabled:pointer-events-none"
+                          style={{ borderColor: "var(--line)", color: "var(--body)" }}
+                        >
+                          {deletingRow === u.id ? (
+                            <Loader2 size={14} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={14} />
+                          )}
+                        </button>
+                      )}
                     </span>
                   </div>
                 ))}
@@ -1632,6 +1712,23 @@ export function UserManage() {
                                 {e.status} · {fmtDate(e.createdAt)}
                               </p>
                             </div>
+                            {isAdmin && e.course && (
+                              <button
+                                type="button"
+                                onClick={() => removeCourseAccess(e.course!.id)}
+                                disabled={removingCourse === e.course!.id}
+                                aria-label={`Remove access to ${e.course!.title}`}
+                                title="Remove access"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 hover:text-[#C0392B] hover:border-[#C0392B] disabled:opacity-50 disabled:pointer-events-none"
+                                style={{ borderColor: "var(--line)", color: "var(--body)" }}
+                              >
+                                {removingCourse === e.course!.id ? (
+                                  <Loader2 size={14} className="animate-spin" />
+                                ) : (
+                                  <Trash2 size={14} />
+                                )}
+                              </button>
+                            )}
                           </div>
                         ))}
                       </div>
