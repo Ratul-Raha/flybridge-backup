@@ -277,18 +277,43 @@ export async function createEPSPayment(opts: {
     },
     body: JSON.stringify(body),
   });
-  if (!res.ok) {
-    throw new Error(`EPS payment initialization failed (${res.status})`);
-  }
 
-  const data = (await res.json()) as {
+  // EPS returns its rejection reason in the body (ErrorMessage/ErrorCode) even
+  // on non-2xx responses. Read it before deciding, so a 400 doesn't hide why.
+  const raw = await res.text();
+  let data: {
     TransactionId?: string;
     RedirectURL?: string;
     ErrorMessage?: string;
     ErrorCode?: string | null;
   };
-  if (data.ErrorMessage || !data.RedirectURL || !data.TransactionId) {
-    throw new Error(data.ErrorMessage || "EPS payment initialization failed");
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = {};
+  }
+
+  if (!res.ok) {
+    const detail =
+      data.ErrorMessage || data.ErrorCode
+        ? `${data.ErrorMessage ?? ""}${data.ErrorCode ? ` (code ${data.ErrorCode})` : ""}`.trim()
+        : raw.slice(0, 300) || "(empty response)";
+    console.error("eps initialize rejected", {
+      status: res.status,
+      detail,
+      merchantTransactionId,
+      totalAmount: body.totalAmount,
+      customerName: body.customerName,
+      customerEmail: body.customerEmail,
+      customerPhone: body.CustomerPhone,
+    });
+    throw new Error(`EPS payment initialization failed (${res.status}): ${detail}`);
+  }
+
+  if (!data.TransactionId || !data.RedirectURL) {
+    const detail = data.ErrorMessage || "EPS returned no redirect URL";
+    console.error("eps initialize missing redirect", { detail });
+    throw new Error(data.ErrorMessage || "EPS payment initialization failed: no redirect URL");
   }
 
   return {
