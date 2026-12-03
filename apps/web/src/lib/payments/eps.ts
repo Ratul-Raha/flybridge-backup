@@ -187,6 +187,19 @@ function withCallbackParams(path: string, params: string): string {
   return `${path}${path.includes("?") ? "&" : "?"}${params}`;
 }
 
+/**
+ * Canonical public origin for EPS callback URLs. EPS rejects success/fail/cancel
+ * URLs whose domain does not match the merchant's registered BaseUrl, so we must
+ * never use the inbound request origin — behind nginx/PM2 that is an internal
+ * host like `http://localhost:3000`. Prefer the configured public site URL and
+ * fall back to the production domain (mirroring `AFFILIATE_SITE_URL`).
+ */
+function canonicalOrigin(): string {
+  const configured = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "");
+  const localPattern = /^https?:\/\/(localhost|127(?:\.\d{1,3}){3}|\[::1\]|0\.0\.0\.0)(?::\d+)?\/?$/i;
+  return !configured || localPattern.test(configured) ? "https://flybridgeedu.com" : configured;
+}
+
 export type EPSPaymentResult = {
   url: string;
   transactionId: string;
@@ -210,7 +223,7 @@ export async function createEPSPayment(opts: {
 
   const merchantTransactionId = generateMerchantTransactionId();
   const orderId = order._id.toString();
-  const origin = opts.origin;
+  const origin = canonicalOrigin();
   const token = await getToken(c.environment);
 
   // These three redirects are what bring the buyer back. Each carries both
