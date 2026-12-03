@@ -147,13 +147,20 @@ export default async function ReviewsPage({
   const archiveQuotes = [...socialMediaReviews]
     .sort((a, b) => b.text.length - a.text.length)
     .slice(0, 3);
+  const tickerReviews = wallReviews.map((review) => ({
+    id: review.id,
+    text: review.text,
+    name: review.name,
+    source: review.source,
+    rating: review.rating,
+  }));
 
   return (
     <>
       <Nav />
       <main className="overflow-x-clip">
         <div className="pt-[70px]">
-          <ReviewsTicker />
+          <ReviewsTicker reviews={tickerReviews} />
         </div>
 
         <section className="px-[clamp(20px,4.5vw,56px)]">
