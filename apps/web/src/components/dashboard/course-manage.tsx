@@ -486,9 +486,37 @@ export function CourseManage() {
 
       {formOpen && (
         <div className="rounded-lg border bg-white p-[clamp(20px,3vw,28px)]" style={{ borderColor: "var(--line)" }}>
-          <h2 className="font-display text-[16px] font-semibold mb-5" style={{ color: "var(--ink)" }}>
-            {editingId ? "Edit course" : "New course"}
-          </h2>
+          <div
+            className="sticky top-16 z-20 flex items-center justify-between gap-3 -mx-[clamp(20px,3vw,28px)] -mt-[clamp(20px,3vw,28px)] px-[clamp(20px,3vw,28px)] py-3 mb-5 bg-white/95 backdrop-blur border-b rounded-t-lg"
+            style={{ borderColor: "var(--line)" }}
+          >
+            <h2 className="font-display text-[16px] font-semibold" style={{ color: "var(--ink)" }}>
+              {editingId ? "Edit course" : "New course"}
+            </h2>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={save}
+                disabled={saving}
+                className="flex items-center gap-2 rounded-full text-white text-[13.5px] font-medium px-5 py-[9px] transition-all duration-250 hover:opacity-90 disabled:opacity-60 disabled:pointer-events-none"
+                style={{ background: "var(--brand)" }}
+              >
+                {saving && <Loader2 size={14} className="animate-spin" />}
+                {saving ? "Saving…" : editingId ? "Save changes" : "Create course"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFormOpen(false);
+                  setEditingId(null);
+                }}
+                className="text-[13px] font-medium px-3 py-[9px]"
+                style={{ color: "var(--body)" }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
 
           <div className="grid md:grid-cols-2 gap-4">
             <div className="flex flex-col gap-2 md:col-span-2">
@@ -1342,30 +1370,6 @@ export function CourseManage() {
                 </p>
               )}
             </div>
-          </div>
-
-          <div className="flex items-center gap-3 mt-6">
-            <button
-              type="button"
-              onClick={save}
-              disabled={saving}
-              className="flex items-center gap-2 rounded-full text-white text-[14px] font-medium px-7 py-[11px] transition-all duration-250 hover:translate-y-[-1px] hover:opacity-90 disabled:opacity-60 disabled:pointer-events-none"
-              style={{ background: "var(--brand)" }}
-            >
-              {saving && <Loader2 size={15} className="animate-spin" />}
-              {saving ? "Saving…" : editingId ? "Save changes" : "Create course"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setFormOpen(false);
-                setEditingId(null);
-              }}
-              className="text-[13.5px] font-medium px-4 py-[11px]"
-              style={{ color: "var(--body)" }}
-            >
-              Cancel
-            </button>
           </div>
         </div>
       )}
