@@ -24,6 +24,7 @@
     --body: #5B6478;
     --brand: #0FA968;
     --brand-2: #14B57E;
+    --brand-deep: #0E7A55;
     --brand-soft: #E2F6EE;
     --bg: #FFFFFF;
     --bg-soft: #F6F8FC;
@@ -312,13 +313,38 @@
 }
 
 .reviews-ticker-track {
-  animation: reviews-marquee 52s linear infinite;
+  animation: reviews-marquee var(--ticker-duration, 64s) linear infinite;
 }
 
-.reviews-ticker:hover .reviews-ticker-track {
+.reviews-ticker[data-paused="true"] .reviews-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .reviews-ticker:hover .reviews-ticker-track {
+    animation-play-state: paused;
+  }
+}
+
+.reviews-ticker:focus-within .reviews-ticker-track {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .reviews-ticker-track { animation: none; }
+}
+
+.review-flash {
+  outline: 2px solid var(--brand-2);
+  outline-offset: 5px;
+  border-radius: 16px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

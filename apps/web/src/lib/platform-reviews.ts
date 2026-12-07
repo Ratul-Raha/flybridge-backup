@@ -44,16 +44,20 @@ export async function getPlatformReviewStats(): Promise<PlatformReviewStats> {
   return { average, total, distribution };
 }
 
-export async function getPlatformReviews(page = 1, limit = 12) {
+export async function getPlatformReviews(page = 1, limit = 12, rating?: number | null) {
   await connectDb();
 
+  const activeRating =
+    typeof rating === "number" && rating >= 1 && rating <= 5 ? Math.round(rating) : null;
+  const filter = activeRating ? { ...APPROVED_APP_FILTER, rating: activeRating } : APPROVED_APP_FILTER;
+
   const safeLimit = Math.min(50, Math.max(1, limit));
-  const total = await PlatformReview.countDocuments(APPROVED_APP_FILTER);
+  const total = await PlatformReview.countDocuments(filter);
   const pages = Math.max(1, Math.ceil(total / safeLimit));
   const safePage = Math.min(Math.max(1, page), pages);
   const skip = (safePage - 1) * safeLimit;
 
-  const reviews = await PlatformReview.find(APPROVED_APP_FILTER)
+  const reviews = await PlatformReview.find(filter)
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(safeLimit)

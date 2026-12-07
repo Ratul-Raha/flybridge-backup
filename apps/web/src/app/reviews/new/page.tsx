@@ -22,7 +22,7 @@ export default function ShareableReviewPage() {
   return (
     <>
       <Nav />
-      <main className="overflow-x-clip pt-[70px]">
+      <main className="overflow-x-clip pt-[75px] sm:pt-[78px]">
         <section className="px-[clamp(20px,4.5vw,56px)]">
           <div className="mx-auto max-w-[1320px]">
             <div
@@ -44,7 +44,7 @@ export default function ShareableReviewPage() {
                 >
                   Say it in
                   <br />
-                  <span style={{ color: "var(--brand-2)" }}>your own words.</span>
+                  <span style={{ color: "var(--brand-deep)" }}>your own words.</span>
                 </h1>
 
                 <p className="mt-6 max-w-[420px] text-[15px] leading-[1.75]" style={{ color: "var(--body)" }}>

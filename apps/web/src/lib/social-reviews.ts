@@ -5,6 +5,10 @@ export type SocialMediaReview = {
   dateTime: string;
   text: string;
   source: "facebook";
+  /** Link to the original public post/comment, when one is available. */
+  url?: string;
+  /** Screenshot of the original comment. Opens in the page lightbox. */
+  image?: string;
 };
 
 export const socialMediaReviews: SocialMediaReview[] = [

@@ -36,9 +36,20 @@ type ReviewFormProps = {
   id?: string;
   shareUrl?: string;
   hideHeading?: boolean;
+  hideShareButton?: boolean;
+  submitLabel?: string;
 };
 
-export function ReviewForm({ onSuccess, onChange, compact, id, shareUrl, hideHeading }: ReviewFormProps) {
+export function ReviewForm({
+  onSuccess,
+  onChange,
+  compact,
+  id,
+  shareUrl,
+  hideHeading,
+  hideShareButton,
+  submitLabel,
+}: ReviewFormProps) {
   const { user } = useAuth();
   const router = useRouter();
 
@@ -148,7 +159,7 @@ export function ReviewForm({ onSuccess, onChange, compact, id, shareUrl, hideHea
           Thank you for your review!
         </h3>
         <p className="text-[13.5px] mt-2 leading-relaxed max-w-[340px] mx-auto" style={{ color: "var(--body)" }}>
-          Your feedback helps us keep improving FlyBridge and helps other learners know what to expect.
+          It is now live on the reviews wall, and it helps other learners know what to expect.
         </p>
       </div>
     );
@@ -310,26 +321,28 @@ export function ReviewForm({ onSuccess, onChange, compact, id, shareUrl, hideHea
         disabled={loading || rating < 1 || !name.trim() || contactMissing}
         className="w-full inline-flex items-center justify-center gap-2 text-[14px] font-semibold text-white rounded-full px-6 py-3.5 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:translate-y-0"
         style={{
-          background: "var(--brand)",
+          background: "var(--brand-deep)",
           boxShadow: "0 12px 26px -14px rgba(15,169,104,0.7)",
         }}
       >
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" strokeWidth={1.9} />}
-        {loading ? "Submitting..." : "Submit review"}
+        {loading ? "Posting..." : submitLabel ?? "Submit review"}
       </button>
 
-      <button
-        type="button"
-        onClick={handleCopyShareLink}
-        className="mt-3 w-full inline-flex items-center justify-center gap-2 text-[12.5px] font-semibold rounded-full px-5 py-2.5 transition-all duration-200 hover:-translate-y-0.5"
-        style={{
-          border: "1px solid var(--line)",
-          color: copied ? "var(--brand-2)" : "var(--body)",
-        }}
-      >
-        {copied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-        {copied ? "Review link copied!" : "Copy review link to share"}
-      </button>
+      {!hideShareButton ? (
+        <button
+          type="button"
+          onClick={handleCopyShareLink}
+          className="mt-3 w-full inline-flex items-center justify-center gap-2 text-[12.5px] font-semibold rounded-full px-5 py-2.5 transition-all duration-200 hover:-translate-y-0.5"
+          style={{
+            border: "1px solid var(--line)",
+            color: copied ? "var(--brand-deep)" : "var(--body)",
+          }}
+        >
+          {copied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+          {copied ? "Review link copied!" : "Copy review link to share"}
+        </button>
+      ) : null}
     </form>
   );
 }
