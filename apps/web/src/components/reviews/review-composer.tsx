@@ -83,13 +83,14 @@ export function ReviewComposer() {
           <div>
             <ReviewForm
               hideHeading
-              hideShareButton
+              shareUrl="/reviews/new"
+              pageShareUrl="/reviews"
               submitLabel="Post to FlyBridge"
               onChange={handleChange}
             />
             <p className="mt-4 max-w-[520px] text-[11.5px] leading-relaxed text-body">
-              “Post to FlyBridge” publishes your review on this wall. “Copy review” only copies the
-              text — it does not post it anywhere.
+              “Post to FlyBridge” publishes your review on this wall. “Copy review” copies your text
+              only. The link buttons share the blank form or this reviews page.
             </p>
           </div>
 

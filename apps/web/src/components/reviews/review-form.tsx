@@ -35,6 +35,7 @@ type ReviewFormProps = {
   compact?: boolean;
   id?: string;
   shareUrl?: string;
+  pageShareUrl?: string;
   hideHeading?: boolean;
   hideShareButton?: boolean;
   submitLabel?: string;
@@ -46,6 +47,7 @@ export function ReviewForm({
   compact,
   id,
   shareUrl,
+  pageShareUrl,
   hideHeading,
   hideShareButton,
   submitLabel,
@@ -62,7 +64,7 @@ export function ReviewForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"form" | "page" | null>(null);
 
   useEffect(() => {
     onChange?.({ rating, name, text });
@@ -121,15 +123,24 @@ export function ReviewForm({
     }
   }
 
-  async function handleCopyShareLink() {
-    const target = shareUrl ?? window.location.href;
+  async function handleCopyShareLink(kind: "form" | "page") {
+    const target =
+      kind === "form"
+        ? shareUrl
+          ? new URL(shareUrl, window.location.origin).toString()
+          : window.location.href
+        : new URL(pageShareUrl ?? "/reviews", window.location.origin).toString();
+
     try {
-      if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(target);
-      }
-      setCopied(true);
-    } catch {}
-    window.setTimeout(() => setCopied(false), 2000);
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(target);
+      setCopied(kind);
+      window.setTimeout(() => {
+        setCopied((current) => (current === kind ? null : current));
+      }, 2000);
+    } catch {
+      setCopied(null);
+    }
   }
 
   if (submitted) {
@@ -330,18 +341,34 @@ export function ReviewForm({
       </button>
 
       {!hideShareButton ? (
-        <button
-          type="button"
-          onClick={handleCopyShareLink}
-          className="mt-3 w-full inline-flex items-center justify-center gap-2 text-[12.5px] font-semibold rounded-full px-5 py-2.5 transition-all duration-200 hover:-translate-y-0.5"
-          style={{
-            border: "1px solid var(--line)",
-            color: copied ? "var(--brand-deep)" : "var(--body)",
-          }}
-        >
-          {copied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
-          {copied ? "Review link copied!" : "Copy review link to share"}
-        </button>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => handleCopyShareLink("form")}
+            aria-live="polite"
+            className="w-full inline-flex items-center justify-center gap-2 text-[12.5px] font-semibold rounded-full px-4 py-2.5 transition-colors duration-200"
+            style={{
+              border: "1px solid var(--line)",
+              color: copied === "form" ? "var(--brand-deep)" : "var(--body)",
+            }}
+          >
+            {copied === "form" ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+            {copied === "form" ? "Form link copied!" : "Copy review form link"}
+          </button>
+          <button
+            type="button"
+            onClick={() => handleCopyShareLink("page")}
+            aria-live="polite"
+            className="w-full inline-flex items-center justify-center gap-2 text-[12.5px] font-semibold rounded-full px-4 py-2.5 transition-colors duration-200"
+            style={{
+              border: "1px solid var(--line)",
+              color: copied === "page" ? "var(--brand-deep)" : "var(--body)",
+            }}
+          >
+            {copied === "page" ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+            {copied === "page" ? "Page link copied!" : "Copy reviews page link"}
+          </button>
+        </div>
       ) : null}
     </form>
   );
