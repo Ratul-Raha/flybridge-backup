@@ -1498,76 +1498,281 @@
 }
 
 .bookSection {
-  padding: clamp(72px, 8vw, 106px) clamp(20px, 5vw, 76px);
+  position: relative;
+  overflow: hidden;
+  padding: clamp(70px, 8vw, 112px) clamp(20px, 5vw, 76px);
   color: var(--spoken-navy);
-  background: #fff;
+  background:
+    radial-gradient(ellipse at 8% -5%, rgba(201, 243, 106, 0.22), transparent 44%),
+    radial-gradient(ellipse at 100% 105%, rgba(4, 147, 104, 0.1), transparent 48%),
+    linear-gradient(150deg, #f9f7ee 0%, #f2f0e4 54%, #ecebdd 100%);
+}
+
+.bookSection::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(rgba(16, 27, 53, 0.055) 1px, transparent 1px);
+  background-size: 26px 26px;
+  content: "";
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 0%, transparent 72%);
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .bookInner {
+  position: relative;
+  z-index: 1;
   display: grid;
   width: min(100%, 1160px);
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   align-items: center;
-  gap: clamp(40px, 8vw, 110px);
+  gap: clamp(40px, 7vw, 96px);
   margin: 0 auto;
 }
 
 .bookStage {
+  --book-depth: clamp(24px, 2.8vw, 36px);
   position: relative;
   display: grid;
-  min-height: 475px;
+  min-height: clamp(430px, 41vw, 540px);
   place-items: center;
+  padding: 46px 30px;
   overflow: hidden;
-  border: 1px solid #e3e8dc;
-  border-radius: 30px;
+  border: 1px solid #e2ddc9;
+  border-radius: 32px;
   background:
-    radial-gradient(ellipse at 50% 48%, rgba(201, 243, 106, 0.25), transparent 47%),
-    linear-gradient(145deg, #f2f5eb, #e9eee3);
+    radial-gradient(
+      ellipse at 52% 38%,
+      rgba(255, 255, 255, 0.95),
+      rgba(255, 255, 255, 0.28) 44%,
+      transparent 68%
+    ),
+    linear-gradient(150deg, #f4f0e1 0%, #ebe9d8 58%, #e4e3d0 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 30px 60px -40px rgba(16, 27, 53, 0.4);
+  isolation: isolate;
 }
 
-.bookHalo {
+.bookStageGlow {
   position: absolute;
+  z-index: -1;
+  top: 3%;
+  left: 50%;
   width: 74%;
   aspect-ratio: 1;
-  border: 1px solid rgba(129, 153, 88, 0.18);
   border-radius: 50%;
-  box-shadow:
-    0 0 0 26px rgba(255, 255, 255, 0.16),
-    0 0 0 54px rgba(255, 255, 255, 0.12);
+  background: radial-gradient(circle, rgba(201, 243, 106, 0.62), rgba(201, 243, 106, 0) 66%);
+  filter: blur(16px);
+  transform: translateX(-50%);
 }
 
-.editorialBookCover {
-  position: relative;
-  z-index: 1;
-  width: auto;
-  height: clamp(330px, 36vw, 410px);
-  object-fit: contain;
-  filter: drop-shadow(18px 23px 18px rgba(21, 32, 57, 0.24));
-  transform: rotate(-3deg);
-}
-
-.bookFreeBadge {
+.bookStageGrid {
   position: absolute;
-  z-index: 2;
-  top: 25px;
-  left: 25px;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(16, 27, 53, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 27, 53, 0.05) 1px, transparent 1px);
+  background-size: 34px 34px;
+  opacity: 0.55;
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 12%, transparent 74%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 12%, transparent 74%);
+}
+
+.bookStageLabel {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  left: 20px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 10px 13px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 11px;
-  color: #42552d;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 7px 20px rgba(21, 32, 57, 0.08);
+  padding: 8px 12px;
+  border: 1px solid rgba(16, 27, 53, 0.09);
+  border-radius: 999px;
+  color: #5b6647;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(6px);
   font-family: "Space Grotesk Variable", sans-serif;
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 700;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.15em;
+}
+
+.bookMockup {
+  position: relative;
+  z-index: 2;
+  width: clamp(206px, 25vw, 286px);
+  aspect-ratio: 4 / 5;
+  perspective: 1500px;
+  perspective-origin: 50% 42%;
+}
+
+.bookShadow {
+  position: absolute;
+  z-index: 0;
+  right: -6%;
+  bottom: -2%;
+  left: 8%;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 27, 53, 0.32), rgba(16, 27, 53, 0) 70%);
+  filter: blur(13px);
+  transform: rotate(-2deg);
+}
+
+.bookObject {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(24deg) rotateZ(-1.2deg);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bookFront {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px 6px 6px 3px;
+  background: #f7f9f8;
+  box-shadow:
+    inset 14px 0 20px -16px rgba(0, 0, 0, 0.6),
+    inset -1px 0 0 rgba(16, 27, 53, 0.12);
+  transform: translateZ(calc(var(--book-depth) / 2));
+}
+
+.bookCoverArt {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bookCoverSheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    104deg,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.3) 47%,
+    rgba(255, 255, 255, 0.05) 58%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  pointer-events: none;
+}
+
+.bookSpine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: var(--book-depth);
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, #052e23 0%, #0a5a42 42%, #0c6f51 62%, #053527 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transform: translateZ(calc(var(--book-depth) / -2)) rotateY(-90deg);
+  transform-origin: 0 0;
+}
+
+.bookSpineText {
+  color: rgba(233, 255, 244, 0.82);
+  font-family: "Space Grotesk Variable", sans-serif;
+  font-size: 6px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  line-height: 1;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+.bookSpineRuleTop,
+.bookSpineRuleBottom {
+  position: absolute;
+  left: 22%;
+  width: 56%;
+  height: 1px;
+  background: rgba(201, 243, 106, 0.7);
+}
+
+.bookSpineRuleTop {
+  top: 14px;
+}
+
+.bookSpineRuleBottom {
+  bottom: 14px;
+}
+
+.bookPages {
+  position: absolute;
+  top: 2px;
+  left: 100%;
+  width: var(--book-depth);
+  height: calc(100% - 4px);
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(180deg, #fdfcf6 0 2px, #d9d4c1 2px 3px);
+  box-shadow: inset 3px 0 6px -4px rgba(0, 0, 0, 0.4);
+  transform: translateZ(calc(var(--book-depth) / 2)) rotateY(90deg);
+  transform-origin: 0 0;
+}
+
+.bookSeal {
+  position: absolute;
+  z-index: 4;
+  right: clamp(18px, 9%, 54px);
+  bottom: clamp(22px, 10%, 52px);
+  display: flex;
+  width: clamp(68px, 8vw, 88px);
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(16, 27, 53, 0.32);
+  border-radius: 50%;
+  color: var(--spoken-navy);
+  background: var(--spoken-lime);
+  box-shadow: 0 14px 28px rgba(16, 27, 53, 0.18);
+  transform: rotate(-9deg);
+}
+
+.bookSeal::before {
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(16, 27, 53, 0.16);
+  border-radius: 50%;
+  content: "";
+}
+
+.bookSeal b {
+  font-family: "Bornomala", sans-serif;
+  font-size: clamp(20px, 2.2vw, 25px);
+  line-height: 1;
+}
+
+.bookSeal small {
+  max-width: 58px;
+  margin-top: 4px;
+  font-family: "Space Grotesk Variable", sans-serif;
+  font-size: 6px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .bookStage:hover .bookObject {
+    transform: rotateY(17deg) rotateZ(-0.6deg) translateY(-4px);
+  }
 }
 
 .bookCopy {
-  max-width: 530px;
+  max-width: 520px;
 }
 
 .bookEyebrow {
@@ -1594,6 +1799,7 @@
   font-family: "Bornomala", "Inter Variable", sans-serif;
   font-size: clamp(31px, 4vw, 45px);
   font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.4;
   text-wrap: balance;
 }
@@ -1608,25 +1814,40 @@
 }
 
 .bookDetails {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 13px;
-  margin-top: 28px;
-  padding: 17px;
-  border: 1px solid #e5e9e0;
-  border-radius: 16px;
-  background: #fafbf8;
+  gap: 14px;
+  margin-top: 30px;
+  padding: 18px;
+  border: 1px solid #e2e2d0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow: 0 16px 34px -26px rgba(16, 27, 53, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.bookDetails::before {
+  position: absolute;
+  top: 15px;
+  bottom: 15px;
+  left: 0;
+  width: 3px;
+  border-radius: 3px;
+  background: #9bb366;
+  content: "";
 }
 
 .bookDetailsIcon {
   display: grid;
-  width: 43px;
-  height: 43px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   place-items: center;
   border-radius: 12px;
-  color: #526b33;
-  background: #edf4df;
+  color: #365b2c;
+  background: linear-gradient(145deg, #eaf5d6, #dcecc0);
+  box-shadow: inset 0 0 0 1px rgba(84, 112, 52, 0.1);
 }
 
 .bookDetailsName {
@@ -1654,10 +1875,11 @@
 }
 
 .bookPrice {
-  padding: 7px 11px;
-  border-radius: 9px;
-  color: #38511e;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: #2f4a16;
   background: var(--spoken-lime);
+  box-shadow: 0 6px 14px rgba(201, 243, 106, 0.4);
   font-family: "Bornomala", sans-serif;
   font-size: 13px;
   font-weight: 700;
@@ -1666,16 +1888,41 @@
 .bookPracticeFlow {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
-  color: #677350;
+  margin-top: 22px;
+}
+
+.bookFlowStep {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid #e4e4d4;
+  border-radius: 999px;
+  color: #4f5b3c;
+  background: rgba(255, 255, 255, 0.6);
   font-family: "Bornomala", sans-serif;
   font-size: 13px;
   font-weight: 600;
 }
 
-.bookPracticeFlow svg {
-  color: #a0b77a;
+.bookFlowIndex {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--spoken-navy);
+  color: var(--spoken-lime);
+  font-family: "Space Grotesk Variable", sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.bookFlowArrow {
+  flex: 0 0 auto;
+  color: #9aa87a;
 }
 
 .outcomesSection {
@@ -2745,14 +2992,15 @@
     gap: 14px;
   }
   .bookInner {
-    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
     gap: 34px;
   }
   .bookStage {
-    min-height: 410px;
+    min-height: 430px;
+    padding: 38px 22px;
   }
-  .editorialBookCover {
-    height: 350px;
+  .bookMockup {
+    width: clamp(188px, 27vw, 248px);
   }
   .outcomesGrid {
     gap: 12px;
@@ -2970,19 +3218,35 @@
   }
 
   .bookStage {
-    min-height: 350px;
-    border-radius: 23px;
+    min-height: 398px;
+    padding: 42px 20px 54px;
+    border-radius: 24px;
   }
 
-  .editorialBookCover {
-    height: 294px;
+  .bookMockup {
+    width: clamp(190px, 58vw, 244px);
   }
 
-  .bookFreeBadge {
-    top: 17px;
-    left: 16px;
-    padding: 8px 10px;
+  .bookStageLabel {
+    top: 15px;
+    left: 15px;
+    padding: 7px 10px;
     font-size: 8px;
+  }
+
+  .bookSeal {
+    right: 14px;
+    bottom: 16px;
+    width: 64px;
+  }
+
+  .bookSeal b {
+    font-size: 19px;
+  }
+
+  .bookSeal small {
+    max-width: 48px;
+    font-size: 5.5px;
   }
 
   .bookEyebrow {
@@ -3023,10 +3287,18 @@
   }
 
   .bookPracticeFlow {
-    flex-wrap: wrap;
     gap: 7px;
-    margin-top: 15px;
+    margin-top: 16px;
+  }
+
+  .bookFlowStep {
+    padding: 7px 11px 7px 7px;
     font-size: 12px;
+  }
+
+  .bookFlowIndex {
+    width: 20px;
+    height: 20px;
   }
 
   .outcomesSection {
@@ -3517,7 +3789,12 @@
   .methodSampleButton,
   .watchIntroButton,
   .finalCtaButton,
-  .mobileEnrollmentBar {
+  .mobileEnrollmentBar,
+  .bookObject {
     transition: none;
+  }
+
+  .bookStage:hover .bookObject {
+    transform: rotateY(24deg) rotateZ(-1.2deg);
   }
 }

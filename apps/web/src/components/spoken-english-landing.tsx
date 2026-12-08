@@ -523,18 +523,40 @@ export function SpokenEnglishLanding({
         <section className={styles.bookSection} id="book" aria-labelledby="book-title">
           <div className={styles.bookInner}>
             <div className={styles.bookStage}>
-              <div className={styles.bookHalo} aria-hidden="true" />
-              <span className={styles.bookFreeBadge}>
-                <BookOpen size={14} aria-hidden="true" /> FREE WITH THE COURSE
+              <div className={styles.bookStageGlow} aria-hidden="true" />
+              <div className={styles.bookStageGrid} aria-hidden="true" />
+
+              <span className={styles.bookStageLabel}>
+                <BookOpen size={13} aria-hidden="true" /> COURSE COMPANION
               </span>
-              <Image
-                src="/programs/spoken-english-book.png"
-                alt="Easy & Smart Spoken English Course Book cover"
-                width={421}
-                height={598}
-                sizes="(max-width: 767px) 210px, (max-width: 1023px) 260px, 320px"
-                className={styles.editorialBookCover}
-              />
+
+              <div className={styles.bookMockup}>
+                <div className={styles.bookShadow} aria-hidden="true" />
+                <div className={styles.bookObject}>
+                  <div className={styles.bookSpine} aria-hidden="true">
+                    <i className={styles.bookSpineRuleTop} />
+                    <span className={styles.bookSpineText}>EASY &amp; SMART</span>
+                    <i className={styles.bookSpineRuleBottom} />
+                  </div>
+                  <div className={styles.bookPages} aria-hidden="true" />
+                  <div className={styles.bookFront}>
+                    <Image
+                      src="/programs/spoken-english-book.png"
+                      alt="Easy & Smart Spoken English Course Book cover"
+                      width={2160}
+                      height={2700}
+                      sizes="(max-width: 767px) 300px, (max-width: 1023px) 360px, 420px"
+                      className={styles.bookCoverArt}
+                    />
+                    <span className={styles.bookCoverSheen} aria-hidden="true" />
+                  </div>
+                </div>
+              </div>
+
+              <span className={styles.bookSeal} aria-hidden="true">
+                <b>ফ্রি</b>
+                <small>WITH THE COURSE</small>
+              </span>
             </div>
 
             <div className={styles.bookCopy}>
@@ -558,9 +580,15 @@ export function SpokenEnglishLanding({
               </div>
 
               <div className={styles.bookPracticeFlow}>
-                <span>ভিডিওতে শিখুন</span>
-                <ArrowRight size={15} aria-hidden="true" />
-                <span>বইয়ে প্র্যাকটিস করুন</span>
+                <span className={styles.bookFlowStep}>
+                  <span className={styles.bookFlowIndex}>01</span>
+                  ভিডিওতে শিখুন
+                </span>
+                <ArrowRight className={styles.bookFlowArrow} size={15} aria-hidden="true" />
+                <span className={styles.bookFlowStep}>
+                  <span className={styles.bookFlowIndex}>02</span>
+                  বইয়ে প্র্যাকটিস করুন
+                </span>
               </div>
             </div>
           </div>
@@ -720,8 +748,8 @@ export function SpokenEnglishLanding({
                 Facebook পেজ আর বই নিয়ে শিক্ষার্থীদের মতামত
               </h2>
               <p>
-                ২০২০–২০২১ সালে Facebook পেজ আর বই নিয়ে শেয়ার করা মন্তব্য — নতুন ১০০-দিনের
-                কোর্সের রিভিউ নয়।
+                ২০২০–২০২১ সালে Facebook পেজ আর বই নিয়ে শেয়ার করা মন্তব্য — নতুন ১০০-দিনের কোর্সের
+                রিভিউ নয়।
               </p>
             </div>
 
