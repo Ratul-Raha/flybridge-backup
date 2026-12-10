@@ -127,7 +127,7 @@ export default async function CheckoutPage({ params }: Props) {
     },
     {
       title: "Easy & Smart Spoken English Course Book",
-      description: "কোর্সের সাথে ফ্রি—ভিডিওতে শিখুন, বইয়ে প্র্যাকটিস করুন।",
+      description: "কোর্সের সাথে—ভিডিওতে শিখুন, বইয়ে প্র্যাকটিস করুন।",
     },
     {
       title: "লাইভ সাপোর্ট ও লার্নার কমিউনিটি",

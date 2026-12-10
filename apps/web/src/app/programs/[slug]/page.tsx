@@ -188,7 +188,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     /* fall back to static metadata */
   }
 
-  const title = `${details?.title ?? courseTitle ?? program?.title ?? "Program"} | FlyBridge Education Group`;
+  const title = `${details?.title ?? courseTitle ?? program?.title ?? "Program"} | Flybridge Education Group`;
   const description = details?.desc ?? courseDescription ?? program?.desc;
   const image = courseImage ?? program?.image ?? details?.book?.image;
 
@@ -213,7 +213,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  return { title: "Course | FlyBridge" };
+  return { title: "Course | Flybridge" };
 }
 
 export default async function ProgramPage({ params }: Props) {
@@ -494,7 +494,7 @@ export default async function ProgramPage({ params }: Props) {
 
   const title = details?.title ?? course?.title ?? program?.title ?? "Program";
   const description =
-    details?.desc ?? course?.description ?? program?.desc ?? "Explore this FlyBridge program.";
+    details?.desc ?? course?.description ?? program?.desc ?? "Explore this Flybridge program.";
   const badge = details?.badge ?? course?.badge ?? program?.badge ?? "PROGRAM";
   const mediaSrc = course?.image ?? details?.book?.image ?? program?.image ?? null;
   const mediaFit = details?.book?.image && !course?.image ? "contain" : "cover";

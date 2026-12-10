@@ -5,8 +5,14 @@ import {
   ArrowRight,
   BadgeCheck,
   BookOpen,
+  Briefcase,
   Check,
+  FileText,
+  Gauge,
+  Gift,
+  GraduationCap,
   Languages,
+  Library,
   MessageCircle,
   MessagesSquare,
   Mic2,
@@ -47,12 +53,44 @@ const navigation = [
   { label: "FAQ", href: "#faq" },
 ];
 
-const beforeItems = ["কথা বলার আগে অনুবাদ করা", "ভুল হওয়ার ভয়", "সহজ বাক্যেও আটকে যাওয়া"];
+const beforeItems = [
+  "মাথায় বাংলা থেকে অনুবাদ",
+  "ভুল হওয়ার ভয়",
+  "গ্রামার জানি, কিন্তু মুখে আসে না",
+  "“Tell me about yourself” শুনেই চুপ",
+];
 
 const afterItems = [
-  "পরিচিত পরিস্থিতিতে ইংরেজি বলা",
-  "ছোট ছোট বাক্য দিয়ে শুরু",
-  "ধীরে ধীরে নিজের কথা প্রকাশ করা",
+  "পরিস্থিতি দেখে সরাসরি ইংরেজিতে বলা",
+  "প্রথম দিনের এক লাইন থেকে ১০০তম দিনে টানা ৩ মিনিট",
+];
+
+const freeAccountTools = [
+  {
+    title: "SOP Generator",
+    description: "SOP লেখার টুল",
+    icon: FileText,
+  },
+  {
+    title: "Readiness Checker",
+    description: "প্রস্তুতি যাচাই",
+    icon: Gauge,
+  },
+  {
+    title: "৫০+ রিসোর্স",
+    description: "রিসোর্স লাইব্রেরি",
+    icon: Library,
+  },
+  {
+    title: "স্কলারশিপের তথ্য",
+    description: "স্কলারশিপ গাইড",
+    icon: GraduationCap,
+  },
+  {
+    title: "টপ স্কোরারদের গিফট",
+    description: "টপ স্কোরার গিফট",
+    icon: Gift,
+  },
 ];
 
 export function SpokenEnglishLanding({
@@ -116,18 +154,19 @@ export function SpokenEnglishLanding({
             <div className={styles.copy}>
               <div className={styles.eyebrow}>
                 <span className={styles.eyebrowDot} aria-hidden="true" />
-                100-DAY SPOKEN ENGLISH COURSE
+                EASY &amp; SMART SPOKEN ENGLISH
               </div>
 
               <h1 id="spoken-english-title" className={styles.title}>
-                <span className={styles.titleBengali}>১০০ দিনে নিজের কথা</span>
-                <span className={styles.titleAccent}>ইংরেজিতে বলা শুরু করুন</span>
+                <span className={styles.titleBengali}>১০০ দিনে হয়ে উঠুন</span>
+                <span className={styles.titleAccent}>English-এর Boss</span>
               </h1>
 
               <p className={styles.problem}>
                 ইংরেজি বুঝেন, কিন্তু বলতে গেলে আটকে যান?
-                <br />
-                সমস্যা আপনার না, সমস্যা মাথায় অনুবাদ করার অভ্যাসে।
+                <span className={styles.problemCause}>
+                  সমস্যা আপনার না, সমস্যা মাথায় অনুবাদ করার অভ্যাসে।
+                </span>
               </p>
 
               <p className={styles.method}>
@@ -138,8 +177,7 @@ export function SpokenEnglishLanding({
               </p>
 
               <p className={styles.description}>
-                দিনে মাত্র ১টা লেসন, মাত্র ২০ মিনিটে। ধাপে ধাপে শিখুন ইংরেজিতে নিজের কথা প্রকাশ
-                করতে।
+                ১০০টি লেসন, প্রতিদিন মাত্র ২০ মিনিট—প্রথম দিন থেকেই মুখে বলার অনুশীলন।
               </p>
 
               <div className={styles.actions}>
@@ -263,7 +301,7 @@ export function SpokenEnglishLanding({
                   <dd>১০</dd>
                 </div>
                 <div className={styles.previewStat}>
-                  <dt>ফ্রি বই</dt>
+                  <dt>কোর্সবই</dt>
                   <dd>১</dd>
                 </div>
               </dl>
@@ -276,6 +314,47 @@ export function SpokenEnglishLanding({
           <div className={styles.heroBottomFade} aria-hidden="true" />
         </section>
 
+        <section className={styles.proofSection} aria-label="কোর্সের যাচাই করা তথ্য">
+          <div className={styles.proofInner}>
+            <div className={styles.proofItem}>
+              <span className={styles.proofIcon} aria-hidden="true">
+                <BookOpen size={19} />
+              </span>
+              <span className={styles.proofText}>
+                <strong className={styles.proofValue}>১০০টি লেসন</strong>
+                <span className={styles.proofLabel}>প্রতিদিন ২০ মিনিট</span>
+              </span>
+            </div>
+            <div className={styles.proofItem}>
+              <span className={styles.proofIcon} aria-hidden="true">
+                <GraduationCap size={20} />
+              </span>
+              <span className={styles.proofText}>
+                <strong className={styles.proofValue}>১৪ বছর</strong>
+                <span className={styles.proofLabel}>শিক্ষকতার অভিজ্ঞতা</span>
+              </span>
+            </div>
+            <div className={styles.proofItem}>
+              <span className={styles.proofIcon} aria-hidden="true">
+                <Users size={19} />
+              </span>
+              <span className={styles.proofText}>
+                <strong className={styles.proofValue}>১০,০০০+</strong>
+                <span className={styles.proofLabel}>Ahmed Rasel-এর কাছে শিখেছেন</span>
+              </span>
+            </div>
+            <div className={styles.proofItem}>
+              <span className={styles.proofIcon} aria-hidden="true">
+                <MessagesSquare size={19} />
+              </span>
+              <span className={styles.proofText}>
+                <strong className={styles.proofValue}>প্রায় ৮০ হাজার</strong>
+                <span className={styles.proofLabel}>মানুষের মতামত, ২৪টি লাইভ প্রোগ্রামে</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
         <section
           className={styles.transformationSection}
           id="transformation"
@@ -283,9 +362,9 @@ export function SpokenEnglishLanding({
         >
           <div className={styles.transformationInner}>
             <div className={styles.transformationIntro}>
-              <span className={styles.transformationEyebrow}>THE SHIFT</span>
+              <span className={styles.transformationEyebrow}>BEFORE → AFTER</span>
               <h2 id="transformation-title" className={styles.transformationTitle}>
-                ইংরেজি বুঝেন, কিন্তু বলতে গেলে আটকে যান?
+                আটকে যাওয়া থেকে স্বাভাবিক কথায়
               </h2>
               <p className={styles.transformationDescription}>
                 আপনি অনেক ইংরেজি শব্দ জানেন। Grammar-ও কিছুটা বোঝেন। কিন্তু কথা বলতে গেলেই মাথায়
@@ -327,7 +406,7 @@ export function SpokenEnglishLanding({
                     <MessageCircle size={19} />
                   </span>
                 </div>
-                <h3 className={styles.transformationCardTitle}>ভাবুন, বলুন, Express করুন</h3>
+                <h3 className={styles.transformationCardTitle}>পরিস্থিতি দেখে সরাসরি বলা</h3>
                 <ul className={styles.transformationList}>
                   {afterItems.map((item) => (
                     <li key={item}>
@@ -338,7 +417,38 @@ export function SpokenEnglishLanding({
                     </li>
                   ))}
                 </ul>
+                <div className={styles.journeyMini}>
+                  <span>
+                    <small>দিন ১</small>
+                    <b>এক লাইন</b>
+                  </span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                  <span>
+                    <small>দিন ১০০</small>
+                    <b>টানা ৩ মিনিট</b>
+                  </span>
+                </div>
               </article>
+            </div>
+
+            <div className={styles.transformationExample}>
+              <div className={styles.exampleWrong}>
+                <span className={styles.exampleLabel}>আগে</span>
+                <b>Myself Rafi.</b>
+                <span className={styles.exampleCross} aria-hidden="true">
+                  ×
+                </span>
+              </div>
+              <span className={styles.exampleArrow} aria-hidden="true">
+                <ArrowRight size={18} />
+              </span>
+              <div className={styles.exampleRight}>
+                <span className={styles.exampleLabel}>এখন</span>
+                <b>Hi, I&apos;m Rafi. I&apos;m from Rangpur. Nice to meet you.</b>
+                <span className={styles.exampleCheck} aria-hidden="true">
+                  <Check size={13} strokeWidth={2.7} />
+                </span>
+              </div>
             </div>
 
             <p className={styles.transformationReassurance}>
@@ -358,6 +468,58 @@ export function SpokenEnglishLanding({
             </div>
 
             <div className={styles.featureGrid}>
+              <article className={styles.featureCard}>
+                <div
+                  className={`${styles.featureVisual} ${styles.lessonLibraryVisual}`}
+                  aria-hidden="true"
+                >
+                  <div className={styles.libraryTopbar}>
+                    <span>COURSE LIBRARY</span>
+                    <span>০১ / ১০০</span>
+                  </div>
+                  <div className={styles.libraryList}>
+                    <span className={`${styles.libraryItem} ${styles.libraryItemActive}`}>
+                      <span className={styles.libraryPlay}>
+                        <Play size={9} fill="currentColor" />
+                      </span>
+                      <span className={styles.libraryMeta}>
+                        <small>LESSON 01</small>
+                        <b>Hello, Me</b>
+                      </span>
+                    </span>
+                    <span className={styles.libraryItem}>
+                      <span className={styles.libraryPlay}>
+                        <Play size={9} fill="currentColor" />
+                      </span>
+                      <span className={styles.libraryMeta}>
+                        <small>LESSON 02</small>
+                        <b>My Day</b>
+                      </span>
+                    </span>
+                    <span className={styles.libraryItem}>
+                      <span className={styles.libraryPlay}>
+                        <Play size={9} fill="currentColor" />
+                      </span>
+                      <span className={styles.libraryMeta}>
+                        <small>LESSON 03</small>
+                        <b>Out and About</b>
+                      </span>
+                    </span>
+                  </div>
+                  <div className={styles.libraryProgress}>
+                    <span />
+                  </div>
+                </div>
+                <div className={styles.featureHeadingRow}>
+                  <span className={styles.featureIndex}>01</span>
+                  <span className={styles.featureTag}>EVERY DAY</span>
+                </div>
+                <h3 className={styles.featureTitle}>১০০টি ভিডিও লেসন</h3>
+                <p className={styles.featureDescription}>
+                  প্রতিদিন একটি, প্রায় ২০ মিনিট—একদম শুরু থেকে ধাপে ধাপে।
+                </p>
+              </article>
+
               <article className={styles.featureCard}>
                 <div
                   className={`${styles.featureVisual} ${styles.talkbackVisual}`}
@@ -396,7 +558,7 @@ export function SpokenEnglishLanding({
                   </div>
                 </div>
                 <div className={styles.featureHeadingRow}>
-                  <span className={styles.featureIndex}>01</span>
+                  <span className={styles.featureIndex}>02</span>
                   <span className={styles.featureTag}>SPEAK OUT LOUD</span>
                 </div>
                 <h3 className={styles.featureTitle}>টক-ব্যাক ভিডিও</h3>
@@ -406,29 +568,83 @@ export function SpokenEnglishLanding({
               </article>
 
               <article className={styles.featureCard}>
-                <div className={`${styles.featureVisual} ${styles.localVisual}`} aria-hidden="true">
-                  <div className={styles.localPrompt}>
-                    <span>বাংলায় বুঝুন</span>
-                    <b>আজ আপনার দিন কেমন গেল?</b>
+                <div
+                  className={`${styles.featureVisual} ${styles.practiceGroundVisual}`}
+                  aria-hidden="true"
+                >
+                  <span className={styles.practiceGroundKicker}>PRACTICE GROUND</span>
+                  <div className={styles.practiceGroundPrompt}>
+                    <b>আজ কী করলেন?</b>
+                    <span>নিজে বলুন · আবার বলুন</span>
                   </div>
-                  <div className={styles.localConnector}>
-                    <ArrowRight size={16} />
+                  <div className={styles.practiceGroundMic}>
+                    <Mic2 size={18} />
+                    <span className={styles.practiceGroundBars}>
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                    </span>
                   </div>
-                  <div className={styles.localAnswer}>
-                    <span>SAY IT IN ENGLISH</span>
-                    <b>How was your day?</b>
-                  </div>
-                  <span className={styles.localStamp}>
-                    <Languages size={13} /> বাংলা + English
-                  </span>
                 </div>
                 <div className={styles.featureHeadingRow}>
-                  <span className={styles.featureIndex}>02</span>
-                  <span className={styles.featureTag}>MADE FOR US</span>
+                  <span className={styles.featureIndex}>03</span>
+                  <span className={styles.featureTag}>SPEAK IT YOURSELF</span>
                 </div>
-                <h3 className={styles.featureTitle}>একদম আমাদের মতো করে</h3>
+                <h3 className={styles.featureTitle}>Practice Ground</h3>
                 <p className={styles.featureDescription}>
-                  বাংলায় বোঝানো, আমাদের চেনা পরিস্থিতি দিয়ে।
+                  নিজে বলার অনুশীলন—প্রতিদিন একটু একটু করে মুখে বলা।
+                </p>
+              </article>
+
+              <article className={styles.featureCard}>
+                <div className={`${styles.featureVisual} ${styles.quizVisual}`} aria-hidden="true">
+                  <div className={styles.quizSheet}>
+                    <span className={styles.quizKicker}>LESSON QUIZ</span>
+                    <b className={styles.quizQuestion}>Pick the natural sentence</b>
+                    <span className={styles.quizOption}>
+                      <i>A</i> Myself Rafi.
+                    </span>
+                    <span className={`${styles.quizOption} ${styles.quizOptionCorrect}`}>
+                      <i>B</i> I&apos;m Rafi. <Check size={12} />
+                    </span>
+                  </div>
+                </div>
+                <div className={styles.featureHeadingRow}>
+                  <span className={styles.featureIndex}>04</span>
+                  <span className={styles.featureTag}>CHECK YOURSELF</span>
+                </div>
+                <h3 className={styles.featureTitle}>লেসন কুইজ</h3>
+                <p className={styles.featureDescription}>
+                  প্রতিটা লেসনের পর নিজেকে যাচাই করুন—শেখাটা পাকা করুন।
+                </p>
+              </article>
+
+              <article className={styles.featureCard}>
+                <div className={`${styles.featureVisual} ${styles.bookVisual}`} aria-hidden="true">
+                  <span className={styles.bookIncludedBadge}>COURSE BOOK</span>
+                  <Image
+                    src="/programs/spoken-english-book.png"
+                    alt=""
+                    width={1080}
+                    height={1350}
+                    sizes="160px"
+                    className={styles.bookCover}
+                  />
+                  <p className={styles.bookVisualNote}>
+                    ১০ ইউনিট
+                    <br />
+                    ১০০ লেসন
+                  </p>
+                </div>
+                <div className={styles.featureHeadingRow}>
+                  <span className={styles.featureIndex}>05</span>
+                  <span className={styles.featureTag}>VIDEO + BOOK</span>
+                </div>
+                <h3 className={styles.featureTitle}>কোর্সবই</h3>
+                <p className={styles.featureDescription}>
+                  ভিডিওতে শিখুন, বইয়ে প্র্যাকটিস করুন—১০ ইউনিট, ১০০ লেসন।
                 </p>
               </article>
 
@@ -437,7 +653,7 @@ export function SpokenEnglishLanding({
                   className={`${styles.featureVisual} ${styles.mistakeVisual}`}
                   aria-hidden="true"
                 >
-                  <span className={styles.mistakeKicker}>A COMMON BANGLA TRAP</span>
+                  <span className={styles.mistakeKicker}>A COMMON TRANSLATION TRAP</span>
                   <div className={styles.wrongPhrase}>
                     <span>COMMON MISTAKE</span>
                     <b>Myself Rafi</b>
@@ -450,35 +666,12 @@ export function SpokenEnglishLanding({
                   </div>
                 </div>
                 <div className={styles.featureHeadingRow}>
-                  <span className={styles.featureIndex}>03</span>
+                  <span className={styles.featureIndex}>06</span>
                   <span className={styles.featureTag}>SPEAK NATURALLY</span>
                 </div>
-                <h3 className={styles.featureTitle}>বাংলার ফাঁদ</h3>
+                <h3 className={styles.featureTitle}>অনুবাদের ফাঁদ</h3>
                 <p className={styles.featureDescription}>
-                  “Myself Rafi” বলেন? পরিচিত ভুলগুলো ধরিয়ে শিখুন আরও স্বাভাবিকভাবে বলতে।
-                </p>
-              </article>
-
-              <article className={styles.featureCard}>
-                <div
-                  className={`${styles.featureVisual} ${styles.certificateVisual}`}
-                  aria-hidden="true"
-                >
-                  <div className={styles.certificateSheet}>
-                    <span className={styles.certificateEyebrow}>COURSE COMPLETION</span>
-                    <span className={styles.certificateRule} />
-                    <b>Spoken English</b>
-                    <span className={styles.certificateSub}>Certificate of Completion</span>
-                    <BadgeCheck className={styles.certificateSeal} size={30} />
-                  </div>
-                </div>
-                <div className={styles.featureHeadingRow}>
-                  <span className={styles.featureIndex}>04</span>
-                  <span className={styles.featureTag}>CELEBRATE YOUR PROGRESS</span>
-                </div>
-                <h3 className={styles.featureTitle}>সার্টিফিকেট</h3>
-                <p className={styles.featureDescription}>
-                  কোর্সটি শেষ করে অর্জন করুন Completion Certificate.
+                  “Myself Rafi” বলেন? পরিচিত ভুল ধরে শিখুন স্বাভাবিক ইংরেজি।
                 </p>
               </article>
 
@@ -508,12 +701,35 @@ export function SpokenEnglishLanding({
                   </span>
                 </div>
                 <div className={styles.featureHeadingRow}>
-                  <span className={styles.featureIndex}>05</span>
+                  <span className={styles.featureIndex}>07</span>
                   <span className={styles.featureTag}>LEARN TOGETHER</span>
                 </div>
-                <h3 className={styles.featureTitle}>কখনো একা না</h3>
+                <h3 className={styles.featureTitle}>লাইভ সাপোর্ট ও কমিউনিটি</h3>
                 <p className={styles.featureDescription}>
-                  লাইভ সাপোর্ট আর লার্নার কমিউনিটিতে প্র্যাকটিস চালিয়ে যান।
+                  প্রশ্ন করুন, প্র্যাকটিস চালিয়ে যান—কখনো একা না।
+                </p>
+              </article>
+
+              <article className={styles.featureCard}>
+                <div
+                  className={`${styles.featureVisual} ${styles.certificateVisual}`}
+                  aria-hidden="true"
+                >
+                  <div className={styles.certificateSheet}>
+                    <span className={styles.certificateEyebrow}>COURSE COMPLETION</span>
+                    <span className={styles.certificateRule} />
+                    <b>Spoken English</b>
+                    <span className={styles.certificateSub}>Certificate of Completion</span>
+                    <BadgeCheck className={styles.certificateSeal} size={30} />
+                  </div>
+                </div>
+                <div className={styles.featureHeadingRow}>
+                  <span className={styles.featureIndex}>08</span>
+                  <span className={styles.featureTag}>CELEBRATE YOUR PROGRESS</span>
+                </div>
+                <h3 className={styles.featureTitle}>সার্টিফিকেট</h3>
+                <p className={styles.featureDescription}>
+                  কোর্স শেষে অর্জন করুন Completion Certificate.
                 </p>
               </article>
             </div>
@@ -554,18 +770,19 @@ export function SpokenEnglishLanding({
               </div>
 
               <span className={styles.bookSeal} aria-hidden="true">
-                <b>ফ্রি</b>
+                <b>সাথে</b>
                 <small>WITH THE COURSE</small>
               </span>
             </div>
 
             <div className={styles.bookCopy}>
-              <span className={styles.bookEyebrow}>FREE COURSE BOOK</span>
+              <span className={styles.bookEyebrow}>YOUR COURSE COMPANION</span>
               <h2 id="book-title" className={styles.bookTitle}>
                 বইটা কোর্সের সাথেই পাচ্ছেন
               </h2>
               <p className={styles.bookDescription}>
-                প্রতিটা লেসনের সাথে বইয়ের পেজ মেলানো। ভিডিওতে শিখুন, বইয়ে প্র্যাকটিস করুন।
+                ১০ ইউনিট, ১০০ লেসন—প্রতিটা লেসনের সাথে বইয়ের পেজ মেলানো। ভিডিওতে শিখুন, বইয়ে
+                প্র্যাকটিস করুন।
               </p>
 
               <div className={styles.bookDetails}>
@@ -576,7 +793,7 @@ export function SpokenEnglishLanding({
                   <small>YOUR COURSE COMPANION</small>
                   <b>Easy &amp; Smart Spoken English Course Book</b>
                 </span>
-                <span className={styles.bookPrice}>ফ্রি</span>
+                <span className={styles.bookPrice}>কোর্সের সাথে</span>
               </div>
 
               <div className={styles.bookPracticeFlow}>
@@ -590,6 +807,37 @@ export function SpokenEnglishLanding({
                   বইয়ে প্র্যাকটিস করুন
                 </span>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.freeToolsSection} aria-labelledby="free-tools-title">
+          <div className={styles.freeToolsInner}>
+            <div className={styles.freeToolsIntro}>
+              <span className={styles.freeToolsEyebrow}>FREE WITH YOUR ACCOUNT</span>
+              <h2 id="free-tools-title" className={styles.freeToolsTitle}>
+                অ্যাকাউন্টে ফ্রি
+              </h2>
+              <p className={styles.freeToolsDescription}>
+                কোর্সের বাইরে—Flybridge অ্যাকাউন্ট খুললেই এই টুলগুলো ব্যবহার করতে পারবেন।
+              </p>
+            </div>
+
+            <div className={styles.freeToolsGrid}>
+              {freeAccountTools.map((tool) => {
+                const Icon = tool.icon;
+                return (
+                  <article key={tool.title} className={styles.freeToolCard}>
+                    <span className={styles.freeToolIcon} aria-hidden="true">
+                      <Icon size={19} />
+                    </span>
+                    <span className={styles.freeToolCopy}>
+                      <b>{tool.title}</b>
+                      <span>{tool.description}</span>
+                    </span>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -618,7 +866,7 @@ export function SpokenEnglishLanding({
                 <span className={styles.outcomeEnglish}>INTRODUCE YOURSELF</span>
                 <h3 className={styles.outcomeCardTitle}>নিজের পরিচয় দিতে</h3>
                 <p className={styles.outcomeCardDescription}>
-                  খুব সহজে আর স্মার্টলি নিজের পরিচয় দিতে।
+                  নাম, এলাকা, কাজ—সহজে নিজের পরিচয় দিতে আর নতুন কারও সাথে কথা শুরু করতে।
                 </p>
               </article>
 
@@ -629,10 +877,10 @@ export function SpokenEnglishLanding({
                     <MessagesSquare size={21} />
                   </span>
                 </div>
-                <span className={styles.outcomeEnglish}>REAL-LIFE CONVERSATIONS</span>
-                <h3 className={styles.outcomeCardTitle}>বাস্তব জীবনে কথা বলতে</h3>
+                <span className={styles.outcomeEnglish}>EVERYDAY SITUATIONS</span>
+                <h3 className={styles.outcomeCardTitle}>প্রতিদিনের কাজ সারতে</h3>
                 <p className={styles.outcomeCardDescription}>
-                  দোকান, ডাক্তার, অফিস আর ইন্টারভিউতে ইংরেজিতে কথা বলতে।
+                  দোকান, রেস্টুরেন্ট, রাস্তা, ডাক্তার—প্রতিদিনের পরিস্থিতিতে ইংরেজিতে কথা বলতে।
                 </p>
               </article>
 
@@ -640,12 +888,28 @@ export function SpokenEnglishLanding({
                 <div className={styles.outcomeCardTop}>
                   <span className={styles.outcomeNumber}>03</span>
                   <span className={styles.outcomeIcon} aria-hidden="true">
+                    <Briefcase size={21} />
+                  </span>
+                </div>
+                <span className={styles.outcomeEnglish}>WORK &amp; STUDY</span>
+                <h3 className={styles.outcomeCardTitle}>কাজ আর পড়াশোনায় বলতে</h3>
+                <p className={styles.outcomeCardDescription}>
+                  অফিস, ক্লাস আর ইন্টারভিউ—নিজের কথা গুছিয়ে বলতে।
+                </p>
+              </article>
+
+              <article className={styles.outcomeCard}>
+                <div className={styles.outcomeCardTop}>
+                  <span className={styles.outcomeNumber}>04</span>
+                  <span className={styles.outcomeIcon} aria-hidden="true">
                     <Timer size={21} />
                   </span>
                 </div>
-                <span className={styles.outcomeEnglish}>SPEAK FOR TWO MINUTES</span>
-                <h3 className={styles.outcomeCardTitle}>না থেমে কথা বলতে</h3>
-                <p className={styles.outcomeCardDescription}>না থেমে ২ মিনিট ইংরেজিতে বলতে।</p>
+                <span className={styles.outcomeEnglish}>SPEAK FOR THREE MINUTES</span>
+                <h3 className={styles.outcomeCardTitle}>না থেমে ৩ মিনিট বলতে</h3>
+                <p className={styles.outcomeCardDescription}>
+                  নিজের মত দিতে, একমত-দ্বিমত জানাতে আর আটকে গেলেও কথা চালিয়ে যেতে।
+                </p>
               </article>
             </div>
           </div>
@@ -664,7 +928,8 @@ export function SpokenEnglishLanding({
                 ১০টি ইউনিট, ধাপে ধাপে
               </h2>
               <p className={styles.curriculumDescription}>
-                প্রতিটা ইউনিটে ১০টি লেসন। Hello থেকে শুরু, শেষে ২ মিনিট না থেমে কথা বলা।
+                Hello থেকে শুরু, শেষে ৩ মিনিট না থেমে কথা বলা। প্রতি ইউনিটে ৬টি লেসন + স্টোরি, গেম,
+                রিয়েল-লাইফ চ্যালেঞ্জ ও ইউনিট চেক।
               </p>
 
               <div className={styles.journeyCard}>
@@ -697,9 +962,24 @@ export function SpokenEnglishLanding({
                 শুধু দেখবেন না, মুখে বলবেন
               </h2>
               <p className={styles.methodDescription}>
-                প্রতিটা লেসনে ভিডিওর সাথে সাথে আপনিও বলবেন। ধীরে ধীরে মাথায় অনুবাদ করার অভ্যাস
-                কমিয়ে ইংরেজিতে নিজের কথা প্রকাশ করার প্র্যাকটিস করবেন।
+                প্রথম দিন থেকেই পুরো বাক্য মুখে বলার অভ্যাস। মাথায় অনুবাদ করার বদলে পরিস্থিতি দেখে
+                সরাসরি Express করা—ধাপে ধাপে, প্রতিদিন একটু করে।
               </p>
+            </div>
+
+            <div className={styles.methodShift}>
+              <span className={styles.methodShiftBefore}>
+                <i aria-hidden="true">×</i> মাথায় অনুবাদ = আটকে যাওয়া
+              </span>
+              <span className={styles.methodShiftArrow} aria-hidden="true">
+                <ArrowRight size={16} />
+              </span>
+              <span className={styles.methodShiftAfter}>
+                <span className={styles.methodShiftCheck} aria-hidden="true">
+                  <Check size={12} strokeWidth={2.8} />
+                </span>
+                Express = কথা চলে
+              </span>
             </div>
 
             <div className={styles.methodSteps}>
@@ -707,8 +987,9 @@ export function SpokenEnglishLanding({
                 <span className={styles.methodStepIcon}>
                   <Play size={16} fill="currentColor" aria-hidden="true" />
                 </span>
-                <span className={styles.methodStepNumber}>01 · WATCH</span>
-                <h3>একটি ছোট ভিডিও দেখুন</h3>
+                <span className={styles.methodStepNumber}>01 · দেখুন</span>
+                <h3>একটা বাস্তব পরিস্থিতি</h3>
+                <p>অফিসের প্রথম দিন, দোকান, রিকশা—যেটা প্রতিদিন লাগে।</p>
               </article>
               <span className={styles.methodStepConnector} aria-hidden="true">
                 <ArrowRight size={17} />
@@ -717,8 +998,9 @@ export function SpokenEnglishLanding({
                 <span className={styles.methodStepIcon}>
                   <Pause size={16} fill="currentColor" aria-hidden="true" />
                 </span>
-                <span className={styles.methodStepNumber}>02 · PAUSE &amp; SPEAK</span>
-                <h3>ভিডিও থামিয়ে নিজে বলুন</h3>
+                <span className={styles.methodStepNumber}>02 · শিখুন</span>
+                <h3>পুরো বাক্যটা শিখুন</h3>
+                <p>শব্দে শব্দে অনুবাদ না করে পুরো বাক্য।</p>
               </article>
               <span className={styles.methodStepConnector} aria-hidden="true">
                 <ArrowRight size={17} />
@@ -727,12 +1009,32 @@ export function SpokenEnglishLanding({
                 <span className={styles.methodStepIcon}>
                   <MessageCircle size={17} aria-hidden="true" />
                 </span>
-                <span className={styles.methodStepNumber}>03 · EXPRESS</span>
-                <h3>নিজের জীবনে কথাগুলো ব্যবহার করুন</h3>
+                <span className={styles.methodStepNumber}>03 · বলুন</span>
+                <h3>জোরে বলুন</h3>
+                <p>নিজের জীবনের কথা দিয়ে, নিজের গলায় জোরে।</p>
               </article>
             </div>
 
             <SpeakingLessonPreview />
+
+            <aside className={styles.authorCard} aria-labelledby="author-title">
+              <div className={styles.authorPortrait} aria-hidden="true">
+                <span>AR</span>
+                <small>১৪ বছর</small>
+              </div>
+              <div className={styles.authorCopy}>
+                <span className={styles.authorEyebrow}>MEET YOUR INSTRUCTOR</span>
+                <h3 id="author-title" className={styles.authorName}>
+                  Ahmed Rasel
+                </h3>
+                <p className={styles.authorRole}>Founder &amp; CEO, Flybridge Education Group</p>
+                <p className={styles.authorBio}>
+                  ১৪ বছর ধরে ইংরেজি শেখাচ্ছেন। USA-তে ভাষা শিক্ষাদানে বিশেষ প্রশিক্ষণ, এবং IDP-এর
+                  IELTS “Train the Trainer” প্রোগ্রাম Andrew Thomas-এর সাথে সম্পন্ন করেছেন। Dream
+                  Language Institute (DLI), Sylhet-এর প্রতিষ্ঠাতা।
+                </p>
+              </div>
+            </aside>
           </div>
         </section>
 
@@ -790,55 +1092,55 @@ export function SpokenEnglishLanding({
           aria-labelledby="spoken-faq-title"
         >
           <div className="mx-auto max-w-[980px]">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--brand-2)]">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-[#059669]">
               FAQ
             </span>
             <h2
               id="spoken-faq-title"
               className="mt-3 font-display text-[clamp(24px,2.8vw,32px)] font-semibold"
-              style={{ color: "var(--ink)" }}
+              style={{ color: "#0B1B3A" }}
             >
               কোর্স সম্পর্কে প্রশ্ন
             </h2>
             <div className="mt-8 grid gap-3 md:grid-cols-2">
               {[
                 {
-                  q: "কোর্সটা কী?",
-                  a: "১০০ দিনে ১০০টা লেসন — প্রতিদিন একটি করে, ১০টি ইউনিটে সাজানো।",
+                  q: "কার জন্য এই কোর্স?",
+                  a: "যাঁরা ইংরেজি বোঝেন কিন্তু বলতে গেলে আটকে যান। শুরু একদম প্রথম থেকে (A1), শেষ A2-তে।",
                 },
                 {
-                  q: "প্রতিদিন কত সময় লাগবে?",
-                  a: "প্রায় ২০ মিনিট। নিজের সময়ে, নিজের গতিতে শিখতে পারবেন।",
+                  q: "প্রতিদিন কত সময় দিতে হবে?",
+                  a: "প্রায় ২০ মিনিট, প্রতিদিন একটি লেসন।",
                 },
                 {
-                  q: "কোর্সের বই কি পাব?",
-                  a: "হ্যাঁ — Easy & Smart Spoken English Course Book কোর্সের সাথেই ফ্রি।",
+                  q: "আগে চেষ্টা করে পারিনি, এটা কি আলাদা?",
+                  a: "হ্যাঁ। এখানে গ্রামার মুখস্থ না, প্রথম দিন থেকেই পুরো বাক্য মুখে বলা। মেথড: Don't Translate, Just Express.",
                 },
                 {
-                  q: "লাইভ সাপোর্ট আছে কি?",
-                  a: "হ্যাঁ — নিয়মিত লাইভ সেমিনার আর সাপোর্ট পাবেন।",
+                  q: "কীভাবে অ্যাক্সেস পাব?",
+                  a: "flybridgeedu.com-এ অ্যাকাউন্ট খুলে ভর্তি হলে ড্যাশবোর্ডে সব লেসন পাবেন।",
                 },
                 {
-                  q: "এনরোল করার পর কোথায় পড়ব?",
-                  a: "আপনার ড্যাশবোর্ডে লেসন, বই আর প্র্যাকটিস সব এক জায়গায় থাকবে।",
+                  q: "সাপোর্ট কীভাবে পাব?",
+                  a: "লাইভ সাপোর্ট আর লার্নার কমিউনিটি, সঙ্গে support@flybridgeedu.com।",
                 },
                 {
-                  q: "সার্টিফিকেট পাব?",
-                  a: "কোর্স শেষ করে Completion certificate ডাউনলোড করতে পারবেন।",
+                  q: "বই কি সাথে পাব?",
+                  a: "হ্যাঁ—কোর্সবই কোর্সের সাথে থাকছে। ভিডিওর সাথে মিলিয়ে বইয়ে প্র্যাকটিস করবেন।",
                 },
               ].map((item) => (
                 <details
                   key={item.q}
                   className="rounded-2xl border bg-white px-5 py-4"
-                  style={{ borderColor: "var(--line)" }}
+                  style={{ borderColor: "#E7EAF2" }}
                 >
                   <summary
                     className="cursor-pointer font-display text-[15px] font-semibold list-none [&::-webkit-details-marker]:hidden"
-                    style={{ color: "var(--ink)" }}
+                    style={{ color: "#0B1B3A" }}
                   >
                     {item.q}
                   </summary>
-                  <p className="mt-3 text-[14px] leading-[1.8]" style={{ color: "var(--body)" }}>
+                  <p className="mt-3 text-[14px] leading-[1.8]" style={{ color: "#5B6478" }}>
                     {item.a}
                   </p>
                 </details>
@@ -856,7 +1158,9 @@ export function SpokenEnglishLanding({
           <div className={styles.finalCtaInner}>
             <span className={styles.finalCtaEyebrow}>YOUR NEXT STEP</span>
             <h2 id="final-cta-title" className={styles.finalCtaTitle}>
-              {enrolled ? "আপনার শেখার যাত্রা চালিয়ে যান" : "এবার আপনার পালা।"}
+              {enrolled
+                ? "আপনার শেখার যাত্রা চালিয়ে যান"
+                : "অনুবাদে নয়, অনুভবেই ইংরেজি শিখবে পুরো বাংলাদেশ।"}
             </h2>
             <p className={styles.finalCtaDescription}>
               {enrolled
@@ -876,7 +1180,7 @@ export function SpokenEnglishLanding({
               href={ctaHref}
               eventName="spoken_english_final_cta_click"
             >
-              {enrolled ? "কোর্সে ফিরে যান" : "চলুন শুরু করি"}
+              {enrolled ? "কোর্সে ফিরে যান" : "আজই শুরু করুন"}
               <ArrowRight size={17} aria-hidden="true" />
             </TrackedEnrollmentLink>
             <p className={styles.finalCtaTrust}>

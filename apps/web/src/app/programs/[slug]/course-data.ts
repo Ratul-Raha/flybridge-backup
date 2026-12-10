@@ -512,18 +512,18 @@ export const courseDetails: Record<string, CourseDetails> = {
     badge: "ENGLISH",
     title: "Easy & Smart Spoken English",
     subtitle: "১০০ দিনের Spoken English journey",
-    desc: "ইংরেজি বুঝেন, কিন্তু বলতে গেলে আটকে যান? মাথায় অনুবাদ না করে পরিচিত পরিস্থিতিতে নিজের কথা প্রকাশ করতে শিখুন—দিনে ২০ মিনিটের ১০০টি লেসন, ১০টি ইউনিট এবং সাথে ফ্রি কোর্স বুক।",
+    desc: "ইংরেজি বুঝেন, কিন্তু বলতে গেলে আটকে যান? মাথায় অনুবাদ না করে পরিচিত পরিস্থিতিতে নিজের কথা প্রকাশ করতে শিখুন—দিনে ২০ মিনিটের ১০০টি লেসন, ১০টি ইউনিট এবং সাথে কোর্সবই।",
     level: "Beginner friendly",
     language: "বাংলা + English",
     pace: "Self-paced · 100 days · 20 min/day",
     lessonCount: 100,
     moduleCount: 10,
-    heroPill: "100-DAY SPOKEN ENGLISH COURSE",
+    heroPill: "EASY & SMART SPOKEN ENGLISH",
     chips: ["১০০টি লেসন", "১০টি ইউনিট", "দিনে ২০ মিনিট"],
     stats: [
       { value: "১০০", label: "লেসন" },
       { value: "১০", label: "ইউনিট" },
-      { value: "১", label: "ফ্রি কোর্স বুক" },
+      { value: "১", label: "কোর্সবই" },
     ],
     outcomes: [
       {
@@ -533,7 +533,7 @@ export const courseDetails: Record<string, CourseDetails> = {
         title: "দোকান, ডাক্তার, অফিস ও ইন্টারভিউর মতো পরিচিত পরিস্থিতিতে কথা বলতে পারবেন",
       },
       {
-        title: "না থেমে ২ মিনিট ইংরেজিতে নিজের কথা প্রকাশ করতে পারবেন",
+        title: "না থেমে ৩ মিনিট ইংরেজিতে নিজের কথা প্রকাশ করতে পারবেন",
       },
     ],
     problem: {
@@ -571,13 +571,13 @@ export const courseDetails: Record<string, CourseDetails> = {
       },
       {
         icon: Brain,
-        title: "বাংলার পরিচিত ভুল চিনুন",
+        title: "অনুবাদের ফাঁদ",
         desc: "“Myself Rafi”-এর মতো পরিচিত ভুলগুলো বুঝে আরও স্বাভাবিকভাবে ইংরেজি বলুন।",
       },
       {
         icon: BookOpen,
-        title: "ফ্রি কোর্স বুক",
-        desc: "কোর্সের সাথে প্র্যাকটিস বুকও পাচ্ছেন—ভিডিওতে শিখুন, বইয়ে প্র্যাকটিস করুন।",
+        title: "কোর্সবই",
+        desc: "কোর্সের সাথে কোর্সবই পাচ্ছেন—ভিডিওতে শিখুন, বইয়ে প্র্যাকটিস করুন।",
       },
       {
         icon: FileText,
@@ -603,14 +603,14 @@ export const courseDetails: Record<string, CourseDetails> = {
         sub: "নিজের গতিতে একটি করে লেসন দেখুন, থামুন, আর মুখে বলার অনুশীলন করুন।",
       },
       {
-        title: "ফ্রি Spoken English Course Book",
+        title: "Spoken English Course Book",
         sub: "ভিডিওতে শিখুন, বইয়ের সাথে মিলিয়ে প্র্যাকটিস করুন।",
       },
     ],
     book: {
       title: "Easy & Smart Spoken English Course Book",
       desc: "প্রতিটি লেসনের সাথে বইয়ের পেজ মেলানো—ভিডিওতে শিখুন, বইয়ে প্র্যাকটিস করুন।",
-      includedNote: "কোর্সের সাথে ফ্রি—ভিডিওতে শিখুন, বইয়ে প্র্যাকটিস করুন।",
+      includedNote: "কোর্সের সাথে—ভিডিওতে শিখুন, বইয়ে প্র্যাকটিস করুন।",
       image: "/programs/spoken-english-book.png",
     },
     curriculum: {
@@ -634,10 +634,10 @@ export const courseDetails: Record<string, CourseDetails> = {
         {
           title: "Real-Life Confidence",
           lessonCount: "১০টি লেসন",
-          items: ["মতামত দেওয়া, ২ মিনিট কথা বলা"],
+          items: ["মতামত দেওয়া, ৩ মিনিট কথা বলা"],
         },
       ],
-      note: "প্রতিটি ইউনিটে ১০টি লেসন। দিনে একটি করে লেসন, প্রায় ২০ মিনিট অনুশীলন করে নিজের গতিতে এগিয়ে যান।",
+      note: "প্রতিটি ইউনিটে ৬টি লেসন + স্টোরি, গেম, রিয়েল-লাইফ চ্যালেঞ্জ ও ইউনিট চেক। দিনে একটি করে লেসন, প্রায় ২০ মিনিট অনুশীলন করে নিজের গতিতে এগিয়ে যান।",
     },
     modules: [],
     pdfs: [],
