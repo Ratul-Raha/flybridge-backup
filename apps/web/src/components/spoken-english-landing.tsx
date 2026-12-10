@@ -3,6 +3,7 @@ import Image from "next/image";
 import {
   ArrowDown,
   ArrowRight,
+  Award,
   BadgeCheck,
   BookOpen,
   Briefcase,
@@ -13,6 +14,7 @@ import {
   GraduationCap,
   Languages,
   Library,
+  ListChecks,
   MessageCircle,
   MessagesSquare,
   Mic2,
@@ -318,38 +320,53 @@ export function SpokenEnglishLanding({
           <div className={styles.proofInner}>
             <div className={styles.proofItem}>
               <span className={styles.proofIcon} aria-hidden="true">
-                <BookOpen size={19} />
+                <BookOpen size={18} />
               </span>
               <span className={styles.proofText}>
-                <strong className={styles.proofValue}>১০০টি লেসন</strong>
-                <span className={styles.proofLabel}>প্রতিদিন ২০ মিনিট</span>
+                <strong className={styles.proofValue}>১০০</strong>
+                <span className={styles.proofLabel}>স্ট্রাকচার্ড লেসন</span>
+                <span className={styles.proofMeta}>প্রতিদিন মাত্র ২০ মিনিট</span>
               </span>
             </div>
             <div className={styles.proofItem}>
               <span className={styles.proofIcon} aria-hidden="true">
-                <GraduationCap size={20} />
+                <Mic2 size={18} />
               </span>
               <span className={styles.proofText}>
-                <strong className={styles.proofValue}>১৪ বছর</strong>
-                <span className={styles.proofLabel}>শিক্ষকতার অভিজ্ঞতা</span>
+                <strong className={styles.proofValue}>লাইভ</strong>
+                <span className={styles.proofLabel}>স্পিকিং প্র্যাকটিস</span>
+                <span className={styles.proofMeta}>বাস্তব কথোপকথনের অনুশীলন</span>
               </span>
             </div>
             <div className={styles.proofItem}>
               <span className={styles.proofIcon} aria-hidden="true">
-                <Users size={19} />
+                <ListChecks size={19} />
               </span>
               <span className={styles.proofText}>
-                <strong className={styles.proofValue}>১০,০০০+</strong>
-                <span className={styles.proofLabel}>Ahmed Rasel-এর কাছে শিখেছেন</span>
+                <strong className={styles.proofValue}>১,০০০+</strong>
+                <span className={styles.proofLabel}>প্র্যাকটিস কুইজ</span>
+                <span className={styles.proofMeta}>নিজের দক্ষতা যাচাই করতে</span>
               </span>
             </div>
             <div className={styles.proofItem}>
               <span className={styles.proofIcon} aria-hidden="true">
-                <MessagesSquare size={19} />
+                <Users size={18} />
               </span>
               <span className={styles.proofText}>
-                <strong className={styles.proofValue}>প্রায় ৮০ হাজার</strong>
-                <span className={styles.proofLabel}>মানুষের মতামত, ২৪টি লাইভ প্রোগ্রামে</span>
+                <strong className={styles.proofValue}>৮০ হাজার+</strong>
+                <span className={styles.proofLabel}>ইংরেজি শিক্ষার্থীর কমিউনিটি</span>
+                <span className={styles.proofMeta}>শেখা ও চর্চার বিশাল নেটওয়ার্ক</span>
+              </span>
+            </div>
+            <div className={styles.proofItem}>
+              <span className={styles.proofIcon} aria-hidden="true">
+                <Award size={19} />
+              </span>
+              <span className={styles.proofText}>
+                <strong className={`${styles.proofValue} ${styles.proofValueLong}`}>
+                  কোর্স কমপ্লিশন সার্টিফিকেট
+                </strong>
+                <span className={styles.proofMeta}>কোর্স সম্পন্ন করার স্বীকৃতি</span>
               </span>
             </div>
           </div>
