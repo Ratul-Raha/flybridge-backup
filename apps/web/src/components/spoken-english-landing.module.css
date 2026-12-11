@@ -711,7 +711,7 @@
   position: relative;
   z-index: 3;
   margin-top: -46px;
-  padding: 0 clamp(20px, 5vw, 76px);
+  padding: 0 clamp(20px, 5vw, 76px) clamp(24px, 3vw, 38px);
 }
 
 .proofInner {
@@ -3884,7 +3884,7 @@
 
   .proofSection {
     margin-top: -34px;
-    padding-inline: 20px;
+    padding: 0 20px 22px;
   }
 
   .proofInner {
