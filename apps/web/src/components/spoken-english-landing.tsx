@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowDown,
   ArrowRight,
@@ -301,10 +300,6 @@ export function SpokenEnglishLanding({
                 <div className={styles.previewStat}>
                   <dt>ইউনিট</dt>
                   <dd>১০</dd>
-                </div>
-                <div className={styles.previewStat}>
-                  <dt>কোর্সবই</dt>
-                  <dd>১</dd>
                 </div>
               </dl>
 
@@ -639,33 +634,6 @@ export function SpokenEnglishLanding({
               </article>
 
               <article className={styles.featureCard}>
-                <div className={`${styles.featureVisual} ${styles.bookVisual}`} aria-hidden="true">
-                  <span className={styles.bookIncludedBadge}>COURSE BOOK</span>
-                  <Image
-                    src="/programs/spoken-english-book.png"
-                    alt=""
-                    width={1080}
-                    height={1350}
-                    sizes="160px"
-                    className={styles.bookCover}
-                  />
-                  <p className={styles.bookVisualNote}>
-                    ১০ ইউনিট
-                    <br />
-                    ১০০ লেসন
-                  </p>
-                </div>
-                <div className={styles.featureHeadingRow}>
-                  <span className={styles.featureIndex}>05</span>
-                  <span className={styles.featureTag}>VIDEO + BOOK</span>
-                </div>
-                <h3 className={styles.featureTitle}>কোর্সবই</h3>
-                <p className={styles.featureDescription}>
-                  ভিডিওতে শিখুন, বইয়ে প্র্যাকটিস করুন—১০ ইউনিট, ১০০ লেসন।
-                </p>
-              </article>
-
-              <article className={styles.featureCard}>
                 <div
                   className={`${styles.featureVisual} ${styles.mistakeVisual}`}
                   aria-hidden="true"
@@ -683,7 +651,7 @@ export function SpokenEnglishLanding({
                   </div>
                 </div>
                 <div className={styles.featureHeadingRow}>
-                  <span className={styles.featureIndex}>06</span>
+                  <span className={styles.featureIndex}>05</span>
                   <span className={styles.featureTag}>SPEAK NATURALLY</span>
                 </div>
                 <h3 className={styles.featureTitle}>অনুবাদের ফাঁদ</h3>
@@ -718,7 +686,7 @@ export function SpokenEnglishLanding({
                   </span>
                 </div>
                 <div className={styles.featureHeadingRow}>
-                  <span className={styles.featureIndex}>07</span>
+                  <span className={styles.featureIndex}>06</span>
                   <span className={styles.featureTag}>LEARN TOGETHER</span>
                 </div>
                 <h3 className={styles.featureTitle}>লাইভ সাপোর্ট ও কমিউনিটি</h3>
@@ -741,7 +709,7 @@ export function SpokenEnglishLanding({
                   </div>
                 </div>
                 <div className={styles.featureHeadingRow}>
-                  <span className={styles.featureIndex}>08</span>
+                  <span className={styles.featureIndex}>07</span>
                   <span className={styles.featureTag}>CELEBRATE YOUR PROGRESS</span>
                 </div>
                 <h3 className={styles.featureTitle}>সার্টিফিকেট</h3>
@@ -749,81 +717,6 @@ export function SpokenEnglishLanding({
                   কোর্স শেষে অর্জন করুন Completion Certificate.
                 </p>
               </article>
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.bookSection} id="book" aria-labelledby="book-title">
-          <div className={styles.bookInner}>
-            <div className={styles.bookStage}>
-              <div className={styles.bookStageGlow} aria-hidden="true" />
-              <div className={styles.bookStageGrid} aria-hidden="true" />
-
-              <span className={styles.bookStageLabel}>
-                <BookOpen size={13} aria-hidden="true" /> COURSE COMPANION
-              </span>
-
-              <div className={styles.bookMockup}>
-                <div className={styles.bookShadow} aria-hidden="true" />
-                <div className={styles.bookObject}>
-                  <div className={styles.bookSpine} aria-hidden="true">
-                    <i className={styles.bookSpineRuleTop} />
-                    <span className={styles.bookSpineText}>EASY &amp; SMART</span>
-                    <i className={styles.bookSpineRuleBottom} />
-                  </div>
-                  <div className={styles.bookPages} aria-hidden="true" />
-                  <div className={styles.bookFront}>
-                    <Image
-                      src="/programs/spoken-english-book.png"
-                      alt="Easy & Smart Spoken English Course Book cover"
-                      width={2160}
-                      height={2700}
-                      sizes="(max-width: 767px) 300px, (max-width: 1023px) 360px, 420px"
-                      className={styles.bookCoverArt}
-                    />
-                    <span className={styles.bookCoverSheen} aria-hidden="true" />
-                  </div>
-                </div>
-              </div>
-
-              <span className={styles.bookSeal} aria-hidden="true">
-                <b>সাথে</b>
-                <small>WITH THE COURSE</small>
-              </span>
-            </div>
-
-            <div className={styles.bookCopy}>
-              <span className={styles.bookEyebrow}>YOUR COURSE COMPANION</span>
-              <h2 id="book-title" className={styles.bookTitle}>
-                বইটা কোর্সের সাথেই পাচ্ছেন
-              </h2>
-              <p className={styles.bookDescription}>
-                ১০ ইউনিট, ১০০ লেসন—প্রতিটা লেসনের সাথে বইয়ের পেজ মেলানো। ভিডিওতে শিখুন, বইয়ে
-                প্র্যাকটিস করুন।
-              </p>
-
-              <div className={styles.bookDetails}>
-                <span className={styles.bookDetailsIcon} aria-hidden="true">
-                  <BookOpen size={19} />
-                </span>
-                <span className={styles.bookDetailsName}>
-                  <small>YOUR COURSE COMPANION</small>
-                  <b>Easy &amp; Smart Spoken English Course Book</b>
-                </span>
-                <span className={styles.bookPrice}>কোর্সের সাথে</span>
-              </div>
-
-              <div className={styles.bookPracticeFlow}>
-                <span className={styles.bookFlowStep}>
-                  <span className={styles.bookFlowIndex}>01</span>
-                  ভিডিওতে শিখুন
-                </span>
-                <ArrowRight className={styles.bookFlowArrow} size={15} aria-hidden="true" />
-                <span className={styles.bookFlowStep}>
-                  <span className={styles.bookFlowIndex}>02</span>
-                  বইয়ে প্র্যাকটিস করুন
-                </span>
-              </div>
             </div>
           </div>
         </section>
@@ -1140,10 +1033,6 @@ export function SpokenEnglishLanding({
                 {
                   q: "সাপোর্ট কীভাবে পাব?",
                   a: "লাইভ সাপোর্ট আর লার্নার কমিউনিটি, সঙ্গে support@flybridgeedu.com।",
-                },
-                {
-                  q: "বই কি সাথে পাব?",
-                  a: "হ্যাঁ—কোর্সবই কোর্সের সাথে থাকছে। ভিডিওর সাথে মিলিয়ে বইয়ে প্র্যাকটিস করবেন।",
                 },
               ].map((item) => (
                 <details
