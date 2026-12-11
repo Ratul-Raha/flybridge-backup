@@ -646,8 +646,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: min(100%, 432px);
-  margin: 16px auto 12px;
-  padding: 10px;
+  margin: 16px auto 18px;
+  padding: 12px 10px;
   border: 1px solid rgba(20, 181, 126, 0.22);
   border-radius: 14px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035));
@@ -4770,7 +4770,8 @@
   .previewStats {
     gap: 0;
     margin-top: 13px;
-    padding: 8px;
+    margin-bottom: 10px;
+    padding: 10px 8px;
     transform: none;
   }
 

@@ -18,18 +18,20 @@ function todayKey() {
 }
 
 // The review prompt is only shown on the general user's dashboard home.
-function isHiddenPath(pathname: string) {
+function isDashboardHome(pathname: string) {
   const normalized = pathname.replace(/\/+$/, "") || "/";
-  return normalized !== "/dashboard";
+  return normalized === "/dashboard";
 }
 
 export function ReviewPrompt() {
   const pathname = usePathname();
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined" || isHiddenPath(pathname)) return;
+    if (typeof window === "undefined" || !isDashboardHome(pathname)) return;
+    if (user?.accountType !== "user") return;
     if (localStorage.getItem(COMPLETED_KEY) === "1") return;
     if (localStorage.getItem(PROMPT_DATE_KEY) === todayKey()) return;
 
@@ -45,7 +47,7 @@ export function ReviewPrompt() {
     }, HIDE_AFTER_MS);
 
     return () => window.clearTimeout(timer);
-  }, [pathname]);
+  }, [pathname, user?.accountType]);
 
   useEffect(() => {
     if (!open) return;
@@ -61,7 +63,7 @@ export function ReviewPrompt() {
     };
   }, [open]);
 
-  if (!open || isHiddenPath(pathname)) return null;
+  if (!open || !isDashboardHome(pathname) || user?.accountType !== "user") return null;
 
   return (
     <div
