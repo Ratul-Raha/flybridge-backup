@@ -12,7 +12,6 @@ import { MetaPixel } from "@/components/meta-pixel";
 import { MarketingAttributionCapture } from "@/components/marketing-attribution-capture";
 import { AffiliateRefCapture } from "@/components/affiliate-ref-capture";
 import { FooterWithRoutes } from "@/components/footer-with-routes";
-import { ReviewPrompt } from "@/components/reviews/review-prompt";
 import { AuthProvider } from "@/lib/auth/auth-context";
 import { PWAServiceWorker } from "@/components/pwa-service-worker";
 import { PWAInstallButton } from "@/components/pwa-install-button";
@@ -109,7 +108,6 @@ export default function RootLayout({
           <NavigationProgress />
           {children}
           <FooterWithRoutes />
-          <ReviewPrompt />
           <ReadinessFab />
           <PWAInstallButton />
           <MarketingAttributionCapture />

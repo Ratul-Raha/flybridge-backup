@@ -3,20 +3,12 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
+import { useAuth } from "@/lib/auth/auth-context";
 import { ReviewForm } from "./review-form";
 
 const COMPLETED_KEY = "flybridge.review.completed";
 const PROMPT_DATE_KEY = "flybridge.review.promptDate";
 const HIDE_AFTER_MS = 6000;
-
-const SKIP_PREFIXES = [
-  "/dashboard",
-  "/login",
-  "/complete-profile",
-  "/payment",
-  "/e/",
-  "/reviews",
-];
 
 function todayKey() {
   const now = new Date();
@@ -25,9 +17,10 @@ function todayKey() {
   return `${now.getFullYear()}-${month}-${day}`;
 }
 
+// The review prompt is only shown on the general user's dashboard home.
 function isHiddenPath(pathname: string) {
-  if (pathname.endsWith("/checkout")) return true;
-  return SKIP_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  return normalized !== "/dashboard";
 }
 
 export function ReviewPrompt() {
