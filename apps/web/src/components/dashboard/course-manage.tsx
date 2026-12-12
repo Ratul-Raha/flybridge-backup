@@ -17,6 +17,7 @@ type Lesson = {
   title: string;
   duration: string;
   videoUrl: string;
+  thumbnailUrl: string;
   pdfUrl: string;
   content: string;
   skill: Skill;
@@ -136,7 +137,16 @@ const emptyForm: FormState = {
 };
 
 function emptyLesson(): Lesson {
-  return { title: "", duration: "", videoUrl: "", pdfUrl: "", content: "", skill: "reading", quiz: true, freePreview: false, topics: { description: "", items: [] } };
+  return { title: "", duration: "", videoUrl: "", thumbnailUrl: "", pdfUrl: "", content: "", skill: "reading", quiz: true, freePreview: false, topics: { description: "", items: [] } };
+}
+
+function isYouTubeLink(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname === "youtu.be" || parsed.hostname.includes("youtube.com");
+  } catch {
+    return false;
+  }
 }
 
 /** `datetime-local` wants a local `YYYY-MM-DDTHH:mm`, not an ISO string. */
@@ -156,8 +166,8 @@ function fromLocalInput(value: string): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-async function uploadFile(file: File): Promise<string> {
-  const res = await uploadToStorage(file, "courses");
+async function uploadFile(file: File, use: "file" | "thumbnail" = "file"): Promise<string> {
+  const res = await uploadToStorage(file, "courses", use);
   return res.ref;
 }
 
@@ -236,6 +246,7 @@ export function CourseManage() {
           title: l.title,
           duration: l.duration ?? "",
           videoUrl: l.videoUrl ?? "",
+          thumbnailUrl: l.thumbnailUrl ?? "",
           pdfUrl: l.pdfUrl ?? "",
           content: l.content ?? "",
           skill: (l.skill ?? "reading") as Lesson["skill"],
@@ -265,6 +276,18 @@ export function CourseManage() {
     setError(null);
     if (!form.title.trim()) {
       setError("Title is required");
+      return;
+    }
+    const missingThumbnail = form.modules.some((m) =>
+      m.lessons.some(
+        (l) =>
+          l.videoUrl.trim() &&
+          !isYouTubeLink(l.videoUrl.trim()) &&
+          !l.thumbnailUrl.trim()
+      )
+    );
+    if (missingThumbnail) {
+      setError("Upload a thumbnail for every lesson video so the player has a poster image");
       return;
     }
     // Checked here as well as on the server so the editor can say what is wrong
@@ -343,13 +366,17 @@ export function CourseManage() {
     }
   };
 
-  const handleFile = async (file: File | undefined, apply: (url: string) => void) => {
+  const handleFile = async (
+    file: File | undefined,
+    uploadId: string,
+    use: "file" | "thumbnail",
+    apply: (url: string) => void
+  ) => {
     if (!file || uploading) return;
     setError(null);
-    const key = `${file.name}-${Date.now()}`;
-    setUploading(key);
+    setUploading(uploadId);
     try {
-      const url = await uploadFile(file);
+      const url = await uploadFile(file, use);
       if (!url) throw new Error("Upload returned no URL");
       apply(url);
     } catch (e) {
@@ -844,8 +871,11 @@ export function CourseManage() {
                   accept="image/*"
                   className="hidden"
                   onChange={(e) => {
-                    void handleFile(e.target.files?.[0] ?? undefined, (url) =>
-                      setForm((f) => ({ ...f, image: url }))
+                    void handleFile(
+                      e.target.files?.[0] ?? undefined,
+                      "course-image",
+                      "file",
+                      (url) => setForm((f) => ({ ...f, image: url }))
                     );
                     e.target.value = "";
                   }}
@@ -1054,7 +1084,7 @@ export function CourseManage() {
                               type="text"
                               value={l.videoUrl}
                               onChange={(e) => updateLesson(mi, li, { videoUrl: e.target.value })}
-                              placeholder="Video URL (Cloudinary)"
+                              placeholder="Video URL (S3 or external)"
                               className={inputClass}
                               style={{ borderColor: "var(--line)", color: "var(--ink)" }}
                             />
@@ -1072,13 +1102,67 @@ export function CourseManage() {
                                 type="file"
                                 accept="video/*"
                                 className="hidden"
-                                onChange={(e) =>
-                                  handleFile(e.target.files?.[0] ?? undefined, (url) =>
-                                    updateLesson(mi, li, { videoUrl: url })
-                                  )
-                                }
+                                onChange={(e) => {
+                                  void handleFile(
+                                    e.target.files?.[0] ?? undefined,
+                                    `video-${mi}-${li}`,
+                                    "file",
+                                    (url) => updateLesson(mi, li, { videoUrl: url })
+                                  );
+                                  e.target.value = "";
+                                }}
                               />
                             </label>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={l.thumbnailUrl}
+                              onChange={(e) =>
+                                updateLesson(mi, li, { thumbnailUrl: e.target.value })
+                              }
+                              placeholder={
+                                l.videoUrl
+                                  ? "Thumbnail / poster image URL (required for video)"
+                                  : "Thumbnail / poster image URL"
+                              }
+                              className={inputClass}
+                              style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+                            />
+                            <label
+                              className="shrink-0 inline-flex items-center gap-1.5 text-[12.5px] font-medium rounded-lg border px-3 py-[10px] cursor-pointer hover:border-brand-2 hover:text-brand-2 transition-all duration-200 disabled:opacity-60"
+                              style={{ color: "var(--ink)", borderColor: "var(--line)" }}
+                            >
+                              {uploading === `thumb-${mi}-${li}` ? (
+                                <Loader2 size={12} className="animate-spin" />
+                              ) : (
+                                <Upload size={12} />
+                              )}
+                              Thumbnail
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                  void handleFile(
+                                    e.target.files?.[0] ?? undefined,
+                                    `thumb-${mi}-${li}`,
+                                    "thumbnail",
+                                    (url) => updateLesson(mi, li, { thumbnailUrl: url })
+                                  );
+                                  e.target.value = "";
+                                }}
+                              />
+                            </label>
+                            {l.thumbnailUrl && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={l.thumbnailUrl}
+                                alt="Lesson thumbnail preview"
+                                className="h-10 w-14 shrink-0 rounded-lg border object-cover"
+                                style={{ borderColor: "var(--line)" }}
+                              />
+                            )}
                           </div>
                           <div className="flex items-center gap-2">
                             <input
@@ -1103,11 +1187,15 @@ export function CourseManage() {
                                 type="file"
                                 accept=".pdf"
                                 className="hidden"
-                                onChange={(e) =>
-                                  handleFile(e.target.files?.[0] ?? undefined, (url) =>
-                                    updateLesson(mi, li, { pdfUrl: url })
-                                  )
-                                }
+                                onChange={(e) => {
+                                  void handleFile(
+                                    e.target.files?.[0] ?? undefined,
+                                    `pdf-${mi}-${li}`,
+                                    "file",
+                                    (url) => updateLesson(mi, li, { pdfUrl: url })
+                                  );
+                                  e.target.value = "";
+                                }}
                               />
                             </label>
                           </div>
@@ -1235,11 +1323,15 @@ export function CourseManage() {
                   type="file"
                   accept=".pdf"
                   className="hidden"
-                  onChange={(e) =>
-                    handleFile(e.target.files?.[0] ?? undefined, (url) =>
-                      setForm((f) => ({ ...f, guidelinePdfUrl: url }))
-                    )
-                  }
+                  onChange={(e) => {
+                    void handleFile(
+                      e.target.files?.[0] ?? undefined,
+                      "guideline-pdf",
+                      "file",
+                      (url) => setForm((f) => ({ ...f, guidelinePdfUrl: url }))
+                    );
+                    e.target.value = "";
+                  }}
                 />
               </label>
               {form.guidelinePdfUrl && (
@@ -1351,14 +1443,21 @@ export function CourseManage() {
                         type="file"
                         accept=".pdf"
                         className="hidden"
-                        onChange={(e) =>
-                          handleFile(e.target.files?.[0] ?? undefined, (url) =>
-                            setForm((f) => ({
-                              ...f,
-                              books: f.books.map((x, i) => (i === bi ? { ...x, pdfUrl: url } : x)),
-                            }))
-                          )
-                        }
+                        onChange={(e) => {
+                          void handleFile(
+                            e.target.files?.[0] ?? undefined,
+                            `book-pdf-${bi}`,
+                            "file",
+                            (url) =>
+                              setForm((f) => ({
+                                ...f,
+                                books: f.books.map((x, i) =>
+                                  i === bi ? { ...x, pdfUrl: url } : x
+                                ),
+                              }))
+                          );
+                          e.target.value = "";
+                        }}
                       />
                     </label>
                   </div>

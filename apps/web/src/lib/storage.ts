@@ -21,6 +21,12 @@ export function isS3Key(ref?: string | null): boolean {
   return Boolean(ref && (ref.startsWith("public/") || ref.startsWith("private/")));
 }
 
+/** True when a value points at media this app can delete (S3 ref, key or
+ *  public bucket URL). External/YouTube links are deliberately excluded. */
+export function isStoredMediaRef(ref?: string | null): boolean {
+  return Boolean(isS3Ref(ref) || (ref && (isS3Key(ref) || parsePublicObjectUrl(ref))));
+}
+
 /**
  * Public images are persisted as a full S3 object URL
  * (`https://<bucket>.s3.<region>.amazonaws.com/<key>`). Parse that back to the

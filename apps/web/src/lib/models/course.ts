@@ -28,6 +28,8 @@ const lessonSchema = new Schema(
     title: { type: String, required: true, trim: true },
     duration: { type: String, trim: true },
     videoUrl: { type: String, trim: true },
+    /** Poster image shown in the lesson video player before playback. */
+    thumbnailUrl: { type: String, trim: true },
     pdfUrl: { type: String, trim: true },
     content: { type: String, trim: true },
     skill: {

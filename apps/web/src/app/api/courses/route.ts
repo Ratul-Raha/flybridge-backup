@@ -77,6 +77,7 @@ const prices = cleanPrices(c.prices);
         ...(includeContent
           ? {
               videoUrl: l.videoUrl ?? "",
+              thumbnailUrl: l.thumbnailUrl ?? "",
               pdfUrl: l.pdfUrl ?? "",
               content: l.content ?? "",
               skill: l.skill ?? "reading",
@@ -273,6 +274,7 @@ function normalizeModules(
     title: string;
     duration?: string;
     videoUrl?: string;
+    thumbnailUrl?: string;
     pdfUrl?: string;
     content?: string;
     skill?: string;
@@ -295,6 +297,8 @@ function normalizeModules(
                 title: typeof lesson.title === "string" ? lesson.title.trim() : "",
                 duration: typeof lesson.duration === "string" ? lesson.duration.trim() : "",
                 videoUrl: typeof lesson.videoUrl === "string" ? lesson.videoUrl.trim() : "",
+                thumbnailUrl:
+                  typeof lesson.thumbnailUrl === "string" ? lesson.thumbnailUrl.trim() : "",
                 pdfUrl: typeof lesson.pdfUrl === "string" ? lesson.pdfUrl.trim() : "",
                 content: typeof lesson.content === "string" ? lesson.content.trim() : "",
                 skill: normalizeSkill(lesson.skill),

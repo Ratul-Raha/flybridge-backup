@@ -457,6 +457,10 @@ export function ResourceManage() {
       setError("A file must be uploaded");
       return;
     }
+    if (form.mode === "file" && form.file?.fileType === "video" && !form.thumbnail) {
+      setError("Upload a thumbnail for the video so the player has a poster image");
+      return;
+    }
     if (form.mode === "file" && form.youtubeUrl.trim() && !isValidUrl(form.youtubeUrl)) {
       setError("Enter a valid YouTube URL or leave it empty");
       return;
@@ -914,7 +918,8 @@ export function ResourceManage() {
 
             <div className="flex flex-col gap-2 md:col-span-2">
               <label className="text-[12.5px] font-medium" style={{ color: "var(--ink)" }}>
-                Cover / thumbnail (optional)
+                Cover / thumbnail{" "}
+                {form.mode === "file" && form.file?.fileType === "video" ? "*" : "(optional)"}
               </label>
               <input
                 ref={thumbInputRef}

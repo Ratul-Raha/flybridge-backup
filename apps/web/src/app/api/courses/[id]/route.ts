@@ -53,7 +53,9 @@ function actorFor(session: EditSession, userId?: string) {
 function collectCourseMediaRefs(course: {
   image?: string | null;
   guidelinePdfUrl?: string | null;
-  modules?: { lessons?: { videoUrl?: string | null; pdfUrl?: string | null }[] }[];
+  modules?: {
+    lessons?: { videoUrl?: string | null; thumbnailUrl?: string | null; pdfUrl?: string | null }[];
+  }[];
   books?: { pdfUrl?: string | null }[];
 }): string[] {
   const refs: string[] = [];
@@ -62,6 +64,7 @@ function collectCourseMediaRefs(course: {
   for (const m of course.modules ?? []) {
     for (const l of m.lessons ?? []) {
       if (l.videoUrl) refs.push(l.videoUrl);
+      if (l.thumbnailUrl) refs.push(l.thumbnailUrl);
       if (l.pdfUrl) refs.push(l.pdfUrl);
     }
   }

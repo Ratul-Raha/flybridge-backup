@@ -28,6 +28,7 @@ type Lesson = {
   title: string;
   duration: string;
   videoUrl: string;
+  thumbnailUrl: string;
   pdfUrl: string;
   content: string;
   quiz: boolean;
@@ -41,6 +42,7 @@ type FlatLesson = {
   title: string;
   duration: string;
   videoUrl: string;
+  thumbnailUrl: string;
   pdfUrl: string;
   content: string;
   quiz: boolean;
@@ -80,7 +82,15 @@ function getYouTubeId(url: string): string | null {
   return null;
 }
 
-function VideoPlayer({ url, watermark }: { url: string; watermark?: string }) {
+function VideoPlayer({
+  url,
+  poster,
+  watermark,
+}: {
+  url: string;
+  poster?: string;
+  watermark?: string;
+}) {
   const ytId = useMemo(() => getYouTubeId(url), [url]);
 
   const blockContext = (e: ReactMouseEvent) => {
@@ -112,6 +122,7 @@ function VideoPlayer({ url, watermark }: { url: string; watermark?: string }) {
         disablePictureInPicture
         disableRemotePlayback
         playsInline
+        poster={poster || undefined}
         className="w-full h-full"
         onContextMenu={blockContext}
       >
@@ -612,7 +623,11 @@ export function LessonPlayer({
               {/* Video player at top */}
               {tab === "lesson" && current.videoUrl && (
                 <div className="rounded-xl overflow-hidden border" style={{ borderColor: "var(--line)", background: "#000" }}>
-                  <VideoPlayer url={current.videoUrl} watermark={watermark} />
+                  <VideoPlayer
+                    url={current.videoUrl}
+                    poster={current.thumbnailUrl || course.image || undefined}
+                    watermark={watermark}
+                  />
                 </div>
               )}
               {tab === "lesson" && !current.videoUrl && current.pdfUrl && (

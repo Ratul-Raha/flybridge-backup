@@ -4,7 +4,7 @@ import { readSession } from "@/lib/auth/session";
 import { Resource } from "@/lib/models/resource";
 import { isResourceCategory } from "@/lib/resource-categories";
 import { sanitizePrices, cleanPrices } from "@/lib/pricing";
-import { deleteMediaRef } from "@/lib/storage";
+import { deleteMediaRef, deleteMediaRefs, isStoredMediaRef } from "@/lib/storage";
 
 function isManager(session: { role: string } | null) {
   return session && (session.role === "admin" || session.role === "moderator");
@@ -70,6 +70,16 @@ export async function PATCH(
       return NextResponse.json({ error: "Resource not found" }, { status: 404 });
     }
 
+    // Snapshot the currently stored media so anything replaced or removed by
+    // this edit can be deleted from S3 after the document is saved.
+    const previous = {
+      fileUrl: resource.fileUrl,
+      publicId: resource.publicId,
+      thumbnail: resource.thumbnail,
+      thumbnailPublicId: resource.thumbnailPublicId,
+    };
+    let fileChanged = false;
+
     if (typeof body.title === "string" && body.title.trim()) {
       resource.title = body.title.trim();
     }
@@ -81,7 +91,9 @@ export async function PATCH(
       if (isResourceCategory(category)) resource.category = category;
     }
     if (typeof body.fileUrl === "string" && body.fileUrl.trim()) {
-      resource.fileUrl = body.fileUrl.trim();
+      const next = body.fileUrl.trim();
+      fileChanged = next !== resource.fileUrl;
+      resource.fileUrl = next;
     }
     if (typeof body.fileName === "string") {
       resource.fileName = body.fileName.trim() || undefined;
@@ -90,13 +102,21 @@ export async function PATCH(
       resource.fileSize = body.fileSize;
     }
     if (typeof body.publicId === "string") {
-      resource.publicId = body.publicId.trim() || undefined;
+      const next = body.publicId.trim();
+      if (next) resource.publicId = next;
+      // An empty key on an unchanged file means the editor never received the
+      // key (legacy rows), so keep the stored one for future deletes.
+      else if (fileChanged) resource.publicId = undefined;
     }
     if (typeof body.thumbnail === "string") {
       resource.thumbnail = body.thumbnail.trim() || undefined;
     }
     if (typeof body.thumbnailPublicId === "string") {
-      resource.thumbnailPublicId = body.thumbnailPublicId.trim() || undefined;
+      const next = body.thumbnailPublicId.trim();
+      if (next) resource.thumbnailPublicId = next;
+      else if (!resource.thumbnail || resource.thumbnail !== previous.thumbnail) {
+        resource.thumbnailPublicId = undefined;
+      }
     }
     if (typeof body.fileType === "string") {
       resource.fileType = body.fileType;
@@ -131,6 +151,40 @@ export async function PATCH(
     }
 
     await resource.save();
+
+    // Delete replaced/removed files and thumbnails from S3. Only refs that
+    // actually point at our storage are considered — YouTube/external links
+    // must never be sent to the media-delete helper.
+    const removedRefs: string[] = [];
+    if (previous.publicId && previous.publicId !== resource.publicId) {
+      removedRefs.push(previous.publicId);
+    }
+    if (
+      previous.thumbnailPublicId &&
+      previous.thumbnailPublicId !== resource.thumbnailPublicId
+    ) {
+      removedRefs.push(previous.thumbnailPublicId);
+    }
+    // Older rows may not have a stored key; fall back to the URL/ref itself.
+    if (
+      !previous.publicId &&
+      previous.fileUrl !== resource.fileUrl &&
+      isStoredMediaRef(previous.fileUrl)
+    ) {
+      removedRefs.push(previous.fileUrl);
+    }
+    if (
+      !previous.thumbnailPublicId &&
+      previous.thumbnail &&
+      previous.thumbnail !== resource.thumbnail &&
+      isStoredMediaRef(previous.thumbnail)
+    ) {
+      removedRefs.push(previous.thumbnail);
+    }
+    if (removedRefs.length > 0) {
+      await deleteMediaRefs(removedRefs);
+    }
+
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("resources PATCH error", error);
