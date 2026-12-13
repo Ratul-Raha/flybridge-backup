@@ -72,7 +72,7 @@ curl -s -X POST https://your-domain.com/api/mcp \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | head -c 500
 ```
 
-Expected: `"tools":[…]` with 26 entries.
+Expected: `"tools":[…]` with 31 entries.
 
 | What you see | Meaning | Fix |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ Expected: `"tools":[…]` with 26 entries.
 | `401 Missing bearer key` / `Invalid bearer key` | header not sent, or wrong key | check the `Authorization: Bearer …` header |
 | `403 … needs the MCP write key` | you used a READ key for a write tool | use that actor's WRITE key |
 
-Repeat the `initialize` check for each of the four keys — all four should succeed, and `tools/list` should return the same 26 tools (write tools are registered for both scopes but refused with 403 on a read key).
+Repeat the `initialize` check for each of the four keys — all four should succeed, and `tools/list` should return the same 31 tools (write tools are registered for both scopes but refused with 403 on a read key).
 
 ## Step 5 — Connect Claude
 
@@ -194,9 +194,22 @@ Then, once you've reviewed the outline:
 
 Claude will ask you to approve each tool call — that's your review gate. Check the admin bot audit page afterwards: the entry should show `mcp:<key fingerprint>` and the actor's name/email, so you can tell rasel's calls from dev's.
 
-## Resources
+## Creating and publishing a resource
 
-Besides the 26 tools, the server publishes read-only **resources** — snapshots a client can list and attach without spending a tool call. They need only a read key, are refreshed on every read, and each read is audited as `resource:<name>`.
+The downloadable resources (guides, checklists, templates, videos) have their own tools — `list_resources`, `get_resource`, `create_resource`, `update_resource`, `publish_resource`. Like courses, a resource is **always created unpublished** and publishing is a separate, explicit step.
+
+With that actor's **WRITE** key:
+
+1. "Create an upload URL for `study-visa-checklist.pdf`, scope resources." → Claude calls `create_upload_url`, then PUTs the file to the returned URL.
+2. "Create a resource titled *Study Visa Checklist 2026*, category Study Visa, using that ref, unpublished."
+3. "Show me the resource detail so I can check the file and category."
+4. "Publish the resource, confirm true." → every user gets the "New resource available" notification.
+
+Categories are fixed: Study Visa, Study Abroad, Scholarships, Career & Jobs, Interviews, English Skills, IELTS, Documents & Templates, Other. `access: "members"` is the only way to charge for one; public resources are always free. Replacing the file or thumbnail deletes the old one from storage.
+
+## Resources (read-only snapshots)
+
+Besides the 31 tools, the server publishes read-only **resources** — snapshots a client can list and attach without spending a tool call. They need only a read key, are refreshed on every read, and each read is audited as `resource:<name>`.
 
 | URI | What it is |
 | --- | --- |

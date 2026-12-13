@@ -69,7 +69,7 @@ export function registerWriteTools(server: McpServer, auth: McpAuth): void {
     {
       title: "Create upload URL",
       description:
-        "Mint a short-lived direct-to-S3 PUT URL for a course asset. Upload the file yourself with a PUT request (Content-Type must match), then pass the returned `ref` to `attach_asset`. Nothing is stored by this call.",
+        "Mint a short-lived direct-to-S3 PUT URL for an uploaded asset. Upload the file yourself with a PUT request (Content-Type must match), then pass the returned `ref` to `attach_asset` (courses) or to `create_resource` / `update_resource` (scope \"resources\"). Nothing is stored by this call.",
       scope: "write",
       readOnly: false,
       inputSchema: {

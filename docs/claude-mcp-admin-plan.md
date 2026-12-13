@@ -109,7 +109,7 @@ Give day-to-day clients the **read** key; keep the write key for when you actual
 Done locally:
 - [x] `pnpm typecheck` clean.
 - [x] Endpoint compiles and runs; with no keys configured it answers `503 MCP is not configured on this server`.
-- [x] `tools/list` returns all 26 tools with correct input schemas (verified through an in-memory MCP client against the real server factory).
+- [x] `tools/list` returns all 31 tools with correct input schemas (verified through an in-memory MCP client against the real server factory).
 - [x] Read key calling `create_course` → `403 Forbidden: "create_course" needs the MCP write key`.
 
 Still to run against production data (needs Mongo + an admin account):

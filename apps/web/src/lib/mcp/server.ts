@@ -6,6 +6,7 @@ import { registerOpsTools } from "@/lib/mcp/tools/ops";
 import { registerReadTools } from "@/lib/mcp/tools/read";
 import { registerWriteTools } from "@/lib/mcp/tools/write";
 import { registerCourseTools } from "@/lib/mcp/tools/courses";
+import { registerResourceTools } from "@/lib/mcp/tools/resources";
 import { registerResources } from "@/lib/mcp/resources";
 
 export const MCP_SERVER_NAME = "flybridge-admin";
@@ -33,6 +34,7 @@ export function createMcpServer(auth: McpAuth): McpServer {
   registerReadTools(server, auth);
   registerWriteTools(server, auth);
   registerCourseTools(server, auth);
+  registerResourceTools(server, auth);
   registerResources(server, auth);
 
   return server;
