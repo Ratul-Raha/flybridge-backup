@@ -35,6 +35,12 @@
     --peach-bg: #FFF2E4; --peach-ink: #DB8A2E;
     --blue-bg: #EAF1FF;  --blue-ink: #2F5FE0;
 
+    /* Self-hosted through @fontsource-variable (see app/layout.tsx). These two
+       used to come from next/font/google, which needs a build-time request to
+       Google; the font families are the same, only the delivery changed. */
+    --font-anek-bangla: 'Anek Bangla Variable';
+    --font-plus-jakarta-sans: 'Plus Jakarta Sans Variable';
+
     --font-display: 'Inter Variable', var(--font-anek-bangla), 'Bornomala', sans-serif;
     --font-body: 'Inter Variable', var(--font-anek-bangla), 'Bornomala', sans-serif;
     --font-mono: 'Space Grotesk Variable', sans-serif;
