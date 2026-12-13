@@ -1,0 +1,202 @@
+# Claude MCP Setup (flybridge-admin)
+
+How to connect Claude to the FlyBridge admin MCP endpoint at `https://your-domain.com/api/mcp`.
+
+## Step 1 — Generate the keys (on your PC)
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Each admin actor gets its own **read/write pair**, so run it four times:
+
+| Actor | Read key (read-only tools) | Write key (read + write tools) |
+| --- | --- | --- |
+| rasel@flybridgeedu.com | `MCP_API_KEY` | `MCP_ADMIN_WRITE_KEY` |
+| dev@flybridgeedu.com | `MCP_API_KEY_DEV` | `MCP_ADMIN_WRITE_KEY_DEV` |
+
+Every actor can both read and write — the key you connect with decides the scope, and the pair decides who the call is attributed to.
+
+## Step 2 — Add the env vars on the VPS
+
+SSH into the VPS and open the env file your app already uses (`apps/web/.env.local`, or whatever `deploy-flybridge.sh` loads):
+
+```env
+# Actor 1 — rasel@flybridgeedu.com
+MCP_API_KEY=<rasel READ key>
+MCP_ADMIN_WRITE_KEY=<rasel WRITE key>
+MCP_ACTOR_EMAIL=rasel@flybridgeedu.com
+
+# Actor 2 — dev@flybridgeedu.com
+MCP_API_KEY_DEV=<dev READ key>
+MCP_ADMIN_WRITE_KEY_DEV=<dev WRITE key>
+MCP_ACTOR_EMAIL_DEV=dev@flybridgeedu.com
+```
+
+Both actor emails must belong to accounts with `accountType: "admin"` — that's who the call gets logged as in the audit log, `createdBy`, and event actor. An actor whose three vars aren't all set is ignored; if neither actor is configured the endpoint answers 503.
+
+## Step 3 — Restart the app
+
+Env vars are read at request time but the process must be restarted:
+
+```bash
+# however you run it, e.g.
+pm2 restart flybridge
+# or
+systemctl restart flybridge
+```
+
+If you deploy via GitHub Actions, pushing is enough only if the env file on the server already has the vars (Step 2).
+
+## Step 4 — Verify the server before touching Claude
+
+From your PC (replace domain + key):
+
+```bash
+curl -s -X POST https://your-domain.com/api/mcp \
+  -H "Authorization: Bearer <READ key>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'
+```
+
+Expected: a JSON-RPC result with `"serverInfo":{"name":"flybridge-admin",...}`.
+
+Then list the tools:
+
+```bash
+curl -s -X POST https://your-domain.com/api/mcp \
+  -H "Authorization: Bearer <READ key>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' | head -c 500
+```
+
+Expected: `"tools":[…]` with 26 entries.
+
+| What you see | Meaning | Fix |
+| --- | --- | --- |
+| `503 MCP is not configured` | no actor has an email + key in env / app not restarted | Step 2 + 3 |
+| `503 MCP_ACTOR_EMAIL …` / `MCP_ACTOR_EMAIL_DEV …` | that actor's email is missing, or not an admin | Step 2 (check the email for the key you used) |
+| `401 Missing bearer key` / `Invalid bearer key` | header not sent, or wrong key | check the `Authorization: Bearer …` header |
+| `403 … needs the MCP write key` | you used a READ key for a write tool | use that actor's WRITE key |
+
+Repeat the `initialize` check for each of the four keys — all four should succeed, and `tools/list` should return the same 26 tools (write tools are registered for both scopes but refused with 403 on a read key).
+
+## Step 5 — Connect Claude
+
+### Option A — Claude Code (easiest)
+
+One entry per key you actually want to use. Example for the rasel pair:
+
+```bash
+claude mcp add --transport http flybridge-admin https://your-domain.com/api/mcp \
+  --header "Authorization: Bearer <rasel READ key>"
+
+claude mcp add --transport http flybridge-admin-write https://your-domain.com/api/mcp \
+  --header "Authorization: Bearer <rasel WRITE key>"
+```
+
+…or the dev pair:
+
+```bash
+claude mcp add --transport http flybridge-dev https://your-domain.com/api/mcp \
+  --header "Authorization: Bearer <dev READ key>"
+
+claude mcp add --transport http flybridge-dev-write https://your-domain.com/api/mcp \
+  --header "Authorization: Bearer <dev WRITE key>"
+```
+
+Check it: `claude mcp list` → each entry should show `✔ connected`.
+
+> `claude mcp add` prints the header back to the terminal, so run it in a private terminal and don't paste that output anywhere.
+
+Add the write entry only when you want Claude to actually change things; the read entry is safe for reporting and lookups.
+
+### Option B — Claude Desktop
+
+1. Open **Settings → Connectors → Add custom connector**.
+2. URL: `https://your-domain.com/api/mcp`
+3. Authentication: choose API key / static header if offered, header `Authorization`, value `Bearer <READ key>`.
+4. Save, then Connect.
+5. Repeat for each key you want (one connector per actor/scope).
+
+If your Desktop version only offers OAuth (no static header), use the standard local shim instead — edit `%APPDATA%\Claude\claude_desktop_config.json`, one entry per key:
+
+```json
+{
+  "mcpServers": {
+    "flybridge-admin": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote",
+        "https://your-domain.com/api/mcp",
+        "--header", "Authorization:${FB_MCP_KEY}",
+        "--transport", "http-only"
+      ],
+      "env": { "FB_MCP_KEY": "Bearer <rasel READ key>" }
+    },
+    "flybridge-admin-write": {
+      "command": "npx",
+      "args": [
+        "-y", "mcp-remote",
+        "https://your-domain.com/api/mcp",
+        "--header", "Authorization:${FB_MCP_KEY}",
+        "--transport", "http-only"
+      ],
+      "env": { "FB_MCP_KEY": "Bearer <rasel WRITE key>" }
+    }
+  }
+}
+```
+
+Restart Claude Desktop after saving.
+
+### Option C — OpenCode
+
+```json
+{
+  "mcp": {
+    "flybridge-admin": {
+      "type": "remote",
+      "url": "https://your-domain.com/api/mcp",
+      "headers": { "Authorization": "Bearer <rasel READ key>" },
+      "enabled": true
+    },
+    "flybridge-admin-write": {
+      "type": "remote",
+      "url": "https://your-domain.com/api/mcp",
+      "headers": { "Authorization": "Bearer <rasel WRITE key>" },
+      "enabled": true
+    }
+  }
+}
+```
+
+Swap in the `_DEV` keys (and a different name) to connect as `dev@flybridgeedu.com`.
+
+## Step 6 — First test prompts
+
+With a **READ** key (either actor):
+
+- "Use flybridge-admin: get the dashboard summary, then the revenue report for the last 30 days."
+- "Search leads with status \"new\" and tell me which ones have overdue follow-ups."
+
+With that actor's **WRITE** key (course flow):
+
+- "Draft a French A1 course: 3 modules, 12 lessons, with lesson text. Show me the outline first — don't create anything yet."
+
+Then, once you've reviewed the outline:
+
+- "Create it at 4000 BDT, unpublished."
+- "Show me the course detail so I can check price and lessons."
+- "Publish the course, confirm true."
+
+Claude will ask you to approve each tool call — that's your review gate. Check the admin bot audit page afterwards: the entry should show `mcp:<key fingerprint>` and the actor's name/email, so you can tell rasel's calls from dev's.
+
+## Troubleshooting
+
+- **Tool list is empty / "server not found"** — the URL must be `https://…/api/mcp`, no trailing slash, and the site must be reachable over HTTPS from your machine.
+- **Works in curl but not in Claude** — Claude Code sometimes fails its connectivity preflight on header-authenticated servers. Workaround: add the server by editing `.mcp.json` in the project (or `~/.claude.json`) directly with the same `type`/`url`/`headers` fields.
+- **Changes not visible in the admin UI** — the course cache revalidates on write; a hard refresh usually settles it.
+- **Nothing in the audit log** — check the app logs; audit writes go to `BotAuditLog` and are viewable in the admin bot audit page.
