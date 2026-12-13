@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDb } from "@/lib/db";
 import { readSession } from "@/lib/auth/session";
-import { Course, isCourseCategory, type CourseDoc } from "@/lib/models/course";
+import { Course, type CourseDoc } from "@/lib/models/course";
 import { CourseEnrollment } from "@/lib/models/enrollment";
 import { CourseWishlist } from "@/lib/models/wishlist";
-import { revalidateCourseListings } from "@/lib/course-cache";
-import { sanitizePrices, cleanPrices, formatMoney } from "@/lib/pricing";
-import {
-  parseCourseDiscount,
-  resolveCoursePrice,
-  serializeCourseDiscount,
-} from "@/lib/course-discount";
-import { emitEvent } from "@/lib/events/emit";
+import { cleanPrices, formatMoney } from "@/lib/pricing";
+import { resolveCoursePrice, serializeCourseDiscount } from "@/lib/course-discount";
+import { CourseWriteError, createCourse } from "@/lib/courses/write";
 
 export const dynamic = "force-dynamic";
 
@@ -109,14 +104,6 @@ function isManager(session: { role: string } | null) {
   return session && (session.role === "admin" || session.role === "moderator");
 }
 
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const all = searchParams.get("all") === "true";
@@ -196,165 +183,19 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    await connectDb();
 
-    const title = typeof body.title === "string" ? body.title.trim() : "";
-    if (!title) return NextResponse.json({ error: "Title is required" }, { status: 400 });
-
-    const rawSlug =
-      typeof body.slug === "string" && body.slug.trim() ? body.slug.trim() : slugify(title);
-    const existing = await Course.findOne({ slug: rawSlug });
-    if (existing) {
-      return NextResponse.json(
-        { error: `A course with slug "${rawSlug}" already exists` },
-        { status: 409 },
-      );
-    }
-
-    const course = await Course.create({
-      slug: rawSlug,
-      title,
-      badge: typeof body.badge === "string" ? body.badge.trim() : "",
-      category: isCourseCategory(body.category)
-        ? body.category
-        : undefined,
-      subtitle: typeof body.subtitle === "string" ? body.subtitle.trim() : "",
-      description: typeof body.description === "string" ? body.description.trim() : "",
-      level: typeof body.level === "string" ? body.level.trim() : "",
-      language: typeof body.language === "string" ? body.language.trim() : "",
-      pace: typeof body.pace === "string" ? body.pace.trim() : "",
-      price: Math.max(0, Number(body.price) || 0),
-      currency:
-        typeof body.currency === "string" && body.currency.trim() ? body.currency.trim() : "USD",
-      prices: sanitizePrices(body.prices),
-      discount: parseCourseDiscount(body.discount),
-      waitlistEnabled: body.waitlistEnabled === true,
-      wishlistDiscountPercent: Math.max(
-        0,
-        Math.min(100, Number(body.wishlistDiscountPercent) || 0)
-      ),
-      image: typeof body.image === "string" ? body.image.trim() || undefined : undefined,
-      published: body.published === true,
-      featured: body.featured === true,
-      upcoming: body.upcoming === true,
-      certificateEnabled: body.certificateEnabled !== false,
-      guidelinePdfUrl:
-        typeof body.guidelinePdfUrl === "string" ? body.guidelinePdfUrl.trim() : "",
-      modules: normalizeModules(body.modules),
-      books: normalizeBooks(body.books),
-      createdBy: session!.userId,
-    });
-
-    revalidateCourseListings(course.slug);
-
-    await emitEvent("course.created", {
-      course: {
-        id: course._id.toString(),
-        slug: course.slug,
-        title: course.title,
-        badge: course.badge,
-        price: course.price,
-        image: course.image,
-      },
-      actor: { name: session?.name, email: session?.email, userId: session?.userId },
-    });
+    const course = await createCourse(
+      body as Record<string, unknown>,
+      { userId: session?.userId, name: session?.name, email: session?.email },
+      { published: (body as Record<string, unknown>).published === true },
+    );
 
     return NextResponse.json({ course: toDto(course) }, { status: 201 });
   } catch (error) {
+    if (error instanceof CourseWriteError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     console.error("courses POST error", error);
     return NextResponse.json({ error: "Something went wrong" }, { status: 500 });
   }
-}
-
-function normalizeModules(
-  raw: unknown,
-): {
-  title: string;
-  lessons: {
-    title: string;
-    duration?: string;
-    videoUrl?: string;
-    thumbnailUrl?: string;
-    pdfUrl?: string;
-    content?: string;
-    skill?: string;
-    quiz?: boolean;
-    freePreview?: boolean;
-    topics?: { description: string; items: { skill: string; text: string }[] };
-  }[];
-}[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .map((m) => {
-      const mod = (m ?? {}) as Record<string, unknown>;
-      const title = typeof mod.title === "string" ? mod.title.trim() : "";
-      const lessons = Array.isArray(mod.lessons)
-        ? mod.lessons
-            .map((l) => {
-              const lesson = (l ?? {}) as Record<string, unknown>;
-              const topics = normalizeTopics(lesson.topics);
-              return {
-                title: typeof lesson.title === "string" ? lesson.title.trim() : "",
-                duration: typeof lesson.duration === "string" ? lesson.duration.trim() : "",
-                videoUrl: typeof lesson.videoUrl === "string" ? lesson.videoUrl.trim() : "",
-                thumbnailUrl:
-                  typeof lesson.thumbnailUrl === "string" ? lesson.thumbnailUrl.trim() : "",
-                pdfUrl: typeof lesson.pdfUrl === "string" ? lesson.pdfUrl.trim() : "",
-                content: typeof lesson.content === "string" ? lesson.content.trim() : "",
-                skill: normalizeSkill(lesson.skill),
-                quiz: lesson.quiz !== false,
-                freePreview: lesson.freePreview === true,
-                ...(topics ? { topics } : {}),
-              };
-            })
-            .filter((l) => l.title)
-        : [];
-      return { title, lessons };
-    })
-    .filter((m) => m.title || m.lessons.length > 0);
-}
-
-const TOPIC_SKILLS = ["reading", "listening", "speaking", "writing", "general"] as const;
-
-function normalizeSkill(raw: unknown): string {
-  return typeof raw === "string" && (TOPIC_SKILLS as readonly string[]).includes(raw)
-    ? raw
-    : "reading";
-}
-
-function normalizeTopics(raw: unknown): {
-  description: string;
-  items: { skill: string; text: string }[];
-} | null {
-  if (!raw || typeof raw !== "object") return null;
-  const obj = raw as { description?: unknown; items?: unknown };
-  const description = typeof obj.description === "string" ? obj.description.trim() : "";
-  const items = Array.isArray(obj.items)
-    ? obj.items
-        .map((t) => {
-          const item = (t ?? {}) as { skill?: unknown; text?: unknown };
-          const skill =
-            typeof item.skill === "string" && (TOPIC_SKILLS as readonly string[]).includes(item.skill)
-              ? item.skill
-              : "reading";
-          const text = typeof item.text === "string" ? item.text.trim() : "";
-          return { skill, text };
-        })
-        .filter((t) => t.text)
-    : [];
-  return { description, items };
-}
-
-function normalizeBooks(raw: unknown): { title: string; description: string; pdfUrl: string }[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .map((b) => {
-      const book = (b ?? {}) as Record<string, unknown>;
-      return {
-        title: typeof book.title === "string" ? book.title.trim() : "",
-        description: typeof book.description === "string" ? book.description.trim() : "",
-        pdfUrl: typeof book.pdfUrl === "string" ? book.pdfUrl.trim() : "",
-      };
-    })
-    .filter((b) => b.title && b.pdfUrl);
 }
