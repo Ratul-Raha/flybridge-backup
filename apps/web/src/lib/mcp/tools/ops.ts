@@ -75,7 +75,7 @@ function definitionFor(name: string): ToolDefinition {
   return def;
 }
 
-async function runOpsTool(name: string, args: unknown, auth: McpAuth): Promise<unknown> {
+export async function runOpsTool(name: string, args: unknown, auth: McpAuth): Promise<unknown> {
   const result = await executeTool(
     name,
     (args ?? {}) as Record<string, unknown>,

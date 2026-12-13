@@ -194,6 +194,37 @@ Then, once you've reviewed the outline:
 
 Claude will ask you to approve each tool call — that's your review gate. Check the admin bot audit page afterwards: the entry should show `mcp:<key fingerprint>` and the actor's name/email, so you can tell rasel's calls from dev's.
 
+## Resources
+
+Besides the 26 tools, the server publishes read-only **resources** — snapshots a client can list and attach without spending a tool call. They need only a read key, are refreshed on every read, and each read is audited as `resource:<name>`.
+
+| URI | What it is |
+| --- | --- |
+| `flybridge://dashboard/summary` | Business overview: users, revenue, enrollments, orders, seminars, courses |
+| `flybridge://courses` | Every course, including unpublished and upcoming, with module/lesson counts |
+| `flybridge://courses/{slug}` | One course in full: pricing, modules, lessons, media, enrolment count |
+| `flybridge://leads/new` | CRM leads still in `new` status (max 100) |
+| `flybridge://reports/{name}` | One admin report: `overview`, `growth`, `top-courses`, `recent-signups`, `recent-orders`, `platform-activity` (14-day window) |
+| `flybridge://docs/claude-mcp-setup` | This guide, as markdown |
+
+Check them with curl:
+
+```bash
+curl -s -X POST https://your-domain.com/api/mcp \
+  -H "Authorization: Bearer <READ key>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":5,"method":"resources/list"}'
+
+curl -s -X POST https://your-domain.com/api/mcp \
+  -H "Authorization: Bearer <READ key>" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":6,"method":"resources/read","params":{"uri":"flybridge://dashboard/summary"}}'
+```
+
+Not every client surfaces resources. OpenCode exposes them through `list_mcp_resources` / `read_mcp_resource`; Claude shows them under the connector if the version supports it. Tools always work regardless.
+
 ## Troubleshooting
 
 - **Tool list is empty / "server not found"** — the URL must be `https://…/api/mcp`, no trailing slash, and the site must be reachable over HTTPS from your machine.
