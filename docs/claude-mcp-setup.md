@@ -207,9 +207,37 @@ With that actor's **WRITE** key:
 
 Categories are fixed: Study Visa, Study Abroad, Scholarships, Career & Jobs, Interviews, English Skills, IELTS, Documents & Templates, Other. `access: "members"` is the only way to charge for one; public resources are always free. Replacing the file or thumbnail deletes the old one from storage.
 
+## Sending email
+
+Email has its own tools. Reads work with a READ key; every send and every template write needs that actor's **WRITE** key, a `confirm: true` argument, and is capped well below the admin UI limits (the admin UI is still the place for a 5000-recipient blast).
+
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `list_email_templates` | read | Built-in templates (with saved overrides) + custom templates; bodies only with `includeBody` |
+| `get_email_template` | read | Subject + full HTML of one template |
+| `get_email_sends` | read | Sends, recipients, clicks, click rate, per-campaign breakdown, recent operations (`7d` / `30d` / `month` / `last-month`) |
+| `send_email` | write | One email to explicit addresses (max 50) |
+| `send_email_to_users` | write | One email to user ids (max 500) |
+| `send_email_to_leads` | write | One email to `leadIds`, a `listId`, or a lead `status` (max 500) |
+| `send_email_campaign` | write | Audience `all` / `role` / `emails` (max 1000) |
+| `create_email_template` | write | New reusable custom template |
+| `update_email_template` | write | Replace subject + body (custom template, or an override of a built-in one) |
+| `reset_email_template` | write | Drop a built-in template's override, restoring the default |
+| `delete_email_template` | write | Delete a custom template (`confirm: true`) |
+
+Content comes either from `subject` + `html` or from a `templateId` (built-in or `custom_…`), which fills both in server-side. `<script>`/`<style>` are rejected, same as the admin composer. Bodies may use the same placeholders the admin composer supports — `{{user.name}}`, `{{user.email}}`, and for lead sends `{{lead.name}}` / `{{lead.email}}` — but a personalized send is capped at 200 recipients because it renders and sends one email per person.
+
+Every send is logged as an `EmailSend` row with `triggeredBy` set to the MCP actor, and the tool call itself lands in the bot audit log like any other MCP call.
+
+Example with a **WRITE** key:
+
+1. "List the email templates." → Claude calls `list_email_templates`.
+2. "Show me the seminar-announcement template." → `get_email_template`.
+3. "Email the 12 leads in status \"contacted\" using that template, subject *Webinar this Thursday*. Show me the recipients and content first." → Claude previews, then calls `send_email_to_leads` with `confirm: true`.
+
 ## Resources (read-only snapshots)
 
-Besides the 31 tools, the server publishes read-only **resources** — snapshots a client can list and attach without spending a tool call. They need only a read key, are refreshed on every read, and each read is audited as `resource:<name>`.
+Besides the tools, the server publishes read-only **resources** — snapshots a client can list and attach without spending a tool call. They need only a read key, are refreshed on every read, and each read is audited as `resource:<name>`.
 
 | URI | What it is |
 | --- | --- |

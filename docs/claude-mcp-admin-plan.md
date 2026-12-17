@@ -49,6 +49,8 @@ Refactors that came with it (same behaviour, one code path):
 | `search_leads`, `get_lead` | `Lead` model + `lib/leads` (`perPage ≤ 100`) |
 | `get_affiliate_stats` | `lib/affiliates/stats` |
 | `get_course_detail`, `list_all_courses` | admin view, includes unpublished courses |
+| `list_email_templates`, `get_email_template` | `lib/automation/email-template-store` (built-ins + overrides + custom) |
+| `get_email_sends` | `lib/admin/email-sends` analytics (7d / 30d / month / last-month) |
 
 ### Write (write key)
 | Tool | Notes |
@@ -60,6 +62,14 @@ Refactors that came with it (same behaviour, one code path):
 | `update_course` | partial update by id or slug; no `published` field |
 | `publish_course` | separate step, requires `confirm: true`; emits `course.updated` + `course.launched` |
 | `attach_asset` | sets cover image, guideline PDF, or a lesson's `videoUrl`/`pdfUrl`/`thumbnailUrl` |
+| `send_email` | explicit addresses, max 50; `confirm: true` |
+| `send_email_to_users` | user ids, max 500; `confirm: true` |
+| `send_email_to_leads` | `leadIds` / `listId` / lead `status`, max 500; `confirm: true` |
+| `send_email_campaign` | audience `all` / `role` / `emails`, max 1000; `confirm: true` |
+| `create_email_template`, `update_email_template` | custom templates, or a saved override of a built-in one |
+| `reset_email_template`, `delete_email_template` | restore a built-in default / delete a custom template (`confirm: true`) |
+
+All email tools go through `lib/email/campaign.ts`, the same layer the admin routes (`/api/admin/email/send`, `/api/admin/users/email`) now use, so validation, caps, `{{placeholder}}` rendering, click tracking and the `EmailSend` log are identical for Claude and the admin UI. MCP caps are deliberately lower than the UI's 5000-recipient limit, and every send requires `confirm: true` plus the write key.
 
 ### Deliberately not exposed
 `update_user`, `delete_user`, `toggle_automation`, `emit_event` (guarded/destructive — phase 5), and the two `crawl_and_create_*` tools (they pull untrusted web content into the model's context).
