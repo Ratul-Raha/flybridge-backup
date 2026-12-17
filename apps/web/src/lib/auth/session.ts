@@ -9,6 +9,7 @@ import {
   SESSION_MAX_AGE,
   sessionCookieOptions,
 } from "@/lib/auth/constants";
+import { getSessionOverride } from "@/lib/auth/session-override";
 import type { AccountType, SubscriptionType } from "@/lib/roles";
 
 export { SESSION_COOKIE };
@@ -92,6 +93,11 @@ export async function syncSessionPhone(phone: string | null): Promise<void> {
 }
 
 export async function readSession(): Promise<SessionUser | null> {
+  // An MCP tool call runs admin route handlers as the key's admin actor; see
+  // lib/auth/session-override.ts. Never set outside an authenticated MCP call.
+  const override = getSessionOverride();
+  if (override) return override;
+
   const token = cookies().get(SESSION_COOKIE)?.value;
   if (!token) return null;
   try {

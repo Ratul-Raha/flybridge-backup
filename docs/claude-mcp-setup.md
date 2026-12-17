@@ -235,6 +235,33 @@ Example with a **WRITE** key:
 2. "Show me the seminar-announcement template." → `get_email_template`.
 3. "Email the 12 leads in status \"contacted\" using that template, subject *Webinar this Thursday*. Show me the recipients and content first." → Claude previews, then calls `send_email_to_leads` with `confirm: true`.
 
+## The raw admin APIs (`api_*` tools)
+
+On top of the purpose-built tools, every admin HTTP route is exposed as an `api_*` tool — 150 of them. They are not re-implementations: the tool builds the same request the browser would send and runs the **existing route handler** as the admin actor that owns the key, so validation, caps, audit rows and side effects are exactly the admin UI's.
+
+Naming is mechanical: `api_<method>_<path>`, with `[param]` segments rendered as `by_<param>`.
+
+| Example tool | Route |
+| --- | --- |
+| `api_get_admin_affiliates` | `GET /api/admin/affiliates` |
+| `api_patch_admin_affiliates_by_id` | `PATCH /api/admin/affiliates/[id]` |
+| `api_post_admin_leads_bulk` | `POST /api/admin/leads/bulk` |
+| `api_delete_admin_users_by_id` | `DELETE /api/admin/users/[id]` |
+| `api_get_courses_by_id_members_by_user_id_progress` | `GET /api/courses/[id]/members/[userId]/progress` |
+
+Inputs: path parameters by name (`id`, `userId`, …), `query` for query-string parameters, and `body` for the JSON body. Each tool's description lists the fields its route reads; the route itself validates them and returns its own 400s.
+
+Covered: affiliates, AI settings, ops-bot config/rules/tools/audit, analytics & reports, automations, discounts, email + templates, events, Google Forms integrations, leads/lists/fields, users, payments/orders/refunds, courses, resources, seminars, scholarships, blogs, success stories, mock tests and practice sets.
+
+Rules:
+
+- Reads (`api_get_*`) work with a READ key.
+- Writes need that actor's **WRITE** key.
+- Deletes and money/user-impacting actions (refunds, order status, user role/subscription changes, bulk actions, payment settings, AI/bot config, event emits, access grants, certificate issues, token-spending AI calls) additionally require `confirm: true`.
+- Each call is audited like any other MCP tool, and anything the route records itself (e.g. `triggeredBy`) is attributed to the key's actor.
+
+For the everyday paths, prefer the purpose-built tools (`search_leads`, `update_lead`, `create_course`, `send_email_to_users`, …): they have friendlier schemas and, for sends, lower caps. The `api_*` tools are the escape hatch for everything else.
+
 ## Resources (read-only snapshots)
 
 Besides the tools, the server publishes read-only **resources** — snapshots a client can list and attach without spending a tool call. They need only a read key, are refreshed on every read, and each read is audited as `resource:<name>`.

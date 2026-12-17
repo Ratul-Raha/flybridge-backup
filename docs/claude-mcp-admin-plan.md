@@ -71,6 +71,15 @@ Refactors that came with it (same behaviour, one code path):
 
 All email tools go through `lib/email/campaign.ts`, the same layer the admin routes (`/api/admin/email/send`, `/api/admin/users/email`) now use, so validation, caps, `{{placeholder}}` rendering, click tracking and the `EmailSend` log are identical for Claude and the admin UI. MCP caps are deliberately lower than the UI's 5000-recipient limit, and every send requires `confirm: true` plus the write key.
 
+### The whole admin API (`api_*`)
+
+Every admin route is also exposed, one tool per method+path — 150 tools over 90 route modules. `lib/mcp/tools/admin.ts` holds the registry (title, description, body/query field hints, destructive flag); `lib/mcp/admin-routes.ts` holds the static importers; `lib/mcp/admin-bridge.ts` builds the `NextRequest` and invokes the route handler.
+
+- **Auth.** The routes authenticate with `readSession()`, which reads the browser cookie. `lib/auth/session-override.ts` adds an `AsyncLocalStorage` override that `readSession()` consults first, populated only by the bridge and only after `requireMcpAuth()` resolved the key to an admin user. Outside an MCP tool call `readSession()` is unchanged.
+- **Scope.** `api_get_*` needs the read key; every other method needs the write key.
+- **Confirmation.** Deletes and money/user-impacting actions require `confirm: true`.
+- **Not exposed.** `/api/admin/ops-bot` (the in-app bot chat endpoint) and the learner-scoped routes (progress, quiz/practice submission, mock-test attempts, wishlist, `me/*`).
+
 ### Deliberately not exposed
 `update_user`, `delete_user`, `toggle_automation`, `emit_event` (guarded/destructive — phase 5), and the two `crawl_and_create_*` tools (they pull untrusted web content into the model's context).
 
