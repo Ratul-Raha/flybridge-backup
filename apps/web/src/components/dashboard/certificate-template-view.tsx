@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   CERT_TEMPLATE_HEIGHT,
   CERT_TEMPLATE_WIDTH,
@@ -97,7 +97,12 @@ export function CertificateTemplateView({
   onError?: (message: string) => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
+  // The template markup is owned by us, not by React: React only renders an
+  // empty host node and we fill it imperatively. A remount (conditional
+  // blocks, flushSync capture mounts, route transitions) therefore always
+  // re-attaches the node and re-applies the data — React can never replace
+  // our filled-in DOM with the raw, empty template.
+  const [rootEl, setRootEl] = useState<HTMLDivElement | null>(null);
   const [loaded, setLoaded] = useState<LoadedTemplate | null>(null);
   const [scale, setScale] = useState(1);
   const dataKey = JSON.stringify(data);
@@ -128,22 +133,36 @@ export function CertificateTemplateView({
     const ro = new ResizeObserver(update);
     ro.observe(host);
     return () => ro.disconnect();
-  }, [fit, loaded]);
+  }, [fit]);
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!loaded || !root) return;
+  // Re-applies markup + data whenever the node attaches or the data changes.
+  useLayoutEffect(() => {
+    if (!loaded || !rootEl) return;
     let cancelled = false;
 
-    const run = async () => {
+    const apply = async () => {
       if (!window.renderCertificate) {
         throw new Error("Certificate template script did not initialise");
       }
-      await window.renderCertificate(JSON.parse(dataKey), root);
+      rootEl.innerHTML = loaded.markup;
+      const parsed = JSON.parse(dataKey) as Partial<CertificateTemplateData>;
+      await window.renderCertificate(parsed, rootEl);
+
+      // Self-heal: if anything replaced the filled-in DOM with the raw
+      // template, render it again rather than let a blank certificate through.
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const name = rootEl.querySelector('[data-field="studentName"]')?.textContent ?? "";
+        if (name.trim()) break;
+        await new Promise((r) => setTimeout(r, 150));
+        if (cancelled) return;
+        rootEl.innerHTML = loaded.markup;
+        await window.renderCertificate(parsed, rootEl);
+      }
+
       if (!cancelled) onReady?.();
     };
 
-    run().catch((e: unknown) => {
+    apply().catch((e: unknown) => {
       if (!cancelled) onError?.(e instanceof Error ? e.message : "Certificate could not be rendered");
     });
 
@@ -151,17 +170,12 @@ export function CertificateTemplateView({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, dataKey]);
-
-  if (!loaded) {
-    return <div ref={hostRef} style={{ width: "100%" }} />;
-  }
+  }, [rootEl, loaded, dataKey]);
 
   const canvas = (
     <div
-      ref={rootRef}
+      ref={setRootEl}
       style={{ width: CERT_TEMPLATE_WIDTH, height: CERT_TEMPLATE_HEIGHT }}
-      dangerouslySetInnerHTML={{ __html: loaded.markup }}
     />
   );
 

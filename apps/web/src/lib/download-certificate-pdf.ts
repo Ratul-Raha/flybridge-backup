@@ -52,7 +52,11 @@ function savePdf(pdf: jsPDF, fileName: string): void {
 async function waitForTemplateReady(el: HTMLElement): Promise<void> {
   const deadline = Date.now() + 15000;
   while (Date.now() < deadline) {
-    if (el.querySelector('[data-ready="1"]')) return;
+    const root = el.querySelector('[data-ready="1"]');
+    // Ready *and* actually filled in — a template that rendered without its
+    // data would otherwise be captured as a blank certificate.
+    const name = root?.querySelector('[data-field="studentName"]')?.textContent?.trim() ?? "";
+    if (root && name) return;
     await new Promise((r) => setTimeout(r, 100));
   }
   throw new Error("Certificate did not finish rendering");
