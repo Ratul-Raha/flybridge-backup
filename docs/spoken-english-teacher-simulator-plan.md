@@ -51,8 +51,13 @@ apps/web/
     scripts/pregen-spoken-english-audio.ts                 # TTS cache builder
 ```
 
-Entry points: a **"Speak" tab** in `lesson-player.tsx`, a **Speaking → Conversation** card in
-`practice-ground.tsx`, and the direct route above.
+Entry points: a **"Speak" tab** in `lesson-player.tsx` (replacing the AI quiz for those lessons)
+and the direct route above, linked from the course dashboard.
+
+**Out of scope — do not touch:** the IELTS **Practice Ground** (`src/components/programs/practice-ground.tsx`),
+`src/lib/practice/schema.ts`, the Quiz Manager JSON upload flow and the `PracticeSet` model stay
+exactly as they are today. The simulator is a separate track with its own content, API and
+components; nothing in the Band Score Machine path changes.
 
 **Mapping assumption:** the book "Unit 01: Hello, Me" (10 lessons) = course Unit 1, Day 1–10.
 Simulator lesson ids are `u01-l01 … u01-l10`; the route can later take any unit.
@@ -85,13 +90,9 @@ existing lessons.
 }
 ```
 
-**Audio is not in the JSON.** Lines are synthesized from `text` and cached by
-`sha1(voice + rate + text)`. A lesson JSON can optionally carry `"audio": "u01-l01/step-1.mp3"`
-to override with a human recording (e.g. your `q1.mp3` / `a1.mp3`).
-
-Your existing `public/practice-ground/spoken-english/` (`q1`/`a1` + `unit-01-lesson-01.json`) can
-either move under this content track as lesson audio overrides or stay as a tiny standalone
-"listen and repeat" demo. Decision needed (section 10).
+**Audio is generated, never authored.** Every spoken line is synthesized from the JSON `text`
+and cached by `sha1(voice + rate + text)`, so adding a lesson never requires producing mp3s.
+The `public/practice-ground/spoken-english/` mp3 pair from the earlier idea is parked and unused.
 
 ## 4. Engine (pure TypeScript, unit tested)
 
@@ -142,14 +143,11 @@ cached per `(lessonId, stepId, normalized transcript)` in memory so repeats are 
 Push-to-talk by default; mic disabled while the teacher speaks; **typing fallback** and **Skip**
 always available.
 
-**Out (Azure, new but small):** `POST /api/tts { text, character, slow }` → SSML with the
-character voice and `<prosody rate="-10%">` for slow → returns mp3, cached on disk/CDN by hash.
-`scripts/pregen-spoken-english-audio.ts` walks all lesson JSON and pre-generates every fixed
-line, so the first student doesn't wait and runtime cost is ~zero.
-
-Voices live in `src/lib/spoken-english/voices.ts` (config): teacher `en-US-JennyNeural`,
-Mr. Tom `en-GB-RyanNeural`, Sara `en-GB-SoniaNeural`, Lucky Khala `en-IN-NeerjaNeural`,
-Rafi `en-US-GuyNeural`.
+**Out (Azure, new but small):** `POST /api/tts { text, slow }` → SSML with **one teacher voice**
+(`AZURE_SPEECH_VOICE`, default `en-US-JennyNeural`) and `<prosody rate="-10%">` for the slow
+replay → returns mp3, cached by hash. No per-character voices: every line in the book is spoken
+by the same teacher. `scripts/pregen-spoken-english-audio.ts` walks all lesson JSON and
+pre-generates every fixed line, so the first student doesn't wait and runtime cost is ~zero.
 
 **Pronunciation Assessment (phase 2):** Azure via the same token route — used only for the
 number/stress drills and read-aloud, behind a flag.
@@ -161,16 +159,36 @@ Modes: `Learn`, `TrapFix`, `Watch`, `Roleplay`, `FillSpeak`, `Situations`, `Chal
 (+ `Story`, `Game`, `UnitCheck` in M6). Setting **Bangla help: Full / Light / Off**.
 Bengali renders with the Hind Siliguri face we already ship.
 
-## 9. Progress & data (Mongo)
+## 9. Progress, grading & data (Mongo)
 
-`SpokenEnglishProgress`: `user, courseSlug, lessonId, status, attempts, bestScore, phases[], completedAt`.
+### Grading — the simulator **is** the quiz for its lessons
+
+Today: `course-progress.quizScores` holds one entry per `(moduleIndex, lessonIndex)`, and
+`calculateGrade()` (`src/lib/grading.ts`) requires **every** lesson to have a score with an
+average ≥ 60 for the certificate. `POST /api/courses/[id]/quiz/submit` writes that entry.
+
+So, for the course lessons that have simulator content (unit 1, lessons 1–10), **the simulator
+replaces the AI lesson quiz** and writes the same `quizScores` entry:
+
+1. Extract the progress write from `quiz/submit/route.ts` into
+   `src/lib/courses/record-quiz-score.ts` (same replace-on-retake, `attempts++`, recomputed
+   `overallPercentage` / `passed`) and call it from **both** the AI quiz route and the simulator.
+2. Simulator score = average of the lesson's spoken-prompt scores (0–100), computed server-side.
+3. `lesson-player.tsx`: when simulator content exists for the current lesson, the quiz tab
+   becomes **"Speak"** and the AI quiz is hidden for that lesson. Other 90 lessons are untouched.
+4. `calculateGrade` and the certificate gate need **no changes** — 100 lessons still need 100
+   scores, ten of which now come from the simulator.
+
+Open point: students who already passed lessons 1–10 with the AI quiz. Recommended rule:
+**latest attempt wins** (what the app already does), so doing the simulator replaces the older
+AI score — consistent, but it means a student can lower their average by retrying.
+
+### Data
+
+`SpokenEnglishProgress`: `user, courseSlug, lessonId, status, attempts, bestScore, phases[], completedAt`
+— transcripts only, **no audio is stored** (no Day 1 vs Today feature).
 `SpokenEnglishTrapHit`: `user, trapId, count, lastSeenAt` → feeds a **review queue** that brings
 repeated traps back as quick drills.
-Recordings (Day 1 vs Today) are optional and off by default — needs storage + a retention policy.
-
-**Open decision:** does simulator progress affect the course grade / certificate? Today
-eligibility needs every lesson quiz at ≥60% (`src/lib/grading.ts`). Recommendation: **no** for
-now — keep it as its own track with its own completion badge.
 
 ## 10. Milestones
 
@@ -198,12 +216,15 @@ Ship M1–M3 first: that is the "simulator works" bar. After that you only edit 
   so review happens in the content files, not in code.
 - **Scope** — lessons 7–10 introduce five more modes. They are deliberately last.
 
-## 12. Decisions I need from you
+## 12. Decisions (locked)
 
-1. **Lesson mapping** — confirm book Unit 01 lessons 1–10 = course Unit 1 (Day 1–10), or keep
-   the simulator as its own separate track?
-2. **Grading** — practice-only (recommended) or part of the certificate grade?
-3. **The `q1`/`a1` files** — fold them into the content track as audio overrides, or keep them
-   as a small standalone listen-and-repeat demo?
-4. **Voice for the teacher** — one voice for everything, or per character from the start (M2)?
-5. **Recordings** — keep student audio for "Day 1 vs Today", or do not store audio at all?
+1. **Mapping** — book Unit 01 lessons 1–10 = course unit 1, lessons 1–10 (`u01-l01` → moduleIndex 0, lessonIndex 0).
+2. **Grading** — yes: for those lessons the simulator **is** the quiz and writes `course-progress.quizScores` (section 9).
+3. **No mp3 content** — audio is synthesized from JSON text and cached; the earlier `q1`/`a1` files are parked.
+4. **One teacher voice** for every line (`AZURE_SPEECH_VOICE`), with a slow-replay rate.
+5. **No student recordings** — only transcripts are stored.
+6. **IELTS Practice Ground untouched** — its JSON quiz upload, schema and UI stay as they are.
+
+Still open: **retake policy** for the ten lessons that already have AI-quiz scores
+(latest attempt wins — the app's current behaviour — or keep the better score?).
+
