@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "courseSlug": "easy-smart-spoken-english",
+  "unit": 1,
+  "lesson": 1,
+  "title": "Greetings",
+  "subtitle": "Say hello and ask how someone is doing",
+  "estimatedMinutes": 5,
+  "turns": [
+    {
+      "id": "q1",
+      "type": "prompt",
+      "text": "Hello! How are you?",
+      "audio": "audio/q1.mp3"
+    },
+    {
+      "id": "a1",
+      "type": "reply",
+      "text": "Hey, I am fine. How about you?",
+      "audio": "audio/a1.mp3",
+      "keywords": ["fine", "how about you"]
+    }
+  ]
+}
