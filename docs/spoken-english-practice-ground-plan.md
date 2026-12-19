@@ -1,5 +1,8 @@
 # Easy & Smart Spoken English — Conversation Simulator (Practice Ground)
 
+> **Superseded** by `docs/spoken-english-teacher-simulator-plan.md`, which covers the full
+> teacher simulator from the root brief and keeps this content folder as its starting point.
+
 Status: plan. Content folder and the first lesson JSON are in place.
 
 ## 1. Goal
