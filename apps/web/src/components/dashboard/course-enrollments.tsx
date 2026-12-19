@@ -26,6 +26,7 @@ import { ScreenError, ScreenLoading } from "@/components/dashboard/user/ui";
 import { BulkEmailModal } from "@/components/dashboard/user/bulk-email-modal";
 import { CertificateFace, type CertificateGrade } from "@/components/dashboard/certificate-face";
 import { CertificateTemplateView } from "@/components/dashboard/certificate-template-view";
+import { CertificatePreviewModal } from "@/components/dashboard/certificate-preview-modal";
 import { useAuth } from "@/lib/auth/auth-context";
 import { qrCodeDataUrl } from "@/lib/qr-code";
 import {
@@ -396,6 +397,7 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
   } | null>(null);
   const [certBusy, setCertBusy] = useState(false);
   const [certError, setCertError] = useState("");
+  const [certPreviewOpen, setCertPreviewOpen] = useState(false);
   const [removingMember, setRemovingMember] = useState<string | null>(null);
   const [emailRecipients, setEmailRecipients] = useState<
     { id: string; name: string; email: string }[] | null
@@ -896,6 +898,15 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
         >
           <Mail size={14} />
           Email all
+        </button>
+        <button
+          type="button"
+          onClick={() => setCertPreviewOpen(true)}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-[10px] text-[12.5px] font-semibold transition-colors duration-150 hover:bg-[var(--bg-soft)]"
+          style={{ borderColor: "var(--line)", color: "var(--ink)" }}
+        >
+          <Award size={14} />
+          Preview certificate
         </button>
         <button
           type="button"
@@ -1409,6 +1420,13 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
           onSent={() => setEmailRecipients(null)}
         />
       )}
+
+      <CertificatePreviewModal
+        open={certPreviewOpen}
+        onClose={() => setCertPreviewOpen(false)}
+        template={template}
+        courseTitle={course?.title ?? courseSlug}
+      />
 
       {/* Off-screen fixed-width certificate used only for PDF capture when an
           admin/moderator downloads a member's certificate. */}
