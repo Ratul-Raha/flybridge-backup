@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Flybridge Certificate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<!-- Standalone preview only. Inside the app the fonts are self-hosted
+     (Plus Jakarta Sans Variable + Hind Siliguri) and the QR image is passed in. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+<style data-cert-template="easy-and-smart-spoken-english">
+  /*
+    Every rule is scoped under `.cert-tpl` so the markup can be inlined into the
+    app (dashboard preview + PDF capture) without touching the host page styles.
+    `body.cert-tpl-page` rules only apply when this file is opened standalone.
+  */
+  @page { size: A4 landscape; margin: 0; }
+
+  body.cert-tpl-page {
+    margin: 0;
+    background: #e9e6df;
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .cert-tpl {
+    --navy: #0f1b3d;
+    --green: #12a26a;
+    --green-dark: #0b8a58;
+    --muted: #6b7280;
+    --muted-light: #8a94a6;
+    --paper: #fcf8f1;
+    --red: #dc2626;
+
+    position: relative;
+    /* Design canvas: 1122 x 793 px (A4 landscape @ 96dpi) */
+    width: 1122px;
+    height: 793px;
+    overflow: hidden;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(ellipse 380px 210px at 561px 335px, rgba(34,197,120,.16), rgba(34,197,120,0) 70%),
+      linear-gradient(rgba(15,27,61,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15,27,61,.035) 1px, transparent 1px);
+    background-size: auto, 22px 22px, 22px 22px;
+    background-position: 0 0, 11px 11px, 11px 11px;
+    font-family: "Plus Jakarta Sans", "Plus Jakarta Sans Variable", "Hind Siliguri", system-ui, sans-serif;
+    color: var(--navy);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    box-sizing: border-box;
+  }
+
+  .cert-tpl *, .cert-tpl *::before, .cert-tpl *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .cert-tpl .abs { position: absolute; }
+  .cert-tpl .center { left: 0; right: 0; text-align: center; white-space: nowrap; }
+  .cert-tpl .bn { font-family: "Hind Siliguri", "Bornomala", "Plus Jakarta Sans", sans-serif; }
+
+  /* ---------- Borders ---------- */
+  .cert-tpl .border-outer {
+    position: absolute; inset: 22px;
+    border: 2.5px solid var(--navy);
+    border-radius: 22px;
+  }
+  .cert-tpl .border-inner {
+    position: absolute; inset: 32px;
+    border: 1.8px solid var(--green);
+    border-radius: 16px;
+  }
+
+  /* ---------- Header ---------- */
+  .cert-tpl .logo { left: 63px; top: 58px; width: 150px; height: 52px; display: flex; align-items: center; }
+  .cert-tpl .logo img { max-width: 100%; max-height: 100%; display: block; }
+  .cert-tpl .logo-fallback { line-height: 1; }
+  .cert-tpl .logo-fallback b { display: block; font-size: 25px; font-weight: 700; letter-spacing: -.02em; color: var(--navy); }
+  .cert-tpl .logo-fallback i { display: block; font-style: normal; font-size: 5px; letter-spacing: .38em; color: var(--green); margin-top: 3px; font-weight: 700; }
+
+  .cert-tpl .cert-no-label {
+    right: 64px; top: 62px; font-size: 12px; line-height: 14px; font-weight: 700;
+    letter-spacing: .22em; color: var(--muted); text-align: right;
+  }
+  .cert-tpl .cert-no-value {
+    right: 64px; top: 78px; font-size: 18.5px; line-height: 24px; font-weight: 800;
+    letter-spacing: .03em; color: var(--green-dark); text-align: right;
+  }
+  .cert-tpl .sample-badge {
+    right: 64px; top: 112px; height: 27px; padding: 0 14px 0 16px;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--red); border-radius: 8px;
+    color: var(--red); font-size: 13px; font-weight: 800; letter-spacing: .22em;
+  }
+
+  .cert-tpl .course-icon {
+    left: 517px; top: 75px; width: 88px; height: 88px; border-radius: 24px;
+    background: #fff;
+    border: 1px solid rgba(15,27,61,.06);
+    box-shadow: 0 8px 22px rgba(15,27,61,.10), 0 0 0 5px rgba(255,255,255,.55);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .cert-tpl .course-icon img { max-width: 100%; max-height: 100%; display: block; }
+  .cert-tpl .course-icon svg { width: 62px; height: 62px; display: block; }
+
+  /* ---------- Titles ---------- */
+  .cert-tpl .eyebrow {
+    top: 183px; line-height: 20px; font-size: 14px; font-weight: 800;
+    letter-spacing: .42em; color: var(--green-dark); padding-left: .42em;
+  }
+  .cert-tpl .title {
+    top: 208px; line-height: 60px; font-size: 45px; font-weight: 800;
+    letter-spacing: -.025em; color: var(--navy);
+  }
+  .cert-tpl .title .accent { color: var(--green); }
+  .cert-tpl .certifies { top: 282px; line-height: 22px; font-size: 17.5px; font-weight: 500; color: var(--muted); }
+  .cert-tpl .name {
+    top: 304px; line-height: 76px; font-size: 55px; font-weight: 800;
+    letter-spacing: -.025em; color: var(--navy);
+  }
+  .cert-tpl .name-line {
+    left: 356px; width: 411px; top: 384px; height: 2px;
+    background: linear-gradient(90deg, rgba(18,162,106,0), rgba(18,162,106,.85) 25%, rgba(18,162,106,.85) 75%, rgba(18,162,106,0));
+  }
+  .cert-tpl .subtitle { top: 404px; line-height: 28px; font-size: 20px; font-weight: 700; color: var(--navy); }
+
+  /* ---------- Stats ---------- */
+  .cert-tpl .stats {
+    left: 338px; top: 447px; width: 446px; height: 63px;
+    border: 1.5px solid #e3e7ee; border-radius: 17px;
+    background: rgba(255,255,255,.72);
+    display: flex; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15,27,61,.03);
+  }
+  .cert-tpl .stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .cert-tpl .stat + .stat { border-left: 1.5px solid #e9ecf2; }
+  .cert-tpl .stat.s1 { width: 114px; } .cert-tpl .stat.s2 { width: 110px; } .cert-tpl .stat.s3 { flex: 1; }
+  .cert-tpl .stat .lbl { font-size: 11px; line-height: 13px; font-weight: 700; letter-spacing: .24em; color: var(--muted-light); padding-left: .24em; }
+  .cert-tpl .stat .val { font-size: 22px; line-height: 26px; font-weight: 800; color: var(--navy); white-space: nowrap; }
+
+  /* ---------- Tagline ---------- */
+  .cert-tpl .tagline { top: 538px; line-height: 30px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; color: #9aa3b8; }
+  .cert-tpl .tagline .accent { color: var(--green); }
+  .cert-tpl .tagline-bn { top: 572px; line-height: 26px; font-size: 16px; font-weight: 700; color: var(--navy); }
+
+  /* ---------- Signature ---------- */
+  .cert-tpl .sig-img { left: 96px; top: 598px; width: 300px; height: 66px; display: flex; align-items: flex-end; justify-content: center; }
+  .cert-tpl .sig-img img, .cert-tpl .sig-img svg { max-width: 100%; max-height: 100%; display: block; }
+  .cert-tpl .sig-line { left: 96px; width: 300px; top: 666px; height: 1.5px; background: var(--navy); }
+  .cert-tpl .sig-name {
+    left: 96px; width: 300px; text-align: center; top: 677px; line-height: 20px;
+    font-size: 14px; font-weight: 800; letter-spacing: .32em; padding-left: .32em; color: var(--navy);
+    text-transform: uppercase;
+  }
+  .cert-tpl .sig-role { left: 96px; width: 300px; text-align: center; top: 698px; line-height: 18px; font-size: 12px; font-weight: 500; color: var(--muted); }
+
+  /* ---------- Seal ---------- */
+  .cert-tpl .seal {
+    left: 507px; top: 621px; width: 108px; height: 108px; border-radius: 50%;
+    border: 2.5px solid #16a870; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 18px rgba(18,162,106,.22);
+  }
+  .cert-tpl .seal .in {
+    width: 91px; height: 91px; border-radius: 50%;
+    background: linear-gradient(160deg, #15b67b 0%, #0a8a5a 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 -4px 8px rgba(0,0,0,.08);
+  }
+  .cert-tpl .seal svg { width: 40px; height: 40px; display: block; }
+
+  /* ---------- Issued + QR ---------- */
+  .cert-tpl .issued-label { right: 206px; top: 619px; font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .26em; color: var(--muted-light); text-align: right; }
+  .cert-tpl .issued-date  { right: 206px; top: 634px; font-size: 15.5px; line-height: 20px; font-weight: 800; color: var(--navy); text-align: right; white-space: nowrap; }
+  .cert-tpl .issued-url   { right: 206px; top: 661px; font-size: 11.5px; line-height: 16px; font-weight: 600; color: var(--green-dark); text-align: right; white-space: nowrap; }
+
+  .cert-tpl .qr {
+    left: 930px; top: 599px; width: 97px; height: 97px; padding: 7px;
+    background: #fff; border: 1px solid #e6e9ef; border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(15,27,61,.07);
+  }
+  .cert-tpl .qr > * { width: 100%; height: 100%; display: block; }
+  .cert-tpl .qr svg { shape-rendering: crispEdges; }
+
+  .cert-tpl .footer { top: 736px; line-height: 16px; font-size: 11px; font-weight: 500; color: #9aa1ae; letter-spacing: .01em; }
+
+  @media print {
+    body.cert-tpl-page { background: #fcf8f1; padding: 0; display: block; }
+    .cert-tpl { box-shadow: none; page-break-after: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+
+<body class="cert-tpl-page">
+<div class="cert-tpl" data-cert-root>
+  <div class="border-outer"></div>
+  <div class="border-inner"></div>
+
+  <!-- Logo -->
+  <div class="abs logo" data-field="logo"></div>
+
+  <!-- Course icon -->
+  <div class="abs course-icon" data-field="courseIcon"></div>
+
+  <!-- Certificate no + sample badge -->
+  <div class="abs cert-no-label">CERTIFICATE NO.</div>
+  <div class="abs cert-no-value" data-field="certNo"></div>
+  <div class="abs sample-badge" data-field="sampleBadge">SAMPLE</div>
+
+  <!-- Titles -->
+  <div class="abs center eyebrow" data-field="eyebrow">CERTIFICATE OF COMPLETION</div>
+  <div class="abs center title" data-field="title"></div>
+  <div class="abs center certifies">This certifies that</div>
+  <div class="abs center name" data-field="studentName"></div>
+  <div class="abs name-line"></div>
+  <div class="abs center subtitle bn" data-field="subtitle"></div>
+
+  <!-- Stats -->
+  <div class="abs stats">
+    <div class="stat s1"><div class="lbl">SCORE</div><div class="val" data-field="score"></div></div>
+    <div class="stat s2"><div class="lbl">GRADE</div><div class="val" data-field="grade"></div></div>
+    <div class="stat s3"><div class="lbl">LEVEL</div><div class="val" data-field="level"></div></div>
+  </div>
+
+  <!-- Tagline -->
+  <div class="abs center tagline" data-field="tagline"></div>
+  <div class="abs center tagline-bn bn" data-field="taglineBn"></div>
+
+  <!-- Signature -->
+  <div class="abs sig-img" data-field="signature"></div>
+  <div class="abs sig-line"></div>
+  <div class="abs sig-name" data-field="signerName"></div>
+  <div class="abs sig-role" data-field="signerRole"></div>
+
+  <!-- Seal -->
+  <div class="abs seal"><div class="in">
+    <svg viewBox="0 0 40 40" fill="none"><path d="M8 21.5l8.5 8.5L32.5 11" stroke="#fff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div></div>
+
+  <!-- Issued + QR -->
+  <div class="abs issued-label">ISSUED</div>
+  <div class="abs issued-date" data-field="issuedDate"></div>
+  <div class="abs issued-url" data-field="verifyText"></div>
+  <div class="abs qr" data-field="qr"></div>
+
+  <div class="abs center footer" data-field="footer"></div>
+</div>
+
+<script data-cert-template-script="easy-and-smart-spoken-english">
+/* =====================================================================
+   DATA — every field is dynamic.
+
+   Standalone: define window.CERT_DATA before this script runs.
+   In the app: window.renderCertificate(data, rootElement) is called for
+   each mounted copy (dashboard preview + off-screen PDF capture), so the
+   same template file drives both. Everything is queried inside `root`,
+   which keeps multiple copies on one page from colliding.
+   ===================================================================== */
+(function () {
+  var DEFAULTS = {
+    certificateNo: "FB-2026-000000",
+    isSample: true,                       // shows red SAMPLE badge
+    studentName: "Your Name",
+
+    courseTitleMain: "Easy & Smart",      // navy part
+    courseTitleAccent: "Spoken English",  // green part
+    subtitle: "১০০ লেসন · ১০ ইউনিট · Day 1 থেকে Day 100",
+
+    score: "84%",
+    grade: "B",
+    level: "A2 Elementary",
+
+    taglineMuted: "Don’t Translate,",
+    taglineAccent: "Just Express",
+    taglineBn: "অনুবাদে নয়, অনুভবেই",
+
+    issuedDate: "17 December 2026",
+    verifyText: "flybridgeedu.com/verify",
+    verifyUrl: "https://flybridgeedu.com/verify/FB-2026-000000", // encoded into QR
+    qrImage: "",                          // optional: PNG/SVG data-URL or URL (overrides generated QR)
+
+    signerName: "Ahmed Rasel",
+    signerRole: "Course Author",
+    signatureImage: "./signature.png",    // transparent PNG. Missing/broken file falls back to the sample scribble
+
+    logoImage: "./logo-dark.png",         // Flybridge logo. Missing/broken file falls back to text
+    courseIconImage: "",                  // course badge icon URL. Empty = E&S fallback
+
+    footer: "Flybridge Education Group · flybridgeedu.com · Verify this certificate by scanning the QR code"
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function fitWidth(el, maxW, minPx) {
+    if (!el) return;
+    var size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > maxW && size > minPx) { size -= 1; el.style.fontSize = size + "px"; }
+  }
+
+  var FALLBACK_SIG = '<svg viewBox="0 0 300 66" fill="none" stroke="#14214a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M14 46c-8-4-8-16 8-19 14-3 30-1 42 2 8 2 4 10-10 13-14 3-30 3-36 0z"/>' +
+    '<path d="M20 52c22-4 46-8 86-10 30-1 52-2 66-4"/>' +
+    '<path d="M34 34c24-6 60-9 100-8 38 1 60 0 78-6 14-4 22-12 6-14-18-3-46 4-62 10"/>' +
+    '<path d="M40 58c30-8 70-10 120-8 40 2 80 2 100 0"/>' +
+    '<path d="M150 38c14-2 28-1 36 3"/>' +
+    '</svg>';
+
+  var FALLBACK_ICON = '<svg viewBox="0 0 64 64">' +
+    '<path d="M10 6h44a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H30l-12 11v-11h-8a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8z" fill="#111c3a"/>' +
+    '<text x="32" y="30" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="19" fill="#fff">E<tspan fill="#14b57a">&amp;</tspan>S</text>' +
+    '<g fill="#14b57a">' +
+    '<rect x="15" y="36" width="2" height="4" rx="1"/><rect x="19" y="35" width="2" height="6" rx="1"/>' +
+    '<rect x="23" y="33" width="2" height="10" rx="1"/><rect x="27" y="31" width="2" height="14" rx="1"/>' +
+    '<rect x="31" y="34" width="2" height="8" rx="1"/><rect x="35" y="32" width="2" height="12" rx="1"/>' +
+    '<rect x="39" y="35" width="2" height="6" rx="1"/><rect x="43" y="36" width="2" height="4" rx="1"/>' +
+    '<rect x="47" y="37" width="2" height="2" rx="1"/>' +
+    '</g></svg>';
+
+  var LOGO_FALLBACK = '<div class="logo-fallback"><b>flybridge</b><i>EDUCATION GROUP</i></div>';
+
+  function imgWithFallback(src, alt, fallbackHtml) {
+    // An <img> that swaps itself for the fallback when the asset is missing,
+    // so a not-yet-uploaded signature/logo never renders a broken image.
+    return '<img src="' + esc(src) + '" alt="' + esc(alt) + '" data-fallback="' + esc(fallbackHtml) + '" />';
+  }
+
+  function renderCertificate(input, root) {
+    var d = Object.assign({}, DEFAULTS, input || {});
+    root = root || document.querySelector("[data-cert-root]") || document;
+    var scope = root.querySelectorAll ? root : document;
+    function f(name) { return scope.querySelector('[data-field="' + name + '"]'); }
+
+    f("certNo").textContent = d.certificateNo;
+    f("sampleBadge").style.display = d.isSample ? "flex" : "none";
+
+    f("logo").innerHTML = d.logoImage ? imgWithFallback(d.logoImage, "Flybridge", LOGO_FALLBACK) : LOGO_FALLBACK;
+    f("courseIcon").innerHTML = d.courseIconImage ? '<img src="' + esc(d.courseIconImage) + '" alt="" />' : FALLBACK_ICON;
+
+    f("title").innerHTML = esc(d.courseTitleMain) + ' <span class="accent">' + esc(d.courseTitleAccent) + "</span>";
+    f("studentName").textContent = d.studentName;
+    f("subtitle").textContent = d.subtitle;
+
+    f("score").textContent = d.score;
+    f("grade").textContent = d.grade;
+    f("level").textContent = d.level;
+
+    f("tagline").innerHTML = esc(d.taglineMuted) + ' <span class="accent">' + esc(d.taglineAccent) + "</span>";
+    f("taglineBn").textContent = d.taglineBn;
+
+    f("signature").innerHTML = d.signatureImage ? imgWithFallback(d.signatureImage, "Signature", FALLBACK_SIG) : FALLBACK_SIG;
+    f("signerName").textContent = d.signerName;
+    f("signerRole").textContent = d.signerRole;
+
+    f("issuedDate").textContent = d.issuedDate;
+    f("verifyText").textContent = d.verifyText;
+    f("footer").textContent = d.footer;
+
+    // QR: prefer a pre-rendered image (the app passes one), otherwise generate.
+    var qrWrap = f("qr");
+    if (d.qrImage) {
+      qrWrap.innerHTML = '<img src="' + esc(d.qrImage) + '" alt="QR" />';
+    } else if (window.qrcode && d.verifyUrl) {
+      var qr = window.qrcode(0, "M");
+      qr.addData(d.verifyUrl);
+      qr.make();
+      qrWrap.innerHTML = qr.createSvgTag({ scalable: true, margin: 0 });
+      var svg = qrWrap.querySelector("svg");
+      if (svg) { svg.removeAttribute("width"); svg.removeAttribute("height"); }
+    }
+
+    // Swap in the inline fallbacks for any image that failed to load.
+    Array.prototype.forEach.call(root.querySelectorAll("img[data-fallback]"), function (img) {
+      var apply = function () {
+        if (img.parentNode) img.parentNode.innerHTML = img.getAttribute("data-fallback");
+      };
+      if (img.complete && img.naturalWidth === 0) apply();
+      else img.addEventListener("error", apply);
+    });
+
+    // Auto-shrink long names / titles / stat values so they never overflow the frame.
+    var nameEl = f("studentName"); nameEl.style.fontSize = "";
+    var titleEl = f("title"); titleEl.style.fontSize = "";
+    var statEls = [
+      [f("score"), 96], [f("grade"), 92], [f("level"), 200]
+    ];
+    statEls.forEach(function (pair) { pair[0].style.fontSize = ""; });
+
+    function fitAll() {
+      fitWidth(nameEl, 760, 28);
+      fitWidth(titleEl, 900, 26);
+      statEls.forEach(function (pair) { fitWidth(pair[0], pair[1], 11); });
+    }
+    fitAll();
+
+    var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return fontsReady.then(function () {
+      fitAll();
+      var pending = Array.prototype.filter.call(root.querySelectorAll("img"), function (i) { return !i.complete; })
+        .map(function (i) { return new Promise(function (r) { i.onload = i.onerror = r; }); });
+      return Promise.all(pending);
+    }).then(function () {
+      root.setAttribute("data-ready", "1");
+      window.__CERT_READY__ = true;
+      return true;
+    });
+  }
+
+  window.renderCertificate = renderCertificate;
+
+  // Standalone preview only (this file opened directly in a browser). In the
+  // app the body has no `cert-tpl-page` class and the caller renders explicitly.
+  if (document.body.classList.contains("cert-tpl-page")) {
+    renderCertificate(window.CERT_DATA || {});
+  }
+})();
+</script>
+</body>
+</html>

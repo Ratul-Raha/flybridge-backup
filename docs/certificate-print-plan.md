@@ -1,6 +1,19 @@
 # Certificate Print-Ready Rendering — Plan
 
-Status: deferred (not started). Frontend direct-download + fixed-width capture fix is done; this document covers the follow-ups.
+Status: templates are now file-based (see section 0). Frontend direct-download + fixed-width capture fix is done; this document covers the follow-ups.
+
+## 0. Certificate templates (done)
+
+Designs live in `apps/web/public/certificate-templates/<id>/` — `template.html` plus every
+asset it needs (logo, signature). The app fetches the template, inlines its scoped markup
+(`window.renderCertificate(data, root)`) and renders the same markup for the dashboard
+preview and for the PDF capture, so both always match the template file.
+
+- Registry + dynamic data: `apps/web/src/lib/certificate-templates.ts`
+- Renderer: `apps/web/src/components/dashboard/certificate-template-view.tsx`
+- Capture: `downloadCertificateTemplatePdf` in `apps/web/src/lib/download-certificate-pdf.ts`
+  (native 1122×793 canvas, 3× capture ≈ 290 DPI, A4 landscape 297×210 mm)
+- Courses without a registered template keep the legacy `CertificateFace` design.
 
 ## 1. Verified issues already fixed in code
 

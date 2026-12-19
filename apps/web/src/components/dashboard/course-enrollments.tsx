@@ -25,12 +25,21 @@ import { PageLoader } from "@/components/dashboard/page-loader";
 import { ScreenError, ScreenLoading } from "@/components/dashboard/user/ui";
 import { BulkEmailModal } from "@/components/dashboard/user/bulk-email-modal";
 import { CertificateFace, type CertificateGrade } from "@/components/dashboard/certificate-face";
+import { CertificateTemplateView } from "@/components/dashboard/certificate-template-view";
 import { useAuth } from "@/lib/auth/auth-context";
 import { qrCodeDataUrl } from "@/lib/qr-code";
+import {
+  CERT_TEMPLATE_HEIGHT,
+  CERT_TEMPLATE_WIDTH,
+  buildCertificateTemplateData,
+  getCertificateTemplate,
+  type CertificateTemplateData,
+} from "@/lib/certificate-templates";
 import { csvFilename, downloadCsv } from "@/lib/csv";
 import {
   CERT_CAPTURE_WIDTH,
   downloadCertificatePdf,
+  downloadCertificateTemplatePdf,
 } from "@/lib/download-certificate-pdf";
 
 type Member = {
@@ -383,6 +392,7 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
     dateLabel: string;
     grade: CertificateGradeData;
     qrSrc: string;
+    templateData: CertificateTemplateData | null;
   } | null>(null);
   const [certBusy, setCertBusy] = useState(false);
   const [certError, setCertError] = useState("");
@@ -395,6 +405,7 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
   const headerCheckRef = useRef<HTMLInputElement | null>(null);
 
   const certCaptureRef = useRef<HTMLDivElement>(null);
+  const template = getCertificateTemplate(courseSlug);
 
   const load = useCallback(async () => {
     try {
@@ -473,6 +484,17 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
             dateLabel,
             grade: data.grade,
             qrSrc,
+            templateData: template
+              ? buildCertificateTemplateData({
+                  template,
+                  certId: data.certId,
+                  studentName: data.userName ?? m.name,
+                  issuedAt: data.issuedAt ?? null,
+                  grade: data.grade ?? null,
+                  origin: window.location.origin,
+                  qrImage: qrSrc,
+                })
+              : null,
           });
         });
 
@@ -483,10 +505,18 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
         if (!captureEl) return;
 
         const firstName = (data.userName ?? m.name).trim().split(/\s+/)[0];
-        await downloadCertificatePdf(
-          captureEl,
-          `FlyBridge-Certificate-${firstName}.pdf`
-        );
+        if (template) {
+          await downloadCertificateTemplatePdf(
+            captureEl,
+            `FlyBridge-Certificate-${firstName}.pdf`,
+            { widthPx: CERT_TEMPLATE_WIDTH, heightPx: CERT_TEMPLATE_HEIGHT }
+          );
+        } else {
+          await downloadCertificatePdf(
+            captureEl,
+            `FlyBridge-Certificate-${firstName}.pdf`
+          );
+        }
 
         fetch(
           `/api/courses/${key}/members/${m.userId}/certificate`,
@@ -501,7 +531,7 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
         setCertCapture(null);
       }
     },
-    [courseSlug, course?.title, certBusy]
+    [courseSlug, course?.title, certBusy, template]
   );
 
   const removeMember = useCallback(
@@ -1387,17 +1417,29 @@ export function CourseEnrollments({ courseSlug }: { courseSlug: string }) {
           ref={certCaptureRef}
           aria-hidden="true"
           className="pointer-events-none absolute"
-          style={{ left: -9999, top: 0, width: CERT_CAPTURE_WIDTH }}
+          style={{
+            left: -9999,
+            top: 0,
+            width: template ? CERT_TEMPLATE_WIDTH : CERT_CAPTURE_WIDTH,
+          }}
         >
-          <CertificateFace
-            unlocked
-            issuedCertId={certCapture.certId}
-            name={certCapture.userName}
-            courseTitle={certCapture.courseTitle}
-            dateLabel={certCapture.dateLabel}
-            qrSrc={certCapture.qrSrc}
-            grade={certCapture.grade}
-          />
+          {template && certCapture.templateData ? (
+            <CertificateTemplateView
+              template={template}
+              data={certCapture.templateData}
+              fit={false}
+            />
+          ) : (
+            <CertificateFace
+              unlocked
+              issuedCertId={certCapture.certId}
+              name={certCapture.userName}
+              courseTitle={certCapture.courseTitle}
+              dateLabel={certCapture.dateLabel}
+              qrSrc={certCapture.qrSrc}
+              grade={certCapture.grade}
+            />
+          )}
         </div>
       )}
     </div>

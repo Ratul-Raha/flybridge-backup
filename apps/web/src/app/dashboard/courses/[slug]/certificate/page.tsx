@@ -5,10 +5,19 @@ import Link from "next/link";
 import { ArrowLeft, Download, Loader2, Lock } from "lucide-react";
 import { useCertificateData } from "@/hooks/use-certificate-data";
 import { CertificateFace } from "@/components/dashboard/certificate-face";
+import { CertificateTemplateView } from "@/components/dashboard/certificate-template-view";
+import {
+  CERT_TEMPLATE_HEIGHT,
+  CERT_TEMPLATE_WIDTH,
+  buildCertificateTemplateData,
+  buildSampleCertificateTemplateData,
+  getCertificateTemplate,
+} from "@/lib/certificate-templates";
 import { qrCodeDataUrl } from "@/lib/qr-code";
 import {
   CERT_CAPTURE_WIDTH,
   downloadCertificatePdf,
+  downloadCertificateTemplatePdf,
 } from "@/lib/download-certificate-pdf";
 
 export default function CertificatePage({
@@ -36,6 +45,8 @@ export default function CertificatePage({
 
   const captureRef = useRef<HTMLDivElement>(null);
 
+  const template = getCertificateTemplate(params.slug);
+
   useEffect(() => {
     if (typeof window !== "undefined") setOrigin(window.location.origin);
   }, []);
@@ -56,7 +67,14 @@ export default function CertificatePage({
     setDownloadError("");
     try {
       const firstName = (userName || "Student").trim().split(/\s+/)[0];
-      await downloadCertificatePdf(el, `FlyBridge-Certificate-${firstName}.pdf`);
+      if (template) {
+        await downloadCertificateTemplatePdf(el, `FlyBridge-Certificate-${firstName}.pdf`, {
+          widthPx: CERT_TEMPLATE_WIDTH,
+          heightPx: CERT_TEMPLATE_HEIGHT,
+        });
+      } else {
+        await downloadCertificatePdf(el, `FlyBridge-Certificate-${firstName}.pdf`);
+      }
       // Record the download only after the PDF was actually generated, so the
       // counter reflects real downloads rather than clicks.
       if (courseId) {
@@ -129,6 +147,20 @@ export default function CertificatePage({
 
   const displayCourseTitle = courseTitle || params.slug.replace(/-/g, " ");
 
+  const templateData = template
+    ? unlocked
+      ? buildCertificateTemplateData({
+          template,
+          certId: issuedCertId,
+          studentName: userName,
+          issuedAt,
+          grade: grade ?? null,
+          origin,
+          qrImage: qrSrc,
+        })
+      : buildSampleCertificateTemplateData({ template, grade: grade ?? null })
+    : null;
+
   return (
     <div className="min-h-screen" style={{ background: "var(--bg)" }}>
       <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-10">
@@ -142,21 +174,39 @@ export default function CertificatePage({
         </Link>
 
         {/* ============ Certificate Preview ============ */}
-        <CertificateFace
-          unlocked={unlocked}
-          issuedCertId={issuedCertId}
-          name={userName}
-          courseTitle={displayCourseTitle}
-          dateLabel={displayDate}
-          qrSrc={qrSrc}
-          grade={grade ?? null}
-        />
+        {template && templateData ? (
+          <CertificateTemplateView
+            template={template}
+            data={templateData}
+            onError={setDownloadError}
+          />
+        ) : (
+          <CertificateFace
+            unlocked={unlocked}
+            issuedCertId={issuedCertId}
+            name={userName}
+            courseTitle={displayCourseTitle}
+            dateLabel={displayDate}
+            qrSrc={qrSrc}
+            grade={grade ?? null}
+          />
+        )}
 
         {/* Off-screen, fixed-width copy used only for PDF capture. Keeping the
             capture element at a constant width makes the responsive font/breakpoint
             sizing resolve identically on mobile and desktop, so the saved PDF is
             pixel-identical on every device. */}
-        {unlocked && (
+        {unlocked && template && templateData && (
+          <div
+            ref={captureRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute"
+            style={{ left: -9999, top: 0, width: CERT_TEMPLATE_WIDTH }}
+          >
+            <CertificateTemplateView template={template} data={templateData} fit={false} />
+          </div>
+        )}
+        {unlocked && !template && (
           <div
             ref={captureRef}
             aria-hidden="true"

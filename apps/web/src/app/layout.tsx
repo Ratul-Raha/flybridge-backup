@@ -11,6 +11,10 @@ import "@fontsource-variable/caveat";
 import "@fontsource-variable/dancing-script";
 import "@fontsource-variable/playfair-display";
 import "@fontsource-variable/playfair-display/wght-italic.css";
+// Bengali face used by the certificate templates (public/certificate-templates).
+import "@fontsource/hind-siliguri/500.css";
+import "@fontsource/hind-siliguri/600.css";
+import "@fontsource/hind-siliguri/700.css";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { MetaPixel } from "@/components/meta-pixel";
 import { MarketingAttributionCapture } from "@/components/marketing-attribution-capture";
