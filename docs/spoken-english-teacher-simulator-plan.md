@@ -228,3 +228,9 @@ Ship M1–M3 first: that is the "simulator works" bar. After that you only edit 
 Still open: **retake policy** for the ten lessons that already have AI-quiz scores
 (latest attempt wins — the app's current behaviour — or keep the better score?).
 
+**Locked:** only the **new (simulator) score** is tracked for those lessons. When a simulator
+lesson is completed it **overwrites** the `quizScores` entry — no averaging with, and no
+keeping the maximum of, an earlier AI-quiz score. The AI quiz is hidden for those lessons, so
+no new AI scores can be created for them. An old AI score simply stays until the student
+completes the simulator lesson, at which point it is replaced.
+
