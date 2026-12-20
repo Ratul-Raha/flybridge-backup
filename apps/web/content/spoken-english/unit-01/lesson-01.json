@@ -1,0 +1,128 @@
+{
+  "id": "u01-l01",
+  "unit": 1,
+  "number": 1,
+  "type": "express",
+  "level": "A1",
+  "title": "How to introduce yourself",
+  "intro": {
+    "en": "Introduce yourself in 4 simple steps.",
+    "bn": "মাত্র ৪টি সহজ ধাপে ইংরেজিতে নিজের পরিচয় দিন, স্মার্টভাবে আর আত্মবিশ্বাসের সাথে।"
+  },
+  "steps": [
+    {
+      "n": 1,
+      "label": "Greeting",
+      "phrases": ["Assalamu alaikum, everyone!", "Hello, everyone!", "Good morning!"],
+      "hint": {
+        "en": "Start with any one.",
+        "bn": "যেকোনো একটা দিয়ে শুরু করুন"
+      }
+    },
+    {
+      "n": 2,
+      "label": "Name",
+      "phrases": ["I'm Rafi.", "My name is Rafi Hasan."],
+      "hint": {
+        "en": "I'm is the most natural.",
+        "bn": "I'm সবচেয়ে স্বাভাবিক; পুরো নাম বলতে My name is…"
+      }
+    },
+    {
+      "n": 3,
+      "label": "Work or study",
+      "phrases": ["I'm a banker.", "I work at a private bank.", "I'm a student at Dhaka College."],
+      "hint": {
+        "en": "No job? Talk about study.",
+        "bn": "চাকরি না করলে পড়াশোনার কথা বলুন"
+      }
+    },
+    {
+      "n": 4,
+      "label": "Where you're from",
+      "phrases": ["I'm from Rangpur.", "I live in Dhaka."],
+      "hint": {
+        "en": "from = your hometown, live in = where you stay now.",
+        "bn": "from: আপনার এলাকা · live in: এখন যেখানে থাকেন"
+      }
+    }
+  ],
+  "extraPhrases": [
+    {
+      "when": {
+        "en": "At the end",
+        "bn": "পরিচয় শেষে, হাসিমুখে, হাত মেলানোর সময়"
+      },
+      "say": "Nice to meet you."
+    },
+    {
+      "when": {
+        "en": "To ask someone's name",
+        "bn": "অন্যের নাম জানতে"
+      },
+      "say": "What's your name?"
+    }
+  ],
+  "trap": {
+    "id": "myself-intro",
+    "wrong": "Myself Rafi.",
+    "right": "I'm Rafi.",
+    "banglaMeaning": "আমি রাফি",
+    "explanation": {
+      "en": "Nobody says 'Myself…' to introduce themselves. Start with I'm.",
+      "bn": "পরিচয় দিতে ইংরেজিতে কেউ \"Myself…\" বলে না। শুরু করুন I'm দিয়ে।"
+    }
+  },
+  "goldenDialogue": {
+    "title": "Rafi's first day",
+    "turns": [
+      { "speaker": "rafi", "text": "Hi! Myself Rafi.", "isMistake": true },
+      { "speaker": "sara", "text": "You mean, \"I'm Rafi\"?" },
+      { "speaker": "rafi", "text": "Yes! I'm Rafi. I'm from Rangpur." },
+      { "speaker": "sara", "text": "Nice to meet you, Rafi. I'm Sara." },
+      { "speaker": "rafi", "text": "Nice to meet you too!" }
+    ]
+  },
+  "yourTurn": {
+    "model": "Hello, everyone! I'm Rafi. I'm a banker. I work at a private bank. I'm from Rangpur, but I live in Dhaka. Nice to meet you.",
+    "template": "Hello, everyone! I'm {{name}}. I'm a {{job}}. I work at {{workplace}}. I'm from {{district}}. Nice to meet you.",
+    "blanks": [
+      { "key": "name", "prompt": { "en": "Your name", "bn": "আপনার নাম" } },
+      { "key": "job", "prompt": { "en": "Your job", "bn": "আপনার পেশা" } },
+      { "key": "workplace", "prompt": { "en": "Where you work", "bn": "কর্মস্থল" } },
+      { "key": "district", "prompt": { "en": "Your district", "bn": "আপনার জেলা" } }
+    ],
+    "studentVariant": "I'm a student at {{school}}."
+  },
+  "sayItAloud": [
+    {
+      "situation": {
+        "en": "First day at the office. A new colleague offers a handshake.",
+        "bn": "অফিসে প্রথম দিন, নতুন সহকর্মী হাত বাড়িয়ে দিলেন।"
+      },
+      "goodAnswers": ["Hello, I'm {{name}}. Nice to meet you."]
+    },
+    {
+      "situation": {
+        "en": "Someone says, 'Nice to meet you.'",
+        "bn": "কেউ আপনাকে বললেন, \"Nice to meet you.\""
+      },
+      "goodAnswers": ["Nice to meet you too."]
+    },
+    {
+      "situation": {
+        "en": "You want to ask a new person's name.",
+        "bn": "নতুন কারো নাম জানতে চান।"
+      },
+      "goodAnswers": ["What's your name?"]
+    }
+  ],
+  "challenge": {
+    "en": "Record a 30-second 'About me' video today.",
+    "bn": "আজই ৩০ সেকেন্ডের একটা \"About me\" ভিডিও রেকর্ড করে রেখে দিন।"
+  },
+  "nowYouCan": {
+    "en": "You can introduce yourself in 4 steps.",
+    "bn": "৪ ধাপে নিজের পরিচয় দিতে পারেন: greeting, name, work or study, where you're from।"
+  }
+}
