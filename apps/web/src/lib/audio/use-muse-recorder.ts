@@ -6,11 +6,19 @@ import { toMuseWav } from "./wav";
 
 type TranscriptResponse = { transcript?: string; error?: string };
 
-async function transcribe(blob: Blob, mode = "PUSH_TO_TALK"): Promise<string> {
+type TranscribeOptions = {
+  mode?: "PUSH_TO_TALK" | "ENDPOINTING" | "DIARIZATION";
+  keywords?: string[];
+  languageBias?: string[];
+};
+
+async function transcribe(blob: Blob, options: TranscribeOptions = {}): Promise<string> {
   const wav = await toMuseWav(blob);
   const form = new FormData();
   form.append("audio", wav, "answer.wav");
-  form.append("mode", mode);
+  form.append("mode", options.mode ?? "PUSH_TO_TALK");
+  if (options.keywords?.length) form.append("keywords", JSON.stringify(options.keywords));
+  if (options.languageBias?.length) form.append("languageBias", JSON.stringify(options.languageBias));
 
   const response = await fetch("/api/transcribe", {
     method: "POST",
@@ -30,12 +38,14 @@ async function transcribe(blob: Blob, mode = "PUSH_TO_TALK"): Promise<string> {
  * transcription failed) and manages the recording/transcribing flags. It is
  * safe to call from timers and event handlers.
  */
-export function useMuseRecorder() {
+export function useMuseRecorder(options: TranscribeOptions = {}) {
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [error, setError] = useState("");
   const recorderRef = useRef<ActiveRecording | null>(null);
   const mountedRef = useRef(true);
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
 
   useEffect(() => {
     mountedRef.current = true;
@@ -76,7 +86,7 @@ export function useMuseRecorder() {
           "That recording was too short — please speak a little longer."
         );
       }
-      const text = await transcribe(blob);
+      const text = await transcribe(blob, optionsRef.current);
       return text || null;
     } catch (cause) {
       if (mountedRef.current) {

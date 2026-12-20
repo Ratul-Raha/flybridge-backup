@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readSession } from "@/lib/auth/session";
 import { getLesson } from "@/lib/spoken-english/content";
 import { buildExpressPrompts } from "@/lib/spoken-english/engine/express";
 import { gradeAnswer, isScored } from "@/lib/spoken-english/engine/grade";
@@ -8,6 +9,11 @@ export async function POST(
   { params }: { params: { lessonId: string } }
 ) {
   try {
+  const session = await readSession();
+  if (!session?.userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
     const { lessonId } = params;
     const body = (await request.json()) as {
       promptId?: string;

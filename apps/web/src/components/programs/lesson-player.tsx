@@ -23,6 +23,18 @@ import { ProtectedContent } from "./protected-content";
 import { Watermark } from "./watermark";
 import { BengaliText } from "../bengali-text";
 import { trackUsageEvent } from "@/lib/usage/client";
+import { SpokenEnglishSimulator } from "@/components/spoken-english/simulator";
+import { Mic } from "lucide-react";
+
+const AVAILABLE_SPOKEN_LESSONS = new Set(["u01-l01"]);
+
+function spokenLessonId(courseSlug: string, moduleIndex: number, lessonIndex: number): string | null {
+  if (courseSlug !== "easy-smart-spoken-english") return null;
+  if (moduleIndex !== 0) return null; // Unit 1 = module 0
+  if (lessonIndex < 0 || lessonIndex > 9) return null;
+  const id = `u01-l${String(lessonIndex + 1).padStart(2, "0")}`;
+  return AVAILABLE_SPOKEN_LESSONS.has(id) ? id : null;
+}
 
 type Lesson = {
   title: string;
@@ -232,7 +244,7 @@ export function LessonPlayer({
   const isReviewLocked = (i: number) =>
     Boolean(reviewGate?.active && !reviewGate.hasReview && i >= (reviewGate.freeLessons ?? 0));
   const [openModules, setOpenModules] = useState<Record<string, boolean>>({});
-  const [tab, setTab] = useState<"lesson" | "quiz" | "guideline">("lesson");
+  const [tab, setTab] = useState<"lesson" | "quiz" | "speak" | "guideline">("lesson");
   const [view, setView] = useState<"player" | "practice">("player");
   const [grade, setGrade] = useState<GradeData | null>(null);
   const [quizScores, setQuizScores] = useState<QuizScoreEntry[]>([]);
@@ -246,6 +258,21 @@ export function LessonPlayer({
 
   const current = lessons[index];
   const currentLocked = isLocked(index);
+  const { moduleIndex, lessonIndex } = useMemo(() => {
+    let remaining = index;
+    for (let mi = 0; mi < course.modules.length; mi++) {
+      const count = course.modules[mi].lessons.length;
+      if (remaining < count) return { moduleIndex: mi, lessonIndex: remaining };
+      remaining -= count;
+    }
+    return { moduleIndex: 0, lessonIndex: 0 };
+  }, [index, course.modules]);
+  const speakLessonId = spokenLessonId(course.slug, moduleIndex, lessonIndex);
+
+  useEffect(() => {
+    if (speakLessonId) setTab("speak");
+    else setTab("lesson");
+  }, [speakLessonId, index]);
 
   const completedLessons = useMemo(() => {
     const completed = new Set<number>();
@@ -264,18 +291,6 @@ export function LessonPlayer({
     }
     return completed;
   }, [quizScores, course.modules]);
-
-  const { moduleIndex, lessonIndex } = useMemo(() => {
-    let remaining = index;
-    for (let mi = 0; mi < course.modules.length; mi++) {
-      const mod = course.modules[mi];
-      if (remaining < mod.lessons.length) {
-        return { moduleIndex: mi, lessonIndex: remaining };
-      }
-      remaining -= mod.lessons.length;
-    }
-    return { moduleIndex: 0, lessonIndex: 0 };
-  }, [index, course.modules]);
 
   useEffect(() => {
     if (previewMode) return;
@@ -685,7 +700,21 @@ export function LessonPlayer({
                   <PlayCircle size={14} />
                   Lesson
                 </button>
-                {current.quiz && (
+                {speakLessonId ? (
+                  <button
+                    type="button"
+                    onClick={() => setTab("speak")}
+                    className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-[13px] font-medium transition-colors"
+                    style={
+                      tab === "speak"
+                        ? { background: "rgba(16,185,129,0.10)", color: "#047857", boxShadow: "0 1px 3px rgba(0,0,0,0.08)" }
+                        : { color: "var(--body)" }
+                    }
+                  >
+                    <Mic size={14} />
+                    Speak
+                  </button>
+                ) : current.quiz ? (
                   <button
                     type="button"
                     onClick={() => setTab("quiz")}
@@ -699,7 +728,7 @@ export function LessonPlayer({
                     <HelpCircle size={14} />
                     Quiz
                   </button>
-                )}
+                ) : null}
                 {course.guidelinePdfUrl && (
                   <button
                     type="button"
@@ -767,7 +796,19 @@ export function LessonPlayer({
                     Open guideline in a new tab
                   </a>
                 </div>
-              ) : tab === "lesson" || !current.quiz ? (
+              ) : tab === "speak" && speakLessonId ? (
+                <div className="mt-5">
+                  <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "rgba(16,185,129,0.25)", background: "linear-gradient(180deg, #f3fffb 0%, #ffffff 100%)" }}>
+                    <div className="border-b px-5 py-4" style={{ borderColor: "rgba(16,185,129,0.18)", background: "rgba(236,253,245,0.8)" }}>
+                      <p className="text-[12px] font-semibold uppercase tracking-[0.14em]" style={{ color: "#047857" }}>Speaking simulator</p>
+                      <p className="mt-1 text-[14px]" style={{ color: "#065f46" }}>
+                        Listen to the teacher, tap the mic to answer, and get instant feedback. You can also type if the mic is unavailable.
+                      </p>
+                    </div>
+                    <SpokenEnglishSimulator lessonId={speakLessonId} />
+                  </div>
+                </div>
+              ) : tab === "lesson" || (!current.quiz && !speakLessonId) ? (
                 <>
                   {current.content && (
                     <div

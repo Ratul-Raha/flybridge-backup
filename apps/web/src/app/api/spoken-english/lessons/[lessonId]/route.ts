@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { readSession } from "@/lib/auth/session";
 import { getLesson } from "@/lib/spoken-english/content";
 import { toPublicLesson, toPublicPrompts } from "@/lib/spoken-english/public";
 
@@ -7,6 +8,11 @@ export async function GET(
   { params }: { params: { lessonId: string } }
 ) {
   try {
+  const session = await readSession();
+  if (!session?.userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
     const { lessonId } = params;
     const lesson = await getLesson(lessonId);
     if (!lesson) {

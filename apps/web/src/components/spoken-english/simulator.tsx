@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PublicLesson, PublicPrompt } from "@/lib/spoken-english/public";
+import { useMuseRecorder } from "@/lib/audio/use-muse-recorder";
+import { useTts } from "./use-tts";
 
 type EvalResult = {
   passed: boolean;
@@ -29,6 +31,17 @@ export function SpokenEnglishSimulator({ lessonId }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [score, setScore] = useState({ scored: 0, passed: 0 });
+  const [heard, setHeard] = useState("");
+  const [started, setStarted] = useState(false);
+  const lastSpokenPromptRef = useRef<string | null>(null);
+
+  const keywords = useMemo(() => {
+    // bias STT toward names/places used in the unit
+    const base = ["Rafi", "Hasan", "Rangpur", "Dhaka", "Mirpur", "Sylhet", "Sara", "Mitu"];
+    return base;
+  }, []);
+  const { recording, transcribing, error: micError, setError: setMicError, start, stop } = useMuseRecorder({ keywords, mode: "PUSH_TO_TALK" });
+  const { speak, stop: stopSpeak, speaking, error: ttsError } = useTts();
 
   useEffect(() => {
     let cancelled = false;
@@ -62,10 +75,38 @@ export function SpokenEnglishSimulator({ lessonId }: Props) {
   const done = !loading && !error && prompts.length > 0 && index >= prompts.length;
   const progress = prompts.length > 0 ? Math.min(index, prompts.length) : 0;
 
+  useEffect(() => {
+    if (!started || !prompt) return;
+    if (lastSpokenPromptRef.current === prompt.id) return;
+    lastSpokenPromptRef.current = prompt.id;
+    const toSpeak = prompt.kind === "learn"
+      ? `${prompt.promptEn}. ${(prompt.meta as { phrases?: string[] })?.phrases?.[0] ?? ""}`
+      : prompt.kind === "watch"
+        ? "Listen to the dialogue, then continue."
+        : prompt.promptEn;
+    void speak(toSpeak);
+  }, [prompt, speak, started]);
+
   const percent = useMemo(() => {
     if (score.scored === 0) return 0;
     return Math.round((score.passed / score.scored) * 100);
   }, [score]);
+
+  async function handleMic() {
+    if (recording) {
+      const text = await stop();
+      if (text) {
+        setHeard(text);
+        setInput(text);
+        await submit(text);
+      }
+      return;
+    }
+    stopSpeak();
+    setMicError("");
+    setHeard("");
+    await start();
+  }
 
   async function submit(text?: string) {
     if (!prompt) return;
@@ -94,15 +135,53 @@ export function SpokenEnglishSimulator({ lessonId }: Props) {
   }
 
   function next() {
+    stopSpeak();
     setIndex((i) => i + 1);
     setAttempt(0);
     setInput("");
+    setHeard("");
     setResult(null);
   }
 
   if (loading) return <div className="p-6 text-sm text-slate-500">Loading lesson…</div>;
   if (error) return <div className="p-6 text-sm text-red-600">{error}</div>;
   if (!lesson || (!prompt && !done)) return <div className="p-6 text-sm text-slate-500">Lesson not found.</div>;
+
+  if (!started) {
+    return (
+      <div className="mx-auto max-w-2xl p-6">
+        <div className="rounded-2xl border bg-white p-8 shadow-sm text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">Speaking Simulator</p>
+          <h1 className="mt-3 text-2xl font-bold text-slate-900">{lesson.title}</h1>
+          <p className="mt-2 text-slate-600">{lesson.intro.en}</p>
+          {lesson.intro.bn && <p className="mt-1 text-slate-500">{lesson.intro.bn}</p>}
+          <div className="mt-6 grid gap-3 text-left text-sm text-slate-700 sm:grid-cols-3">
+            <div className="rounded-xl bg-slate-50 p-3"><div className="font-semibold text-slate-900">1. Listen</div><div className="mt-1 text-slate-600">The teacher speaks the line.</div></div>
+            <div className="rounded-xl bg-slate-50 p-3"><div className="font-semibold text-slate-900">2. Speak</div><div className="mt-1 text-slate-600">Tap the mic and answer out loud.</div></div>
+            <div className="rounded-xl bg-slate-50 p-3"><div className="font-semibold text-slate-900">3. Improve</div><div className="mt-1 text-slate-600">Get feedback and try again.</div></div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setStarted(true);
+              const first = prompts[0];
+              if (first) {
+                lastSpokenPromptRef.current = first.id;
+                const toSpeak = first.kind === "learn"
+                  ? `${first.promptEn}. ${(first.meta as { phrases?: string[] })?.phrases?.[0] ?? ""}`
+                  : first.promptEn;
+                void speak(toSpeak);
+              }
+            }}
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800"
+          >
+            <span>🎤</span> Start speaking
+          </button>
+          <p className="mt-3 text-xs text-slate-500">Mic permission will be asked when you record. You can always type instead.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (done) {
     return (
@@ -188,21 +267,76 @@ export function SpokenEnglishSimulator({ lessonId }: Props) {
         )}
 
         <div className="mt-6">
-          <label className="block text-sm font-medium text-slate-700">
-            {p.hasAnswer ? "Your answer (type it for now)" : "Ready?"}
-          </label>
+          <div className="flex items-center justify-between gap-3">
+            <label className="block text-sm font-medium text-slate-700">
+              {p.hasAnswer ? "Your answer" : "Ready?"}
+            </label>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void speak(p.promptEn, { slow: false })}
+                disabled={speaking}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                {speaking ? "Speaking..." : "🔊 Listen"}
+              </button>
+              <button
+                type="button"
+                onClick={() => void speak(p.promptEn, { slow: true })}
+                disabled={speaking}
+                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Slow
+              </button>
+            </div>
+          </div>
+
           {p.hasAnswer ? (
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!submitting && !result?.moveOn) void submit(); } }}
-              rows={3}
-              className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
-              placeholder="Type what you would say..."
-              disabled={submitting || !!result?.moveOn}
-            />
+            <>
+              <div className="mt-3 flex flex-col items-center gap-3 rounded-xl bg-slate-50 p-4">
+                <button
+                  type="button"
+                  onClick={() => void handleMic()}
+                  disabled={submitting || transcribing || speaking || !!result?.moveOn}
+                  className={`flex h-16 w-16 items-center justify-center rounded-full text-white shadow-sm transition-all disabled:opacity-50 ${recording ? "bg-red-500 ring-4 ring-red-100 scale-105" : "bg-emerald-700 hover:bg-emerald-800"}`}
+                  aria-label={recording ? "Stop recording" : "Start recording"}
+                >
+                  {transcribing ? (
+                    <span className="text-xs font-semibold">...</span>
+                  ) : recording ? (
+                    <span className="text-lg">■</span>
+                  ) : (
+                    <span className="text-2xl">🎤</span>
+                  )}
+                </button>
+                <p className="text-sm text-slate-600">
+                  {speaking ? "Teacher is speaking..." : recording ? "Listening... tap to stop" : transcribing ? "Transcribing..." : "Tap to speak"}
+                </p>
+                {heard && (
+                  <p className="w-full rounded-lg bg-white px-3 py-2 text-sm text-slate-800 ring-1 ring-slate-200">
+                    <span className="font-medium text-slate-500">Heard: </span>{heard}
+                  </p>
+                )}
+                {(micError || ttsError) && (
+                  <p className="text-xs text-amber-700">{micError || ttsError}</p>
+                )}
+              </div>
+
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm text-slate-500 hover:text-slate-700">Type instead</summary>
+                <textarea
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!submitting && !result?.moveOn) void submit(); } }}
+                  rows={3}
+                  className="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                  placeholder="Type what you would say..."
+                  disabled={submitting || !!result?.moveOn}
+                />
+              </details>
+            </>
           ) : (
-            <p className="mt-2 text-sm text-slate-500">Press continue when you’re ready.</p>
+            <p className="mt-3 text-sm text-slate-500">Press continue when you’re ready.</p>
           )}
         </div>
 
@@ -220,10 +354,10 @@ export function SpokenEnglishSimulator({ lessonId }: Props) {
               <button
                 type="button"
                 onClick={() => void submit(p.hasAnswer ? undefined : "ok")}
-                disabled={submitting || (p.hasAnswer && input.trim().length === 0)}
+                disabled={submitting || transcribing || recording || speaking || (p.hasAnswer && input.trim().length === 0)}
                 className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {submitting ? "Checking..." : p.hasAnswer ? "Check" : "Continue"}
+                {submitting ? "Checking..." : p.hasAnswer ? "Check typed answer" : "Continue"}
               </button>
               {p.hasAnswer && (
                 <button
@@ -251,7 +385,7 @@ export function SpokenEnglishSimulator({ lessonId }: Props) {
       </div>
 
       <p className="mt-4 text-center text-xs text-slate-500">
-        M1 preview: typed input. Voice (Muse STT + Azure TTS) comes in M2.
+        Speak your answer (mic) or type it. The teacher plays each line with Azure voice; your speech is transcribed by Meta Muse.
       </p>
     </div>
   );
