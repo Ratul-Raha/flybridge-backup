@@ -19,11 +19,12 @@ function escapeXml(value: string): string {
 
 function buildSsml(text: string, voice: string, rate: string): string {
   const lang = voice.split("-").slice(0, 2).join("-") || "en-US";
+  const prosody = rate && rate !== "0%" && rate !== "default"
+    ? `<prosody rate="${rate}">${escapeXml(text)}</prosody>`
+    : escapeXml(text);
   return (
-    `<speak version="1.0" xml:lang="${lang}">` +
-    `<voice name="${voice}">` +
-    `<prosody rate="${rate}">${escapeXml(text)}</prosody>` +
-    `</voice>` +
+    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="${lang}">` +
+    `<voice name="${escapeXml(voice)}">${prosody}</voice>` +
     `</speak>`
   );
 }
@@ -120,7 +121,11 @@ export async function POST(request: NextRequest) {
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
     console.error(`TTS failed (${response.status}): ${detail}`);
-    return NextResponse.json({ error: "Could not synthesize speech" }, { status: 502 });
+    const message =
+      response.status === 401 || response.status === 403
+        ? "Azure Speech key/region is invalid"
+        : `Could not synthesize speech (Azure ${response.status})`;
+    return NextResponse.json({ error: message, detail: detail.slice(0, 200) }, { status: 502 });
   }
 
   const arrayBuffer = await response.arrayBuffer();

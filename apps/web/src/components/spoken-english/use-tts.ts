@@ -21,6 +21,9 @@ export function useTts() {
       URL.revokeObjectURL(urlRef.current);
       urlRef.current = null;
     }
+    if (typeof window !== "undefined" && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
     setSpeaking(false);
   }, []);
 
@@ -33,6 +36,8 @@ export function useTts() {
       stop();
       setError(null);
       setSpeaking(true);
+
+      // Prefer Azure TTS (consistent teacher voice). Fall back to browser speechSynthesis.
       try {
         const res = await fetch("/api/tts", {
           method: "POST",
@@ -40,8 +45,9 @@ export function useTts() {
           body: JSON.stringify({ text: clean, slow: !!options.slow }),
         });
         if (!res.ok) {
-          const data = (await res.json().catch(() => ({}))) as { error?: string };
-          throw new Error(data.error || "Could not play audio");
+          const data = (await res.json().catch(() => ({}))) as { error?: string; detail?: string };
+          const msg = data.error || "Could not play audio";
+          throw new Error(data.detail ? `${msg}: ${data.detail}` : msg);
         }
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
@@ -53,8 +59,28 @@ export function useTts() {
           audio.onerror = () => reject(new Error("Audio playback failed"));
           void audio.play().catch(reject);
         });
-      } catch (e) {
-        setError(e instanceof Error ? e.message : "Could not play audio");
+        return;
+      } catch (azureErr) {
+        const fallback = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+        if (fallback && typeof SpeechSynthesisUtterance !== "undefined") {
+          try {
+            fallback.cancel();
+            await new Promise<void>((resolve, reject) => {
+              const utter = new SpeechSynthesisUtterance(clean);
+              utter.lang = "en-US";
+              utter.rate = options.slow ? 0.85 : 1;
+              utter.onend = () => resolve();
+              utter.onerror = () => reject(new Error("Browser speech failed"));
+              fallback.speak(utter);
+            });
+            setError(null);
+            return;
+          } catch {
+            // fall through
+          }
+        }
+        const message = azureErr instanceof Error ? azureErr.message : "Could not play audio";
+        setError(message);
       } finally {
         if (urlRef.current) {
           URL.revokeObjectURL(urlRef.current);
