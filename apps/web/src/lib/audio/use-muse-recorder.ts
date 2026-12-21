@@ -10,6 +10,8 @@ type TranscribeOptions = {
   mode?: "PUSH_TO_TALK" | "ENDPOINTING" | "DIARIZATION";
   keywords?: string[];
   languageBias?: string[];
+  /** Optional raw-audio hook. Nothing is stored; used for one-off assessment. */
+  onAudio?: (blob: Blob) => void;
 };
 
 async function transcribe(blob: Blob, options: TranscribeOptions = {}): Promise<string> {
@@ -81,6 +83,7 @@ export function useMuseRecorder(options: TranscribeOptions = {}) {
     setTranscribing(true);
     try {
       const blob = await active.stop();
+      optionsRef.current.onAudio?.(blob);
       if (blob.size < 1_000) {
         throw new Error(
           "That recording was too short — please speak a little longer."

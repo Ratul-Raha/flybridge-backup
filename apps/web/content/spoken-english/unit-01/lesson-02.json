@@ -1,0 +1,102 @@
+{
+  "id": "u01-l02",
+  "unit": 1,
+  "number": 2,
+  "type": "express",
+  "level": "A1",
+  "title": "How to ask about a place",
+  "intro": {
+    "en": "Ask about a place in four simple steps.",
+    "bn": "কম বাংলায়, বেশি ইংরেজিতে — কোনো জায়গা সম্পর্কে সহজ প্রশ্ন করুন।"
+  },
+  "steps": [
+    {
+      "n": 1,
+      "label": "Start the question",
+      "phrases": ["What's Rangpur like?", "Tell me about Sylhet."],
+      "hint": { "en": "Ask 'What's ... like?', not 'How is ...?'", "bn": "জায়গা নিয়ে প্রশ্নে 'How is' নয়, 'What's ... like?' বলুন" }
+    },
+    {
+      "n": 2,
+      "label": "Ask about the city",
+      "phrases": ["Is it a big city?", "Is it quiet?"],
+      "hint": { "en": "Yes or no questions are easy.", "bn": "হ্যাঁ/না প্রশ্ন দিয়ে শুরু করুন, সহজ হবে" }
+    },
+    {
+      "n": 3,
+      "label": "Ask about people",
+      "phrases": ["Are the people friendly?", "Are they helpful?"],
+      "hint": { "en": "People first, then place.", "bn": "মানুষের কথা আগে, তারপর শহরের কথা" }
+    },
+    {
+      "n": 4,
+      "label": "Answer a question",
+      "phrases": ["It's a nice place.", "The people are friendly."],
+      "hint": { "en": "Keep the answer short.", "bn": "ছোট করে উত্তর দিন" }
+    }
+  ],
+  "extraPhrases": [
+    {
+      "when": { "en": "When you want more detail", "bn": " আরও কিছু জানতে চাইলে" },
+      "say": "Tell me more.",
+      "note": { "en": "One short line is enough.", "bn": "এক লাইনেই চলবে" }
+    },
+    {
+      "when": { "en": "At the end", "bn": "কথা শেষে" },
+      "say": "Thanks for telling me."
+    }
+  ],
+  "trap": {
+    "id": "how-is-place",
+    "wrong": "How is Rangpur?",
+    "right": "What's Rangpur like?",
+    "banglaMeaning": "রংপুর কেমন?",
+    "explanation": {
+      "en": "For a place, we ask 'What's it like?', not 'How is it?'.",
+      "bn": "জায়গা সম্পর্কে ইংরেজিতে 'How is?' বলা হয় না। বলুন 'What's it like?'"
+    },
+    "tip": { "en": "What's + place + like?", "bn": "ফরম্যাট: What's + জায়গা + like?" }
+  },
+  "goldenDialogue": {
+    "title": "Two towns",
+    "turns": [
+      { "speaker": "rafi", "text": "Hi Sara! How is Rangpur?", "isMistake": true },
+      { "speaker": "sara", "text": "You mean, \"What's Rangpur like\"?" },
+      { "speaker": "rafi", "text": "Yes! What's Rangpur like?" },
+      { "speaker": "sara", "text": "It's a quiet city. The people are friendly." },
+      { "speaker": "rafi", "text": "Nice! I'm from Mirpur." }
+    ]
+  },
+  "yourTurn": {
+    "model": "What's Rangpur like? Is it a big city? Are the people friendly? It's a nice place.",
+    "template": "What's {{place}} like? Is it a {{size}} city? Are the people {{quality}}?",
+    "blanks": [
+      { "key": "place", "prompt": { "en": "Your town", "bn": "আপনার শহর" } },
+      { "key": "size", "prompt": { "en": "Big or small", "bn": "বড় না ছোট" } },
+      { "key": "quality", "prompt": { "en": "One kind word", "bn": "একটি ভালো গুণ" } }
+    ],
+    "studentVariant": "What's Sylhet like?"
+  },
+  "sayItAloud": [
+    {
+      "situation": { "en": "You want to know about Sylhet.", "bn": "সিলেট সম্পর্কে জানতে চান।" },
+      "goodAnswers": ["What's Sylhet like?"]
+    },
+    {
+      "situation": { "en": "A friend is new in your town. Ask about the people.", "bn": "বন্ধু নতুন শহরে এসেছে। মানুষের কথা জিজ্ঞেস করুন।" },
+      "goodAnswers": ["Are the people friendly?"]
+    },
+    {
+      "situation": { "en": "Someone asks, 'What's your town like?'", "bn": "কেউ জিজ্ঞেস করল, 'What's your town like?'" },
+      "goodAnswers": ["It's a nice place.", "The people are friendly."]
+    }
+  ],
+  "challenge": {
+    "en": "Ask one friend about their hometown in English today.",
+    "bn": "আজই এক বন্ধুকে ইংরেজিতে তার শহর সম্পর্কে জিজ্ঞেস করুন।"
+  },
+  "nowYouCan": {
+    "en": "You can ask about a place with 'What's it like?'.",
+    "bn": "এখন 'What's it like?' দিয়ে কোনো জায়গা সম্পর্কে প্রশ্ন করতে পারেন।"
+  }
+}

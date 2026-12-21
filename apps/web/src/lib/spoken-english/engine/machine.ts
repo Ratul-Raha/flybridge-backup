@@ -1,12 +1,12 @@
-import type { ExpressLesson } from "../schema.ts";
-import { buildExpressPrompts } from "./express.ts";
+import type { Lesson } from "../schema.ts";
+import { buildLessonPrompts } from "./modes.ts";
 import { gradeAnswer, isScored, MAX_ATTEMPTS } from "./grade.ts";
 import type { EngineEvent, EngineState, Prompt, TurnResult } from "./types.ts";
 
 export { MAX_ATTEMPTS };
 
-export function createEngine(lesson: ExpressLesson): EngineState {
-  const prompts = buildExpressPrompts(lesson);
+export function createEngine(lesson: Lesson): EngineState {
+  const prompts = buildLessonPrompts(lesson);
   return {
     lesson,
     prompts,

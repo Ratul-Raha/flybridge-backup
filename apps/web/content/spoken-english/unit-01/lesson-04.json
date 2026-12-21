@@ -1,0 +1,101 @@
+{
+  "id": "u01-l04",
+  "unit": 1,
+  "number": 4,
+  "type": "express",
+  "level": "A1",
+  "title": "How to spell your name",
+  "intro": {
+    "en": "Spell your name clearly, letter by letter.",
+    "bn": "নামটা একে একে অক্ষরে স্পষ্ট করে বলুন — বাংলা অনুবাদ এড়িয়ে চলুন।"
+  },
+  "steps": [
+    {
+      "n": 1,
+      "label": "Ask a name",
+      "phrases": ["What's your name?", "May I know your name?"],
+      "hint": { "en": "A short question is best.", "bn": "ছোট প্রশ্নই ভালো" }
+    },
+    {
+      "n": 2,
+      "label": "Ask to spell",
+      "phrases": ["How do you spell your name?", "Can you spell it, please?"],
+      "hint": { "en": "Use 'spell', not 'spelling'.", "bn": "'spelling' নয়, 'spell' ব্যবহার করুন" }
+    },
+    {
+      "n": 3,
+      "label": "Spell it",
+      "phrases": ["It's R-A-F-I.", "R-A-F-I."],
+      "hint": { "en": "Say each letter slowly.", "bn": "প্রত্যেক অক্ষর ধীরে ধীরে বলুন" }
+    },
+    {
+      "n": 4,
+      "label": "Confirm",
+      "phrases": ["R-A-F-I. Got it, thanks.", "Yes, that's right."],
+      "hint": { "en": "End with a thank you.", "bn": "শেষে একটা ধন্যবাদ দিন" }
+    }
+  ],
+  "extraPhrases": [
+    {
+      "when": { "en": "When a letter repeats", "bn": "একই অক্ষর দুবার হলে" },
+      "say": "Double S.",
+      "note": { "en": "H-A-Double S-A-N = HASAN.", "bn": "H-A-Double S-A-N মানে HASAN" }
+    },
+    {
+      "when": { "en": "When you did not hear", "bn": "শুনতে না পেলে" },
+      "say": "Sorry, can you repeat that?"
+    }
+  ],
+  "trap": {
+    "id": "name-spelling",
+    "wrong": "My name spelling is R-A-F-I",
+    "right": "It's R-A-F-I.",
+    "banglaMeaning": "আমার নামের বানান R-A-F-I",
+    "explanation": {
+      "en": "Say 'It's R-A-F-I', not 'My name spelling is...'.",
+      "bn": "'My name spelling is...' বলা হয় না। বলুন 'It's R-A-F-I.'"
+    }
+  },
+  "goldenDialogue": {
+    "title": "At the counter",
+    "turns": [
+      { "speaker": "officer", "text": "What's your name?" },
+      { "speaker": "rafi", "text": "My name spelling is R-A-F-I", "isMistake": true },
+      { "speaker": "officer", "text": "You mean, \"It's R-A-F-I\"?" },
+      { "speaker": "rafi", "text": "Yes! It's R-A-F-I. R-A-F-I." },
+      { "speaker": "officer", "text": "Got it, thanks." }
+    ]
+  },
+  "yourTurn": {
+    "model": "My name is Rafi Hasan. It's R-A-F-I. H-A-S-A-N. Nice to meet you.",
+    "template": "My name is {{fullName}}. It's {{firstName}}. {{lastName}}.",
+    "blanks": [
+      { "key": "fullName", "prompt": { "en": "Your full name", "bn": "আপনার পুরো নাম" } },
+      { "key": "firstName", "prompt": { "en": "Spelled first name", "bn": "প্রথম নামের বানান" } },
+      { "key": "lastName", "prompt": { "en": "Spelled last name", "bn": "শেষ নামের বানান" } }
+    ],
+    "studentVariant": "It's H-A-Double S-A-N."
+  },
+  "sayItAloud": [
+    {
+      "situation": { "en": "Someone asks you to spell your name.", "bn": "কেউ আপনার নামের বানান জিজ্ঞেস করল।" },
+      "goodAnswers": ["It's R-A-F-I."]
+    },
+    {
+      "situation": { "en": "You want to know a friend's spelling.", "bn": "বন্ধুর নামের বানান জানতে চান।" },
+      "goodAnswers": ["How do you spell your name?"]
+    },
+    {
+      "situation": { "en": "The name is Hassan. Say it clearly.", "bn": "নাম Hassan — স্পষ্ট করে বলুন।" },
+      "goodAnswers": ["H-A-Double S-A-N."]
+    }
+  ],
+  "challenge": {
+    "en": "Record yourself spelling your full name twice, slowly.",
+    "bn": "আজই আপনার পুরো নাম দুবার ধীরে ধীরে বানান করে রেকর্ড করুন।"
+  },
+  "nowYouCan": {
+    "en": "You can spell your name letter by letter.",
+    "bn": "এখন আপনার নাম একে একে অক্ষরে বলতে পারেন।"
+  }
+}

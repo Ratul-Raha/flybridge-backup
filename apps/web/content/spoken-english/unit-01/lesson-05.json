@@ -1,0 +1,105 @@
+{
+  "id": "u01-l05",
+  "unit": 1,
+  "number": 5,
+  "type": "express",
+  "level": "A1",
+  "title": "How to talk about family",
+  "intro": {
+    "en": "Talk about your family in short, simple lines.",
+    "bn": "পরিবারের কথা ছোট ছোট বাক্যে বলুন — বাংলা অনুবাদ করবেন না।"
+  },
+  "steps": [
+    {
+      "n": 1,
+      "label": "Introduce someone",
+      "phrases": ["This is my cousin, Mitu.", "This is my sister."],
+      "hint": { "en": "This is + name.", "bn": "এইভাবে চিনিয়ে দিন: This is + নাম" }
+    },
+    {
+      "n": 2,
+      "label": "Say the relation",
+      "phrases": ["He's my cousin.", "She's my cousin."],
+      "hint": { "en": "Cousin alone is enough.", "bn": "'cousin brother' নয়, শুধু 'cousin' বলুন" }
+    },
+    {
+      "n": 3,
+      "label": "Count the family",
+      "phrases": ["There are four of us.", "We are a family of five."],
+      "hint": { "en": "There are + number + of us.", "bn": "সংখ্যা বলুন 'There are ... of us' দিয়ে" }
+    },
+    {
+      "n": 4,
+      "label": "Ask about family",
+      "phrases": ["Do you have any brothers or sisters?", "How many are you in your family?"],
+      "hint": { "en": "One question at a time.", "bn": "একবারে একটিমাত্র প্রশ্ন করুন" }
+    }
+  ],
+  "extraPhrases": [
+    {
+      "when": { "en": "When you mean a close friend", "bn": "বন্ধুকে পরিবারের মতো বলতে" },
+      "say": "He's like family."
+    },
+    {
+      "when": { "en": "At the end", "bn": "কথা শেষে" },
+      "say": "Nice to meet your family."
+    }
+  ],
+  "trap": {
+    "id": "cousin-brother",
+    "wrong": "He's my cousin brother",
+    "right": "He's my cousin.",
+    "banglaMeaning": "সে আমার চাচাতো ভাই",
+    "explanation": {
+      "en": "In English, just say 'He's my cousin'.",
+      "bn": "ইংরেজিতে 'cousin brother' বলা হয় না। বলুন 'He's my cousin.'"
+    },
+    "tip": { "en": "Also: 'There are four of us', not 'We are four brothers and sisters'.", "bn": "আরও: 'There are four of us' — 'We are four brothers and sisters' নয়" }
+  },
+  "goldenDialogue": {
+    "title": "Lucky Khala's visit",
+    "turns": [
+      { "speaker": "lucky_khala", "text": "Who is this, Rafi?" },
+      { "speaker": "rafi", "text": "He's my cousin brother", "isMistake": true },
+      { "speaker": "lucky_khala", "text": "You mean, \"He's my cousin\"?" },
+      { "speaker": "rafi", "text": "Yes! He's my cousin. His name is Hasan." },
+      { "speaker": "lucky_khala", "text": "Lovely! How many are you in your family?" },
+      { "speaker": "rafi", "text": "We are four brothers and sisters", "isMistake": true },
+      { "speaker": "lucky_khala", "text": "Say it this way: \"There are four of us.\"" },
+      { "speaker": "rafi", "text": "There are four of us." }
+    ]
+  },
+  "yourTurn": {
+    "model": "This is my cousin, Hasan. He's my cousin. There are four of us.",
+    "template": "This is my {{relation}}, {{name}}. {{pronoun}} my {{relation}}. There are {{count}} of us.",
+    "blanks": [
+      { "key": "relation", "prompt": { "en": "Cousin or sister", "bn": "চাচাতো ভাই বা বোন" } },
+      { "key": "name", "prompt": { "en": "Their name", "bn": "তার নাম" } },
+      { "key": "pronoun", "prompt": { "en": "He's or She's", "bn": "He's না She's" } },
+      { "key": "count", "prompt": { "en": "How many of you", "bn": "মোট কতজন" } }
+    ],
+    "studentVariant": "She's my sister."
+  },
+  "sayItAloud": [
+    {
+      "situation": { "en": "You show a photo of your cousin.", "bn": "আপনি আপনার চাচাতো ভাইয়ের ছবি দেখাচ্ছেন।" },
+      "goodAnswers": ["This is my cousin, Hasan.", "He's my cousin."]
+    },
+    {
+      "situation": { "en": "Someone asks how many in your family.", "bn": "কেউ জিজ্ঞেস করল পরিবারে কতজন।" },
+      "goodAnswers": ["There are four of us."]
+    },
+    {
+      "situation": { "en": "You want to ask about a friend's family.", "bn": "বন্ধুর পরিবার সম্পর্কে জানতে চান।" },
+      "goodAnswers": ["Do you have any brothers or sisters?"]
+    }
+  ],
+  "challenge": {
+    "en": "Tell one friend about your family in four short lines today.",
+    "bn": "আজই এক বন্ধুকে চার লাইনে আপনার পরিবারের কথা বলুন।"
+  },
+  "nowYouCan": {
+    "en": "You can introduce family members with short English lines.",
+    "bn": "এখন ছোট ইংরেজি বাক্যে পরিবারের সদস্যদের চিনিয়ে দিতে পারেন।"
+  }
+}

@@ -13,6 +13,10 @@ import { Order } from "./models/order";
 import { CourseEnrollment } from "./models/enrollment";
 import { CourseProgress } from "./models/course-progress";
 import { QuizAttempt } from "./models/quiz-attempt";
+import {
+  SpokenEnglishProgress,
+  SpokenEnglishTrapHit,
+} from "./models/spoken-english-progress";
 import { BotConfig } from "./models/bot-config";
 import { BotTool } from "./models/bot-tool";
 import { BotRule } from "./models/bot-rule";
@@ -55,6 +59,8 @@ void Order;
 void CourseEnrollment;
 void CourseProgress;
 void QuizAttempt;
+void SpokenEnglishProgress;
+void SpokenEnglishTrapHit;
 void BotConfig;
 void BotTool;
 void BotRule;

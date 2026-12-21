@@ -1,0 +1,102 @@
+{
+  "id": "u01-l06",
+  "unit": 1,
+  "number": 6,
+  "type": "express",
+  "level": "A1",
+  "title": "How to talk about your work",
+  "intro": {
+    "en": "Say what you do in two short sentences.",
+    "bn": "কম বাংলায়, ছোট ইংরেজি বাক্যে আপনার কাজের কথা বলুন।"
+  },
+  "steps": [
+    {
+      "n": 1,
+      "label": "Say your job",
+      "phrases": ["I work at a bank.", "I work at a private bank."],
+      "hint": { "en": "Work at + place.", "bn": "কাজের জায়গা বলুন 'work at' দিয়ে" }
+    },
+    {
+      "n": 2,
+      "label": "Say your role",
+      "phrases": ["I'm a banker.", "I'm a teacher."],
+      "hint": { "en": "I'm a + job.", "bn": "পেশা বলুন 'I'm a ...' দিয়ে" }
+    },
+    {
+      "n": 3,
+      "label": "Ask about work",
+      "phrases": ["Where do you work?", "What do you do?"],
+      "hint": { "en": "Ask one short question.", "bn": "একটা ছোট প্রশ্ন জিজ্ঞেস করুন" }
+    },
+    {
+      "n": 4,
+      "label": "Say the city",
+      "phrases": ["I work in Dhaka.", "I work in Sylhet."],
+      "hint": { "en": "Work in + city.", "bn": "শহরের নামে 'work in' ব্যবহার করুন" }
+    }
+  ],
+  "extraPhrases": [
+    {
+      "when": { "en": "If you study", "bn": "পড়াশোনা করলে" },
+      "say": "I'm a student at Dhaka College."
+    },
+    {
+      "when": { "en": "At the end", "bn": "কথা শেষে" },
+      "say": "Nice talking to you."
+    }
+  ],
+  "trap": {
+    "id": "do-job",
+    "wrong": "I do job",
+    "right": "I work at a bank.",
+    "banglaMeaning": "আমি চাকরি করি",
+    "explanation": {
+      "en": "Say 'I work at a bank', not 'I do job'.",
+      "bn": "'I do job' ভুল। বলুন 'I work at a bank.'"
+    },
+    "tip": { "en": "work at + place / I'm a + job", "bn": "work at + জায়গা / I'm a + পেশা" }
+  },
+  "goldenDialogue": {
+    "title": "A new colleague",
+    "turns": [
+      { "speaker": "sara", "text": "What do you do, Rafi?" },
+      { "speaker": "rafi", "text": "I do job", "isMistake": true },
+      { "speaker": "sara", "text": "You mean, \"I work at a bank\"?" },
+      { "speaker": "rafi", "text": "Yes! I'm a banker. I work at a private bank." },
+      { "speaker": "sara", "text": "Where do you work?" },
+      { "speaker": "rafi", "text": "I work in Dhaka." }
+    ]
+  },
+  "yourTurn": {
+    "model": "I'm a banker. I work at a private bank in Dhaka. What do you do?",
+    "template": "I'm a {{job}}. I work at {{workplace}} in {{city}}. What do you do?",
+    "blanks": [
+      { "key": "job", "prompt": { "en": "Your job", "bn": "আপনার পেশা" } },
+      { "key": "workplace", "prompt": { "en": "Where you work", "bn": "কর্মস্থল" } },
+      { "key": "city", "prompt": { "en": "Your city", "bn": "আপনার শহর" } }
+    ],
+    "studentVariant": "I'm a student at Dhaka College."
+  },
+  "sayItAloud": [
+    {
+      "situation": { "en": "A new colleague asks about your work.", "bn": "নতুন সহকর্মী আপনার কাজ সম্পর্কে জিজ্ঞেস করল।" },
+      "goodAnswers": ["I work at a bank.", "I'm a banker."]
+    },
+    {
+      "situation": { "en": "You want to ask a friend's job.", "bn": "বন্ধুর পেশা জানতে চান।" },
+      "goodAnswers": ["What do you do?", "Where do you work?"]
+    },
+    {
+      "situation": { "en": "Someone asks where you work.", "bn": "কেউ জিজ্ঞেস করল কোথায় কাজ করেন।" },
+      "goodAnswers": ["I work in Dhaka."]
+    }
+  ],
+  "challenge": {
+    "en": "Tell two people your job in English today.",
+    "bn": "আজই দুইজনকে ইংরেজিতে আপনার পেশার কথা বলুন।"
+  },
+  "nowYouCan": {
+    "en": "You can say what you do and where you work.",
+    "bn": "এখন আপনি কী করেন এবং কোথায় কাজ করেন তা বলতে পারেন।"
+  }
+}

@@ -2,7 +2,7 @@ import "server-only";
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { Lesson, formatLessonError, type ExpressLesson } from "./schema.ts";
+import { Lesson, formatLessonError, type Lesson as LessonType } from "./schema.ts";
 
 export type LessonSummary = {
   id: string;
@@ -15,7 +15,7 @@ export type LessonSummary = {
 
 const CONTENT_DIR = path.join(process.cwd(), "content", "spoken-english");
 
-async function readLessonFile(filePath: string): Promise<ExpressLesson> {
+async function readLessonFile(filePath: string): Promise<LessonType> {
   const raw = await readFile(filePath, "utf8");
   let json: unknown;
   try {
@@ -61,7 +61,7 @@ export async function listLessons(): Promise<LessonSummary[]> {
   return lessons.sort((a, b) => a.unit - b.unit || a.number - b.number);
 }
 
-export async function getLesson(lessonId: string): Promise<ExpressLesson | null> {
+export async function getLesson(lessonId: string): Promise<LessonType | null> {
   // lessonId like "u01-l01" -> unit-01/lesson-01.json
   const m = /^u(\d{2})-l(\d{2})$/.exec(lessonId);
   if (!m) return null;

@@ -1,0 +1,109 @@
+{
+  "id": "u01-l08",
+  "unit": 1,
+  "number": 8,
+  "type": "game",
+  "level": "A1",
+  "title": "Speaking games: say it fast",
+  "intro": {
+    "en": "Five quick games. Speak before you translate.",
+    "bn": "পাঁচটি দ্রুত খেলা। অনুবাদ করার আগেই ইংরেজিতে বলুন।"
+  },
+  "games": [
+    {
+      "id": "who-am-i",
+      "kind": "whoAmI",
+      "title": { "en": "Who am I?", "bn": "আমি কে?" },
+      "instruction": { "en": "Ask me yes/no questions to guess who I am.", "bn": "হ্যাঁ/না প্রশ্ন করে আমি কে তা অনুমান করুন।" },
+      "answers": [
+        {
+          "name": "a famous cricketer",
+          "hints": [
+            { "en": "Are you a sportsman?", "bn": "আপনি কি খেলোয়াড়?" },
+            { "en": "Do you play cricket?", "bn": "আপনি কি ক্রিকেট খেলেন?" }
+          ]
+        },
+        {
+          "name": "a famous singer",
+          "hints": [
+            { "en": "Are you a singer?", "bn": "আপনি কি গায়ক?" },
+            { "en": "Do you sing in Bangla?", "bn": "আপনি কি বাংলা গান গান?" }
+          ]
+        },
+        {
+          "name": "a famous actor",
+          "hints": [
+            { "en": "Are you an actor?", "bn": "আপনি কি অভিনেতা?" },
+            { "en": "Do you work in films?", "bn": "আপনি কি সিনেমায় কাজ করেন?" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "race-30",
+      "kind": "race30",
+      "title": { "en": "30-second race", "bn": "৩০ সেকেন্ডের দৌড়" },
+      "instruction": { "en": "Answer each question in one short line.", "bn": "প্রতিটি প্রশ্নের এক লাইনে উত্তর দিন।" },
+      "questions": [
+        {
+          "prompt": { "en": "What's your name?", "bn": "আপনার নাম কী?" },
+          "acceptableAnswers": ["I'm Rafi.", "My name is Rafi."]
+        },
+        {
+          "prompt": { "en": "How old are you?", "bn": "আপনার বয়স কত?" },
+          "acceptableAnswers": ["I'm twenty-four."]
+        },
+        {
+          "prompt": { "en": "Where do you work?", "bn": "আপনি কোথায় কাজ করেন?" },
+          "acceptableAnswers": ["I work in Dhaka.", "I work at a bank."]
+        }
+      ]
+    },
+    {
+      "id": "finish-it",
+      "kind": "finishIt",
+      "title": { "en": "Finish it!", "bn": "শেষ করুন!" },
+      "instruction": { "en": "Complete the starter in three seconds.", "bn": "তিন সেকেন্ডে বাক্যটি শেষ করুন।" },
+      "starters": [
+        { "starter": "I'm from...", "acceptableAnswers": ["I'm from Sylhet.", "I'm from Rangpur."] },
+        { "starter": "I work at...", "acceptableAnswers": ["I work at a bank."] },
+        { "starter": "There are...", "acceptableAnswers": ["There are four of us."] }
+      ]
+    },
+    {
+      "id": "number-ping-pong",
+      "kind": "numberPingPong",
+      "title": { "en": "Number ping-pong", "bn": "সংখ্যার খেলা" },
+      "instruction": { "en": "Say the number clearly. Practise stress: thirteen vs thirty.", "bn": "সংখ্যাটি স্পষ্ট করে বলুন। thirteen ও thirty-র চাপে অভ্যাস করুন।" },
+      "pairs": [
+        { "prompt": { "en": "Say this number: 13", "bn": "এই সংখ্যাটি বলুন: 13" }, "expected": "thirteen" },
+        { "prompt": { "en": "Say this number: 30", "bn": "এই সংখ্যাটি বলুন: 30" }, "expected": "thirty" },
+        { "prompt": { "en": "Say this number: 14", "bn": "এই সংখ্যাটি বলুন: 14" }, "expected": "fourteen" },
+        { "prompt": { "en": "Say this number: 40", "bn": "এই সংখ্যাটি বলুন: 40" }, "expected": "forty" },
+        { "prompt": { "en": "Say this number: 15", "bn": "এই সংখ্যাটি বলুন: 15" }, "expected": "fifteen" },
+        { "prompt": { "en": "Say this number: 50", "bn": "এই সংখ্যাটি বলুন: 50" }, "expected": "fifty" },
+        { "prompt": { "en": "Say this number: 19", "bn": "এই সংখ্যাটি বলুন: 19" }, "expected": "nineteen" },
+        { "prompt": { "en": "Say this number: 90", "bn": "এই সংখ্যাটি বলুন: 90" }, "expected": "ninety" }
+      ]
+    },
+    {
+      "id": "spell-it-fast",
+      "kind": "spellItFast",
+      "title": { "en": "Spell it fast", "bn": "দ্রুত বানান" },
+      "instruction": { "en": "Spell each name letter by letter.", "bn": "প্রতিটি নাম একে একে অক্ষরে বলুন।" },
+      "names": [
+        { "name": "Rafi", "spelled": "R-A-F-I" },
+        { "name": "Hasan", "spelled": "H-A-Double S-A-N" },
+        { "name": "Mitu", "spelled": "M-I-T-U" }
+      ]
+    }
+  ],
+  "challenge": {
+    "en": "Pick one game and play it with a friend in English today.",
+    "bn": "আজই একটি খেলা বেছে নিয়ে বন্ধুর সাথে ইংরেজিতে খেলুন।"
+  },
+  "nowYouCan": {
+    "en": "You can answer simple questions quickly in English.",
+    "bn": "এখন সহজ প্রশ্নের দ্রুত ইংরেজি উত্তর দিতে পারেন।"
+  }
+}

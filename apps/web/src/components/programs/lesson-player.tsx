@@ -26,7 +26,18 @@ import { trackUsageEvent } from "@/lib/usage/client";
 import { SpokenEnglishSimulator } from "@/components/spoken-english/simulator";
 import { Mic } from "lucide-react";
 
-const AVAILABLE_SPOKEN_LESSONS = new Set(["u01-l01"]);
+const AVAILABLE_SPOKEN_LESSONS = new Set([
+  "u01-l01",
+  "u01-l02",
+  "u01-l03",
+  "u01-l04",
+  "u01-l05",
+  "u01-l06",
+  "u01-l07",
+  "u01-l08",
+  "u01-l09",
+  "u01-l10",
+]);
 
 function spokenLessonId(courseSlug: string, moduleIndex: number, lessonIndex: number): string | null {
   if (courseSlug !== "easy-smart-spoken-english") return null;

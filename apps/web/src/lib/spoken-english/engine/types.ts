@@ -1,4 +1,4 @@
-import type { ExpressLesson } from "../schema.ts";
+import type { Lesson } from "../schema.ts";
 
 export type PhaseId =
   | "intro"
@@ -8,6 +8,15 @@ export type PhaseId =
   | "roleplay"
   | "fillSpeak"
   | "situations"
+  | "story"
+  | "game"
+  | "mission"
+  | "fixTrap"
+  | "fillGap"
+  | "reading"
+  | "form"
+  | "speaking"
+  | "canDo"
   | "challenge"
   | "done";
 
@@ -19,6 +28,17 @@ export type PromptKind =
   | "roleplay"
   | "fillSpeak"
   | "situation"
+  | "storyGap"
+  | "trueFalse"
+  | "game"
+  | "number"
+  | "spell"
+  | "mission"
+  | "fixTrap"
+  | "fillGap"
+  | "formItem"
+  | "speaking"
+  | "canDo"
   | "challenge";
 
 export type Prompt = {
@@ -56,7 +76,7 @@ export type TurnResult = {
 };
 
 export type EngineState = {
-  lesson: ExpressLesson;
+  lesson: Lesson;
   prompts: Prompt[];
   index: number; // current prompt index
   attempt: number; // attempts on current prompt
