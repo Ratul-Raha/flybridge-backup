@@ -24,10 +24,11 @@ function emailToAllUsers(templateId: string): AutomationNode {
   });
 }
 
-function emailToUser(templateId: string): AutomationNode {
+function emailToUser(templateId: string, options: { once?: boolean } = {}): AutomationNode {
   return actionNode("send_email", {
     to: { mode: "path", value: "user.email" },
     templateId,
+    ...(options.once ? { once: true } : {}),
   });
 }
 
@@ -57,7 +58,7 @@ function buildNurtureGraph(): AutomationGraph {
   const course = emailToUser("nurture-course");
   const resources = emailToUser("nurture-resources");
   const readiness = emailToUser("nurture-readiness");
-  const certificate = emailToUser("nurture-certificate");
+  const certificate = emailToUser("nurture-certificate", { once: true });
 
   const d1 = delayNode(3);
   const d2 = delayNode(3);
@@ -105,7 +106,7 @@ function buildProgressCertGraph(): AutomationGraph {
 
   const half = condNode("user.id", "progress_gte", "50");
   const certified = condNode("user.id", "has_certificate", "");
-  const sendCert = emailToUser("nurture-certificate");
+  const sendCert = emailToUser("nurture-certificate", { once: true });
 
   const nodes = [trigger, half, certified, sendCert, end];
   const e = (source: AutomationNode, target: AutomationNode, handle?: "true" | "false") =>

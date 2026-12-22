@@ -52,6 +52,8 @@ export type AutomationNodeData = {
   headers?: string;
   duration?: number;
   unit?: DelayUnit;
+  /** Send at most once per (user, course, template); see lib/automation/send-once.ts. */
+  once?: boolean;
 };
 
 export type AutomationNode = {

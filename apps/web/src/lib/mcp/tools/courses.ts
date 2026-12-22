@@ -11,6 +11,7 @@ import {
   updateCourse,
 } from "@/lib/courses/write";
 import { COURSE_CATEGORIES } from "@/lib/course-categories";
+import { serverIdentity } from "@/lib/mcp/identity";
 import type { McpAuth } from "@/lib/mcp/auth";
 import { McpToolError, defineTool } from "@/lib/mcp/tool";
 
@@ -124,6 +125,11 @@ export function registerCourseTools(server: McpServer, auth: McpAuth): void {
               0,
             ),
           },
+          // Which database/environment this write landed in. If a later read
+          // says "Course not found", compare this with the `server` block that
+          // list_all_courses / get_course_detail return — a mismatch means the
+          // write and the read hit different databases, not a lost course.
+          server: serverIdentity(),
           next: "Review it with get_course_detail, attach media with attach_asset, then call publish_course.",
         };
       } catch (error) {

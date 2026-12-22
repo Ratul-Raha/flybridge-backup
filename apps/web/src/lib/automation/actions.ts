@@ -1,6 +1,7 @@
 import "server-only";
 
-import { sendEmail } from "@/lib/email";
+import { sendBulkEmail } from "@/lib/email";
+import type { BulkRecipient } from "@/lib/email/bulk";
 import { User } from "@/lib/models/user";
 import { Notification } from "@/lib/models/notification";
 import { connectDb } from "@/lib/db";
@@ -9,6 +10,8 @@ import { resolvePath } from "./conditions";
 import { renderEmailTemplate, renderEmailSubject } from "./render";
 import { renderTemplate } from "./template";
 import { resolveEmailTemplate } from "./email-template-store";
+import { claimSendOnce, isSendOnceTemplate, scopeFromPayload } from "./send-once";
+import { dbSendLedger } from "./send-ledger";
 import { pushToUsers } from "@/lib/push";
 import { assertSafeFetchUrl } from "@/lib/url-safety";
 import { MAX_DELAY_MS, SYNC_DELAY_MAX_MS, type AutomationNode, type RecipientSetting } from "./types";
@@ -20,28 +23,42 @@ export type ActionResult = {
   detail?: unknown;
 };
 
+const HAS_PLACEHOLDERS = /\{\{\s*[\w.]+/;
+
 async function resolveRecipients(
   setting: RecipientSetting,
   payload: EventPayload,
-): Promise<string[]> {
+): Promise<BulkRecipient[]> {
   switch (setting.mode) {
     case "path": {
       const value = resolvePath(payload, setting.value);
-      if (Array.isArray(value)) return value.map((v) => String(v));
-      if (value) return [String(value)];
-      return [];
+      const list = Array.isArray(value) ? value : value ? [value] : [];
+      return list
+        .map((v) => String(v).trim())
+        .filter(Boolean)
+        .map((email) => ({ email }));
     }
     case "fixed":
       return setting.value
         .split(/[,\n]/)
         .map((e) => e.trim())
-        .filter(Boolean);
+        .filter(Boolean)
+        .map((email) => ({ email }));
     case "role": {
-      const emails = await User.find({ email: { $regex: /@/ } })
-        .select("email")
+      // Names come along so {{user.name}} resolves per recipient. Users with
+      // no email address are excluded here; unsubscribed ones are dropped by
+      // the mailer layer.
+      const users = await User.find({ email: { $regex: /@/ } })
+        .select("_id name email")
         .limit(500)
         .lean();
-      return emails.map((u) => u.email as string);
+      return users
+        .filter((u) => u.email)
+        .map((u) => ({
+          id: u._id.toString(),
+          name: (u.name as string) ?? "",
+          email: u.email as string,
+        }));
     }
     default:
       return [];
@@ -65,30 +82,97 @@ async function actionSendEmail(node: AutomationNode, payload: EventPayload): Pro
     };
   }
   const template = data.templateId ? await resolveEmailTemplate(data.templateId) : undefined;
-  const subject = renderEmailSubject(
-    template?.subject ?? data.subject ?? "FlyBridge notification",
-    payload,
-  );
-  const html = template
-    ? renderEmailTemplate(template.body, payload)
+
+  // Some templates must only ever reach a learner once (the certificate push
+  // re-fires on every progress update, and the nurture Day-12 step can send
+  // the same template again). Claim the send before delivering it.
+  if (isSendOnceTemplate(data.templateId, data.once === true)) {
+    const scope = scopeFromPayload(payload as Record<string, unknown>, data.templateId);
+    const claimed = await claimSendOnce(dbSendLedger, scope);
+    if (!claimed) {
+      return {
+        ok: true,
+        detail: {
+          skipped: "already-sent",
+          templateId: data.templateId,
+          userId: scope.userId,
+          courseId: scope.courseId,
+        },
+      };
+    }
+  }
+
+  const subjectTemplate = template?.subject ?? data.subject ?? "FlyBridge notification";
+  const bodyTemplate = template?.body ?? data.body ?? "";
+  const htmlTemplate = template
+    ? template.body
     : `<div style="font-family:'Segoe UI',Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;"><div style="background:#0FA968;border-radius:16px 16px 0 0;padding:18px 24px;color:#fff;font-weight:700;letter-spacing:0.5px;">FlyBridge</div><div style="border:1px solid #E7EAF2;border-top:none;border-radius:0 0 16px 16px;padding:24px;color:#122043;font-size:14px;line-height:1.7;white-space:pre-wrap;">${renderEmailTemplate(
-        data.body ?? "",
+        bodyTemplate,
         payload,
       )
         .replace(/</g, "&lt;")
         .replace(/\n/g, "<br/>")}</div></div>`;
-  const result = await sendEmail({
-    to: recipients,
-    subject,
-    html,
+
+  // A template with {{placeholders}} is rendered per recipient, so
+  // {{user.name}} is that person's name rather than the event's user.
+  const personalized =
+    HAS_PLACEHOLDERS.test(subjectTemplate) || HAS_PLACEHOLDERS.test(bodyTemplate);
+
+  const result = await sendBulkEmail({
+    recipients,
+    subject: renderEmailSubject(subjectTemplate, payload),
+    html: personalized ? htmlTemplate : renderEmailTemplate(htmlTemplate, payload),
+    render: personalized
+      ? (recipient) => {
+          const baseUser = (payload.user ?? {}) as {
+            id?: string;
+            name?: string;
+            email?: string;
+          };
+          const scoped = {
+            ...payload,
+            user: {
+              ...baseUser,
+              id: recipient.id ?? baseUser.id ?? "",
+              name: recipient.name || baseUser.name || "",
+              email: recipient.email,
+            },
+          } as EventPayload;
+          return {
+            subject: renderEmailSubject(subjectTemplate, scoped),
+            html: renderEmailTemplate(htmlTemplate, scoped),
+          };
+        }
+      : undefined,
     tracking: {
       campaign: data.templateId ?? "automation",
       templateId: data.templateId,
       kind: "automation",
     },
   });
-  if (!result.ok) return { ok: false, error: result.error ?? "Email send failed" };
-  return { ok: true, detail: { recipients: recipients.length } };
+
+  if (!result.ok) {
+    return {
+      ok: false,
+      error: result.error ?? "Email send failed",
+      detail: {
+        recipients: result.total,
+        sent: result.sent,
+        failed: result.failed,
+        batches: result.batches.length,
+        skipped: result.skipped,
+      },
+    };
+  }
+  return {
+    ok: true,
+    detail: {
+      recipients: result.total,
+      sent: result.sent,
+      batches: result.batches.length,
+      skipped: result.skipped,
+    },
+  };
 }
 
 async function actionSendNotification(

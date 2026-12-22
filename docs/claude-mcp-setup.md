@@ -17,7 +17,7 @@ Each admin actor gets its own **read/write pair**, so run it four times:
 
 Every actor can both read and write — the key you connect with decides the scope, and the pair decides who the call is attributed to.
 
-## Step 2 — Add the env vars on the VPS
+## Step 2 — Add the env vars on the VPS.
 
 SSH into the VPS and open the env file your app already uses (`apps/web/.env.local`, or whatever `deploy-flybridge.sh` loads):
 
@@ -261,6 +261,12 @@ Rules:
 - Each call is audited like any other MCP tool, and anything the route records itself (e.g. `triggeredBy`) is attributed to the key's actor.
 
 For the everyday paths, prefer the purpose-built tools (`search_leads`, `update_lead`, `create_course`, `send_email_to_users`, …): they have friendlier schemas and, for sends, lower caps. The `api_*` tools are the escape hatch for everything else.
+
+## Seminars and the announcement automation
+
+Seminars have **no `published` flag** — a seminar is announced the moment it is created. `POST /api/seminars`, the ops bot's `create_seminar` and the MCP `create_seminar` tool all emit `seminar.created`, which is what the "Seminar announcement" automation triggers on (it emails every user, plus the in-app notification and push handlers). There is no separate publish step; if you do not want an announcement, create the seminar through the admin UI with the automation switched off, or deactivate the automation first.
+
+`create_seminar` therefore emails the whole user base as a side effect. Treat it as a broadcast, not a draft.
 
 ## Resources (read-only snapshots)
 

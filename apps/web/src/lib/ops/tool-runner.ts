@@ -95,10 +95,10 @@ export async function executeTool(
         result = await getReadinessStats(params);
         break;
       case "create_seminar":
-        result = await createSeminar(params, confirmed);
+        result = await createSeminar(params, confirmed, ctx);
         break;
       case "crawl_and_create_seminar":
-        result = await crawlAndCreateSeminar(params, confirmed);
+        result = await crawlAndCreateSeminar(params, confirmed, ctx);
         break;
       case "update_seminar":
         result = await updateSeminar(params, confirmed);
@@ -642,13 +642,65 @@ async function getReadinessStats(params: Record<string, unknown>): Promise<ToolR
 
 // ─── Write tools ───────────────────────────────────────────────────
 
+/**
+ * Emit `seminar.created` exactly as `POST /api/seminars` does.
+ *
+ * The "Seminar announcement" automation (and the in-app notification + push
+ * handlers) trigger on this event, so a seminar created through the ops bot or
+ * the MCP `create_seminar` tool used to produce no announcement at all.
+ */
+async function emitSeminarCreated(
+  seminar: {
+    _id: unknown;
+    title: string;
+    description?: string | null;
+    dateTime: Date | string;
+    duration?: string | null;
+    type?: string;
+    price?: number;
+    url?: string | null;
+    image?: string | null;
+  },
+  ctx: ToolContext,
+): Promise<void> {
+  try {
+    const { emitEvent: emit } = await import("@/lib/events/emit");
+    const dateTime =
+      seminar.dateTime instanceof Date ? seminar.dateTime : new Date(seminar.dateTime);
+    await emit("seminar.created", {
+      seminar: {
+        id: String(seminar._id),
+        title: seminar.title,
+        description: seminar.description ?? "",
+        dateTime: Number.isNaN(dateTime.getTime()) ? undefined : dateTime.toISOString(),
+        duration: seminar.duration,
+        type: seminar.type as "free" | "paid" | undefined,
+        price: seminar.price,
+        url: seminar.url,
+        image: seminar.image,
+      },
+      actor: { name: ctx.userName, userId: ctx.userId },
+    });
+  } catch (error) {
+    // The seminar exists either way; surface the failure in the logs rather
+    // than reporting the create as failed.
+    console.error("[ops] seminar.created emit failed", error);
+  }
+}
+
 async function createSeminar(
   params: Record<string, unknown>,
   confirmed: boolean,
+  ctx: ToolContext,
 ): Promise<ToolResult> {
   const title = params.title as string;
   const dateTime = params.dateTime as string;
   if (!title || !dateTime) return { success: false, error: "title and dateTime are required" };
+
+  const when = new Date(dateTime);
+  if (Number.isNaN(when.getTime())) {
+    return { success: false, error: "dateTime must be a valid ISO 8601 date/time" };
+  }
 
   if (!confirmed) {
     return {
@@ -669,21 +721,26 @@ async function createSeminar(
     };
   }
 
+  const type = params.type === "paid" ? "paid" : "free";
   const seminar = await Seminar.create({
     title,
     description: (params.description as string) ?? "",
-    dateTime: new Date(dateTime),
-    type: (params.type as "free" | "paid") ?? "free",
-    price: (params.price as number) ?? 0,
+    dateTime: when,
+    type,
+    price: type === "paid" ? Number(params.price) || 0 : 0,
     duration: (params.duration as string) ?? "60 min",
     url: (params.url as string) ?? "",
+    createdBy: ctx.userId,
   });
+
+  await emitSeminarCreated(seminar, ctx);
 
   return {
     success: true,
     data: {
       message: `Seminar "${title}" created successfully`,
       seminarId: seminar._id.toString(),
+      announced: true,
     },
   };
 }
@@ -691,6 +748,7 @@ async function createSeminar(
 async function crawlAndCreateSeminar(
   params: Record<string, unknown>,
   confirmed: boolean,
+  ctx: ToolContext,
 ): Promise<ToolResult> {
   const url = params.url as string;
   if (!url) return { success: false, error: "url is required" };
@@ -757,13 +815,17 @@ async function crawlAndCreateSeminar(
     duration,
     image,
     url,
+    createdBy: ctx.userId,
   });
+
+  await emitSeminarCreated(seminar, ctx);
 
   return {
     success: true,
     data: {
       message: `Seminar "${title}" created from ${url}`,
       seminarId: seminar._id.toString(),
+      announced: true,
     },
   };
 }

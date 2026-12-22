@@ -1,11 +1,11 @@
 import "server-only";
 import {
   S3Client,
-  PutObjectCommand,
   GetObjectCommand,
   DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { createS3Client, presignPut } from "@/lib/s3-presign";
 
 export const S3_REGION = process.env.AWS_REGION ?? "eu-north-1";
 export const S3_BUCKET = process.env.S3_BUCKET ?? "";
@@ -18,12 +18,10 @@ let memoClient: S3Client | null = null;
 
 export function s3Client(): S3Client {
   if (memoClient) return memoClient;
-  memoClient = new S3Client({
+  memoClient = createS3Client({
     region: S3_REGION,
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID ?? "",
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? "",
-    },
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
   });
   return memoClient;
 }
@@ -108,16 +106,13 @@ export async function presignPutUrl(
   contentType: string,
   size: number
 ): Promise<string> {
-  return getSignedUrl(
-    s3Client(),
-    new PutObjectCommand({
-      Bucket: S3_BUCKET,
-      Key: key,
-      ContentType: contentType,
-      ContentLength: size,
-    }),
-    { expiresIn: 15 * 60 }
-  );
+  return presignPut(s3Client(), {
+    bucket: S3_BUCKET,
+    key,
+    contentType,
+    size,
+    expiresIn: 15 * 60,
+  });
 }
 
 export async function presignGetUrl(

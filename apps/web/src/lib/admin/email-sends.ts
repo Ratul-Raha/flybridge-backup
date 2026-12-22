@@ -41,6 +41,9 @@ export async function getEmailSendAnalytics(
   const range = resolveDashboardRange(selection);
   const { start, end } = range;
   const dateMatch = { createdAt: { $gte: start, $lt: end } };
+  // Only rows the provider actually accepted count as sent. A failed or
+  // partially failed send must never inflate the "sent" metric.
+  const sentMatch = { ...dateMatch, status: "sent" };
 
   const [
     operations,
@@ -55,13 +58,13 @@ export async function getEmailSendAnalytics(
   ] = await Promise.all([
     EmailSend.countDocuments(dateMatch),
     EmailSend.aggregate<{ _id: null; recipients: number }>([
-      { $match: dateMatch },
+      { $match: sentMatch },
       { $group: { _id: null, recipients: { $sum: "$recipients" } } },
     ]),
     EmailClick.countDocuments(dateMatch),
     EmailClick.distinct("recipient", { ...dateMatch, recipient: { $nin: ["", null] } }),
     EmailSend.aggregate<{ _id: string; recipients: number }>([
-      { $match: dateMatch },
+      { $match: sentMatch },
       {
         $group: {
           _id: {
@@ -91,7 +94,7 @@ export async function getEmailSendAnalytics(
       },
     ]),
     EmailSend.aggregate<{ _id: string; sends: number; recipients: number }>([
-      { $match: dateMatch },
+      { $match: sentMatch },
       {
         $group: {
           _id: "$campaign",

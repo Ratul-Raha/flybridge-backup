@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { readSession } from "@/lib/auth/session";
 import { getUsageAnalytics } from "@/lib/admin/overview-analytics";
 import { dashboardSelectionFromParams } from "@/lib/admin/dashboard-range";
-import { MULTI_CURRENCY_CODES, type SupportedCurrency } from "@/lib/pricing";
+import { resolveCurrency } from "@/lib/pricing";
 
 export async function GET(request: NextRequest) {
   const session = await readSession();
@@ -10,10 +10,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const raw = request.nextUrl.searchParams.get("currency") ?? "USD";
-  const currency = (MULTI_CURRENCY_CODES as readonly string[]).includes(raw.toUpperCase())
-    ? (raw.toUpperCase() as SupportedCurrency)
-    : "USD";
+  const currency = resolveCurrency(request.nextUrl.searchParams.get("currency"));
 
   try {
     const selection = dashboardSelectionFromParams(request.nextUrl.searchParams);

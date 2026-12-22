@@ -4,6 +4,7 @@ import { readSession } from "@/lib/auth/session";
 import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { getAdminDashboardActivity } from "@/lib/dashboard/admin";
 import { getOverviewAnalytics } from "@/lib/admin/overview-analytics";
+import { DEFAULT_CURRENCY } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Admin | FlyBridge",
@@ -15,7 +16,7 @@ export default async function AdminPage() {
   if (session.role !== "admin") redirect("/dashboard/profile");
 
   const [analytics, activity] = await Promise.all([
-    getOverviewAnalytics({ period: "30d" }, "USD"),
+    getOverviewAnalytics({ period: "30d" }, DEFAULT_CURRENCY),
     getAdminDashboardActivity(),
   ]);
 

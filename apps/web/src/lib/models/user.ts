@@ -32,6 +32,8 @@ const userSchema = new Schema(
       index: true,
     },
     signupSource: { type: String, default: null },
+    /** Set when the user unsubscribes from announcement/automation email. */
+    emailOptOut: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );

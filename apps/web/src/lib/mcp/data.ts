@@ -11,7 +11,9 @@ import {
 } from "@/lib/models/lead";
 import { serializeLead } from "@/lib/leads";
 import { Course, type CourseDoc } from "@/lib/models/course";
+import { courseLookup } from "@/lib/courses/lookup";
 import { CourseEnrollment } from "@/lib/models/enrollment";
+import { serverIdentity } from "@/lib/mcp/identity";
 import type { McpAuth } from "@/lib/mcp/auth";
 
 /**
@@ -95,19 +97,22 @@ export async function listAllCourses(limit: number) {
       createdAt: c.createdAt,
     })),
     total: courses.length,
+    server: serverIdentity(),
   };
 }
 
 /** Admin view of one course by id or slug, or null when it does not exist. */
 export async function getCourseDetail(identifier: string) {
   await connectDb();
-  const trimmed = identifier.trim();
-  const doc = /^[0-9a-f]{24}$/i.test(trimmed)
-    ? await Course.findById(trimmed)
-    : await Course.findOne({ slug: trimmed.toLowerCase() });
-  if (!doc) return null;
-  const enrollmentCount = await CourseEnrollment.countDocuments({ course: doc._id });
-  return { course: courseSummary(doc.toObject()), enrollmentCount };
+  // Same resolution order as the write layer (id first, then slug), so a
+  // course that was just created can never be found by one path and missed by
+  // the other.
+  const lookup = courseLookup(identifier);
+  const doc = lookup.id ? await Course.findById(lookup.id) : null;
+  const course = doc ?? (await Course.findOne({ slug: lookup.slug }));
+  if (!course) return null;
+  const enrollmentCount = await CourseEnrollment.countDocuments({ course: course._id });
+  return { course: courseSummary(course.toObject()), enrollmentCount, server: serverIdentity() };
 }
 
 /** CRM lead search. Returns at most `perPage` rows (100 is the ceiling). */

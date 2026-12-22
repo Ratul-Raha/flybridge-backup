@@ -3,7 +3,7 @@ import "server-only";
 import { connectDb } from "@/lib/db";
 import { User } from "@/lib/models/user";
 import { Lead } from "@/lib/models/lead";
-import { sendEmail } from "@/lib/email";
+import { sendBulkEmail } from "@/lib/email";
 import { renderEmailSubject, renderEmailTemplate } from "@/lib/automation/render";
 import {
   isCustomTemplateId,
@@ -25,8 +25,6 @@ export const MAX_SUBJECT = 200;
 export const MAX_HTML = 200_000;
 /** `{{placeholder}}` rendering is one send per recipient, so it is capped lower. */
 export const MAX_PERSONALIZED = 200;
-/** Resend batch size used for non-personalized sends. */
-export const SEND_BATCH = 100;
 export const ALLOWED_ROLES = ["admin", "moderator", "user"] as const;
 
 const HAS_PLACEHOLDERS = /\{\{\s*[\w.]+/;
@@ -263,29 +261,30 @@ export type CampaignSendInput = {
   triggeredBy?: string;
   kind?: "bulk" | "automation" | "transactional" | "test";
   /** Extra render context per recipient, e.g. `{ lead: { … } }` for lead campaigns. */
-  extraPayload?: (recipient: EmailRecipient) => Record<string, unknown>;
+  extraPayload?: (recipient: {
+    email: string;
+    name?: string;
+    id?: string;
+  }) => Record<string, unknown>;
 };
 
 export type CampaignSendResult = {
-  ok: true;
+  ok: boolean;
+  error?: string;
   sent: number;
   total: number;
   failed: string[];
+  skipped: { invalid: number; suppressed: number; duplicate: number };
   personalized: boolean;
   campaign: string;
   templateId?: string;
 };
 
-function chunk<T>(items: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
-  return out;
-}
-
 /**
  * Send one campaign to an already-resolved recipient list. Content with
- * `{{placeholders}}` is rendered per recipient (capped at MAX_PERSONALIZED);
- * everything else goes out in batches of 100.
+ * `{{placeholders}}` is rendered and sent per recipient (capped at
+ * MAX_PERSONALIZED); everything else goes out in provider-sized batches.
+ * Unsubscribed and email-less recipients are dropped by the mailer layer.
  */
 export async function sendCampaign(input: CampaignSendInput): Promise<CampaignSendResult> {
   const { recipients, subject, html } = input;
@@ -310,38 +309,34 @@ export async function sendCampaign(input: CampaignSendInput): Promise<CampaignSe
     triggeredBy: input.triggeredBy,
   };
 
-  const failed: string[] = [];
-  if (personalized) {
-    for (const r of recipients) {
-      const payload = {
-        user: { id: r.id, name: r.name, email: r.email },
-        ...(input.extraPayload?.(r) ?? {}),
-      };
-      const res = await sendEmail({
-        to: r.email,
-        subject: renderEmailSubject(subject, payload),
-        html: renderEmailTemplate(html, payload),
-        tracking,
-      });
-      if (!res.ok) failed.push(r.email);
-    }
-  } else {
-    for (const batch of chunk(recipients, SEND_BATCH)) {
-      const res = await sendEmail({
-        to: batch.map((r) => r.email),
-        subject,
-        html,
-        tracking,
-      });
-      if (!res.ok) failed.push(...batch.map((r) => r.email));
-    }
-  }
+  const result = await sendBulkEmail({
+    recipients: recipients.map((r) => ({ email: r.email, name: r.name, id: r.id })),
+    subject,
+    html,
+    // Personalized content is rendered and sent per recipient, so
+    // {{user.name}} resolves for each person.
+    render: personalized
+      ? (r) => {
+          const payload = {
+            user: { id: r.id, name: r.name, email: r.email },
+            ...(input.extraPayload?.(r) ?? {}),
+          };
+          return {
+            subject: renderEmailSubject(subject, payload),
+            html: renderEmailTemplate(html, payload),
+          };
+        }
+      : undefined,
+    tracking,
+  });
 
   return {
-    ok: true,
-    sent: recipients.length - failed.length,
-    total: recipients.length,
-    failed,
+    ok: result.ok,
+    error: result.error,
+    sent: result.sent,
+    total: result.total,
+    failed: result.failed,
+    skipped: result.skipped,
     personalized,
     campaign: campaignSlug,
     templateId: input.templateId,

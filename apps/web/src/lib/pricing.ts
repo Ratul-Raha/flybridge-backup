@@ -1,6 +1,24 @@
 export const MULTI_CURRENCY_CODES = ["USD", "BDT"] as const;
 export type SupportedCurrency = (typeof MULTI_CURRENCY_CODES)[number];
 
+/**
+ * The currency the platform actually sells in. Checkout sends BDT and the
+ * order amounts (999, 5999, …) are BDT magnitudes, so dashboard and report
+ * labels must default to BDT — labelling them "USD" misstates the revenue.
+ */
+export const DEFAULT_CURRENCY: SupportedCurrency = "BDT";
+
+/**
+ * Resolve a `?currency=` query value, falling back to the platform currency for
+ * a missing or unsupported code.
+ */
+export function resolveCurrency(raw: string | null | undefined): SupportedCurrency {
+  const code = String(raw ?? "").trim().toUpperCase();
+  return (MULTI_CURRENCY_CODES as readonly string[]).includes(code)
+    ? (code as SupportedCurrency)
+    : DEFAULT_CURRENCY;
+}
+
 export type CurrencyPrices = Partial<Record<SupportedCurrency, number>>;
 export type StoredPrices = { [K in SupportedCurrency]?: number | null | undefined };
 

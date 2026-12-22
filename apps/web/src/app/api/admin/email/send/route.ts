@@ -42,10 +42,11 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({
-      ok: true,
+      ok: result.ok,
       sent: result.sent,
       total: result.total,
       failed: result.failed,
+      ...(result.error ? { error: result.error } : {}),
     });
   } catch (error) {
     if (error instanceof EmailCampaignError) {

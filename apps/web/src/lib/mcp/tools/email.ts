@@ -83,7 +83,9 @@ async function runSend(
   args: { subject?: string; html?: string; templateId?: string; campaign?: string },
   recipients: EmailRecipient[],
   auth: McpAuth,
-  extra?: { extraPayload?: (r: EmailRecipient) => Record<string, unknown> },
+  extra?: {
+    extraPayload?: (r: { email: string; name?: string; id?: string }) => Record<string, unknown>;
+  },
 ) {
   try {
     const content = await resolveContent(args);
@@ -281,7 +283,9 @@ export function registerEmailTools(server: McpServer, auth: McpAuth): void {
           MAX_TARGETED,
         );
         return await runSend(args, recipients, auth, {
-          extraPayload: (r) => ({ lead: { id: r.id, name: r.name, email: r.email } }),
+          extraPayload: (r) => ({
+            lead: { id: r.id ?? "", name: r.name ?? "", email: r.email },
+          }),
         });
       } catch (error) {
         return rethrow(error);

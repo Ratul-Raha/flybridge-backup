@@ -12,6 +12,7 @@ import {
 import {
   MULTI_CURRENCY_CODES,
   CURRENCY_SYMBOLS,
+  DEFAULT_CURRENCY,
   formatMoney,
   type SupportedCurrency,
 } from "@/lib/pricing";
@@ -28,7 +29,7 @@ const STORAGE_KEY = "flybridge.currency";
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
 export function CurrencyProvider({ children }: { children: ReactNode }) {
-  const [currency, setCurrencyState] = useState<SupportedCurrency>("USD");
+  const [currency, setCurrencyState] = useState<SupportedCurrency>(DEFAULT_CURRENCY);
 
   useEffect(() => {
     try {

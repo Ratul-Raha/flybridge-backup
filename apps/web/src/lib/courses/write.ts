@@ -3,6 +3,7 @@ import "server-only";
 import type { HydratedDocument } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { Course, isCourseCategory, type CourseDoc } from "@/lib/models/course";
+import { courseLookup } from "@/lib/courses/lookup";
 import { sanitizePrices } from "@/lib/pricing";
 import { parseCourseDiscount } from "@/lib/course-discount";
 import { revalidateCourseListings } from "@/lib/course-cache";
@@ -490,10 +491,10 @@ export async function attachAsset(
 /** Resolve a course by id or slug for the MCP tools. */
 export async function findCourseForWrite(identifier: string): Promise<CourseDocument | null> {
   await connectDb();
-  const trimmed = identifier.trim();
-  if (/^[0-9a-f]{24}$/i.test(trimmed)) {
-    const byId = await Course.findById(trimmed);
+  const lookup = courseLookup(identifier);
+  if (lookup.id) {
+    const byId = await Course.findById(lookup.id);
     if (byId) return byId;
   }
-  return Course.findOne({ slug: trimmed.toLowerCase() });
+  return Course.findOne({ slug: lookup.slug });
 }
