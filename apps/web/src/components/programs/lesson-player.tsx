@@ -23,7 +23,7 @@ import { ProtectedContent } from "./protected-content";
 import { Watermark } from "./watermark";
 import { BengaliText } from "../bengali-text";
 import { trackUsageEvent } from "@/lib/usage/client";
-import { SpokenEnglishSimulator } from "@/components/spoken-english/simulator";
+import { SpokenEnglishQaSimulator } from "@/components/spoken-english/qa-simulator";
 import { Mic } from "lucide-react";
 
 const AVAILABLE_SPOKEN_LESSONS = new Set([
@@ -816,7 +816,7 @@ export function LessonPlayer({
                         Listen to the teacher, tap the mic to answer, and get instant feedback. You can also type if the mic is unavailable.
                       </p>
                     </div>
-                    <SpokenEnglishSimulator lessonId={speakLessonId} />
+                    <SpokenEnglishQaSimulator lessonId={speakLessonId} />
                   </div>
                 </div>
               ) : tab === "lesson" || (!current.quiz && !speakLessonId) ? (

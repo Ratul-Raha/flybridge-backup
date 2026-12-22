@@ -1,19 +1,25 @@
 import { notFound } from "next/navigation";
-import { SpokenEnglishSimulator } from "@/components/spoken-english/simulator";
-import { getLesson } from "@/lib/spoken-english/content";
+import { SpokenEnglishQaSimulator } from "@/components/spoken-english/qa-simulator";
+import { getQaPack } from "@/lib/spoken-english/qa/content";
 
 export default async function SpeakLessonPage({
   params,
 }: {
   params: { slug: string; lessonId: string };
 }) {
-  const { lessonId } = params;
-  const lesson = await getLesson(lessonId);
-  if (!lesson) notFound();
+  const { slug, lessonId } = params;
+  const match = /(\d+)\s*$/.exec(lessonId);
+  const lessonNumber = match ? Number(match[1]) : NaN;
+
+  const pack = await getQaPack();
+  if (!pack.items.some((item) => item.lesson === lessonNumber)) notFound();
 
   return (
     <main className="min-h-screen bg-slate-50 py-6">
-      <SpokenEnglishSimulator lessonId={lessonId} />
+      <SpokenEnglishQaSimulator
+        lessonId={lessonId}
+        backHref={`/dashboard/courses/${encodeURIComponent(slug)}/speak`}
+      />
     </main>
   );
 }

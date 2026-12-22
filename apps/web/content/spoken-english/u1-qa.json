@@ -1,0 +1,972 @@
+{
+ "unit": 1,
+ "title": "Hello, Me",
+ "items": [
+  {
+   "id": "u1-l1-1",
+   "unit": 1,
+   "lesson": 1,
+   "lesson_title": "How to introduce yourself",
+   "number": 1,
+   "question": "Hello! What's your name?",
+   "question_audio": "u1-l1-q1.mp3",
+   "sample_answer": "I'm Rafi. My name is Rafi Hasan.",
+   "answer_tts_text": "I'm Rafi. My name is Rafi Hasan.",
+   "answer_audio": "u1-l1-a1.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I'm",
+    "My name is"
+   ],
+   "hint_bn": "I'm দিয়ে শুরু করুন, Myself নয়"
+  },
+  {
+   "id": "u1-l1-2",
+   "unit": 1,
+   "lesson": 1,
+   "lesson_title": "How to introduce yourself",
+   "number": 2,
+   "question": "What do you do?",
+   "question_audio": "u1-l1-q2.mp3",
+   "sample_answer": "I'm a banker. I work at a private bank.",
+   "answer_tts_text": "I'm a banker. I work at a private bank.",
+   "answer_audio": "u1-l1-a2.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I'm a",
+    "I work at",
+    "student"
+   ],
+   "hint_bn": "পেশা বা পড়াশোনা বলুন"
+  },
+  {
+   "id": "u1-l1-3",
+   "unit": 1,
+   "lesson": 1,
+   "lesson_title": "How to introduce yourself",
+   "number": 3,
+   "question": "Where are you from?",
+   "question_audio": "u1-l1-q3.mp3",
+   "sample_answer": "I'm from Rangpur.",
+   "answer_tts_text": "I'm from Rangpur.",
+   "answer_audio": "u1-l1-a3.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I'm from"
+   ],
+   "hint_bn": "নিজের জেলা বলুন"
+  },
+  {
+   "id": "u1-l1-4",
+   "unit": 1,
+   "lesson": 1,
+   "lesson_title": "How to introduce yourself",
+   "number": 4,
+   "question": "Where do you live now?",
+   "question_audio": "u1-l1-q4.mp3",
+   "sample_answer": "I live in Dhaka.",
+   "answer_tts_text": "I live in Dhaka.",
+   "answer_audio": "u1-l1-a4.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I live in"
+   ],
+   "hint_bn": "এখন যেখানে থাকেন"
+  },
+  {
+   "id": "u1-l1-5",
+   "unit": 1,
+   "lesson": 1,
+   "lesson_title": "How to introduce yourself",
+   "number": 5,
+   "question": "Hi, I'm Sara. Nice to meet you.",
+   "question_audio": "u1-l1-q5.mp3",
+   "sample_answer": "Nice to meet you too, Sara.",
+   "answer_tts_text": "Nice to meet you too, Sara.",
+   "answer_audio": "u1-l1-a5.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "Nice to meet you too"
+   ],
+   "hint_bn": "শেষে too যোগ করুন"
+  },
+  {
+   "id": "u1-l2-1",
+   "unit": 1,
+   "lesson": 2,
+   "lesson_title": "How to talk about your hometown",
+   "number": 1,
+   "question": "Where is your hometown?",
+   "question_audio": "u1-l2-q1.mp3",
+   "sample_answer": "It's in the north of Bangladesh.",
+   "answer_tts_text": "It's in the north of Bangladesh.",
+   "answer_audio": "u1-l2-a1.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "It's in",
+    "north",
+    "south",
+    "east",
+    "west",
+    "far from"
+   ],
+   "hint_bn": "দিক বা দূরত্ব বলুন"
+  },
+  {
+   "id": "u1-l2-2",
+   "unit": 1,
+   "lesson": 2,
+   "lesson_title": "How to talk about your hometown",
+   "number": 2,
+   "question": "What's your hometown like?",
+   "question_audio": "u1-l2-q2.mp3",
+   "sample_answer": "It's a small city. It's quiet and green.",
+   "answer_tts_text": "It's a small city. It's quiet and green.",
+   "answer_audio": "u1-l2-a2.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "It's a",
+    "city",
+    "town",
+    "village"
+   ],
+   "hint_bn": "কেমন জায়গা, তা বলুন"
+  },
+  {
+   "id": "u1-l2-3",
+   "unit": 1,
+   "lesson": 2,
+   "lesson_title": "How to talk about your hometown",
+   "number": 3,
+   "question": "What is your hometown famous for?",
+   "question_audio": "u1-l2-q3.mp3",
+   "sample_answer": "It's famous for its mangoes.",
+   "answer_tts_text": "It's famous for its mangoes.",
+   "answer_audio": "u1-l2-a3.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "famous for"
+   ],
+   "hint_bn": "famous for its দিয়ে বলুন"
+  },
+  {
+   "id": "u1-l2-4",
+   "unit": 1,
+   "lesson": 2,
+   "lesson_title": "How to talk about your hometown",
+   "number": 4,
+   "question": "Do you miss your hometown?",
+   "question_audio": "u1-l2-q4.mp3",
+   "sample_answer": "Yes, I miss it a lot.",
+   "answer_tts_text": "Yes, I miss it a lot.",
+   "answer_audio": "u1-l2-a4.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "miss",
+    "love"
+   ],
+   "hint_bn": "মনের অনুভূতি বলুন"
+  },
+  {
+   "id": "u1-l2-5",
+   "unit": 1,
+   "lesson": 2,
+   "lesson_title": "How to talk about your hometown",
+   "number": 5,
+   "question": "You want to know what Sara's hometown is like. What do you ask?",
+   "question_audio": "u1-l2-q5.mp3",
+   "sample_answer": "What's your hometown like?",
+   "answer_tts_text": "What's your hometown like?",
+   "answer_audio": "u1-l2-a5.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "What's",
+    "like"
+   ],
+   "hint_bn": "How is নয়, What's ... like?"
+  },
+  {
+   "id": "u1-l3-1",
+   "unit": 1,
+   "lesson": 3,
+   "lesson_title": "How to give your phone number",
+   "number": 1,
+   "question": "Can I have your number?",
+   "question_audio": "u1-l3-q1.mp3",
+   "sample_answer": "Sure. It's 01712 345 678.",
+   "answer_tts_text": "Sure. It's zero one seven one two, three four five, six seven eight.",
+   "answer_audio": "u1-l3-a1.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "Sure",
+    "It's"
+   ],
+   "hint_bn": "তিন ভাগে, থেমে থেমে"
+  },
+  {
+   "id": "u1-l3-2",
+   "unit": 1,
+   "lesson": 3,
+   "lesson_title": "How to give your phone number",
+   "number": 2,
+   "question": "Sorry, I spoke too fast. You didn't catch the number. What do you say?",
+   "question_audio": "u1-l3-q2.mp3",
+   "sample_answer": "Sorry, can you say that again?",
+   "answer_tts_text": "Sorry, can you say that again?",
+   "answer_audio": "u1-l3-a2.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "say that again"
+   ],
+   "hint_bn": "ভদ্রভাবে আবার বলতে বলুন"
+  },
+  {
+   "id": "u1-l3-3",
+   "unit": 1,
+   "lesson": 3,
+   "lesson_title": "How to give your phone number",
+   "number": 3,
+   "question": "The price is fifteen or fifty. You are not sure. What do you ask?",
+   "question_audio": "u1-l3-q3.mp3",
+   "sample_answer": "Sorry, was that fifteen or fifty?",
+   "answer_tts_text": "Sorry, was that fifteen or fifty?",
+   "answer_audio": "u1-l3-a3.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "fifteen",
+    "fifty"
+   ],
+   "hint_bn": "জোর খেয়াল করুন"
+  },
+  {
+   "id": "u1-l3-4",
+   "unit": 1,
+   "lesson": 3,
+   "lesson_title": "How to give your phone number",
+   "number": 4,
+   "question": "How old are you?",
+   "question_audio": "u1-l3-q4.mp3",
+   "sample_answer": "I'm twenty-four.",
+   "answer_tts_text": "I'm twenty-four.",
+   "answer_audio": "u1-l3-a4.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I'm"
+   ],
+   "hint_bn": "My age is নয়"
+  },
+  {
+   "id": "u1-l3-5",
+   "unit": 1,
+   "lesson": 3,
+   "lesson_title": "How to give your phone number",
+   "number": 5,
+   "question": "You wrote down a number. How do you check it?",
+   "question_audio": "u1-l3-q5.mp3",
+   "sample_answer": "Let me read it back.",
+   "answer_tts_text": "Let me read it back.",
+   "answer_audio": "u1-l3-a5.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "read it back"
+   ],
+   "hint_bn": "নম্বর মিলিয়ে নিন"
+  },
+  {
+   "id": "u1-l4-1",
+   "unit": 1,
+   "lesson": 4,
+   "lesson_title": "How to spell your name",
+   "number": 1,
+   "question": "How do you spell your name?",
+   "question_audio": "u1-l4-q1.mp3",
+   "sample_answer": "It's R-A-F-I.",
+   "answer_tts_text": "It's R. A. F. I.",
+   "answer_audio": "u1-l4-a1.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "It's",
+    "That's"
+   ],
+   "hint_bn": "spelling শব্দটা লাগবে না"
+  },
+  {
+   "id": "u1-l4-2",
+   "unit": 1,
+   "lesson": 4,
+   "lesson_title": "How to spell your name",
+   "number": 2,
+   "question": "And how do you spell your surname?",
+   "question_audio": "u1-l4-q2.mp3",
+   "sample_answer": "Hasan, H-A-S-A-N.",
+   "answer_tts_text": "Hasan. H. A. S. A. N.",
+   "answer_audio": "u1-l4-a2.mp3",
+   "personal_answer": true,
+   "expected_phrases": [],
+   "hint_bn": "একটা একটা অক্ষর বলুন"
+  },
+  {
+   "id": "u1-l4-3",
+   "unit": 1,
+   "lesson": 4,
+   "lesson_title": "How to spell your name",
+   "number": 3,
+   "question": "What's your email address?",
+   "question_audio": "u1-l4-q3.mp3",
+   "sample_answer": "It's rafi24@email.com.",
+   "answer_tts_text": "It's rafi twenty-four at email dot com.",
+   "answer_audio": "u1-l4-a3.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "at",
+    "dot"
+   ],
+   "hint_bn": "@ হলো at, ফুটকি হলো dot"
+  },
+  {
+   "id": "u1-l4-4",
+   "unit": 1,
+   "lesson": 4,
+   "lesson_title": "How to spell your name",
+   "number": 4,
+   "question": "How do you spell Hassan, with two S's?",
+   "question_audio": "u1-l4-q4.mp3",
+   "sample_answer": "H-A-double S-A-N.",
+   "answer_tts_text": "H. A. double S. A. N.",
+   "answer_audio": "u1-l4-a4.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "double S"
+   ],
+   "hint_bn": "একই অক্ষর পরপর হলে double"
+  },
+  {
+   "id": "u1-l4-5",
+   "unit": 1,
+   "lesson": 4,
+   "lesson_title": "How to spell your name",
+   "number": 5,
+   "question": "You want to know how your new colleague spells her name. What do you ask?",
+   "question_audio": "u1-l4-q5.mp3",
+   "sample_answer": "How do you spell your name?",
+   "answer_tts_text": "How do you spell your name?",
+   "answer_audio": "u1-l4-a5.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "How do you spell",
+    "Can you spell"
+   ],
+   "hint_bn": "বানান জানতে চান"
+  },
+  {
+   "id": "u1-l5-1",
+   "unit": 1,
+   "lesson": 5,
+   "lesson_title": "How to talk about your family",
+   "number": 1,
+   "question": "Do you have any brothers or sisters?",
+   "question_audio": "u1-l5-q1.mp3",
+   "sample_answer": "Yes, I have one brother and one sister.",
+   "answer_tts_text": "Yes, I have one brother and one sister.",
+   "answer_audio": "u1-l5-a1.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I have",
+    "only child"
+   ],
+   "hint_bn": "কয় ভাইবোন বলুন"
+  },
+  {
+   "id": "u1-l5-2",
+   "unit": 1,
+   "lesson": 5,
+   "lesson_title": "How to talk about your family",
+   "number": 2,
+   "question": "Are you the eldest or the youngest?",
+   "question_audio": "u1-l5-q2.mp3",
+   "sample_answer": "I'm the eldest.",
+   "answer_tts_text": "I'm the eldest.",
+   "answer_audio": "u1-l5-a2.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "eldest",
+    "youngest",
+    "middle",
+    "only child"
+   ],
+   "hint_bn": "the যোগ করুন"
+  },
+  {
+   "id": "u1-l5-3",
+   "unit": 1,
+   "lesson": 5,
+   "lesson_title": "How to talk about your family",
+   "number": 3,
+   "question": "Who's this in the photo?",
+   "question_audio": "u1-l5-q3.mp3",
+   "sample_answer": "This is my mother.",
+   "answer_tts_text": "This is my mother.",
+   "answer_audio": "u1-l5-a3.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "This is",
+    "These are"
+   ],
+   "hint_bn": "একজন হলে This is"
+  },
+  {
+   "id": "u1-l5-4",
+   "unit": 1,
+   "lesson": 5,
+   "lesson_title": "How to talk about your family",
+   "number": 4,
+   "question": "What does your father do?",
+   "question_audio": "u1-l5-q4.mp3",
+   "sample_answer": "My father is a farmer.",
+   "answer_tts_text": "My father is a farmer.",
+   "answer_audio": "u1-l5-a4.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "My father is",
+    "He is",
+    "He's"
+   ],
+   "hint_bn": "বাবার পেশা বলুন"
+  },
+  {
+   "id": "u1-l5-5",
+   "unit": 1,
+   "lesson": 5,
+   "lesson_title": "How to talk about your family",
+   "number": 5,
+   "question": "Introduce your cousin to a colleague.",
+   "question_audio": "u1-l5-q5.mp3",
+   "sample_answer": "This is my cousin, Sumon.",
+   "answer_tts_text": "This is my cousin, Sumon.",
+   "answer_audio": "u1-l5-a5.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "cousin"
+   ],
+   "hint_bn": "cousin brother বলবেন না"
+  },
+  {
+   "id": "u1-l6-1",
+   "unit": 1,
+   "lesson": 6,
+   "lesson_title": "How to talk about your work or study",
+   "number": 1,
+   "question": "Do you work or study?",
+   "question_audio": "u1-l6-q1.mp3",
+   "sample_answer": "I work at a bank.",
+   "answer_tts_text": "I work at a bank.",
+   "answer_audio": "u1-l6-a1.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I work",
+    "I study",
+    "I'm a student",
+    "looking for a job"
+   ],
+   "hint_bn": "I do job নয়"
+  },
+  {
+   "id": "u1-l6-2",
+   "unit": 1,
+   "lesson": 6,
+   "lesson_title": "How to talk about your work or study",
+   "number": 2,
+   "question": "Which department do you work in?",
+   "question_audio": "u1-l6-q2.mp3",
+   "sample_answer": "I work in accounts.",
+   "answer_tts_text": "I work in accounts.",
+   "answer_audio": "u1-l6-a2.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I work in",
+    "I study"
+   ],
+   "hint_bn": "work in এর পরে বিভাগ"
+  },
+  {
+   "id": "u1-l6-3",
+   "unit": 1,
+   "lesson": 6,
+   "lesson_title": "How to talk about your work or study",
+   "number": 3,
+   "question": "What are your working hours?",
+   "question_audio": "u1-l6-q3.mp3",
+   "sample_answer": "I work from nine to five.",
+   "answer_tts_text": "I work from nine to five.",
+   "answer_audio": "u1-l6-a3.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "from",
+    "to",
+    "in the morning"
+   ],
+   "hint_bn": "কখন কাজ বা ক্লাস"
+  },
+  {
+   "id": "u1-l6-4",
+   "unit": 1,
+   "lesson": 6,
+   "lesson_title": "How to talk about your work or study",
+   "number": 4,
+   "question": "How do you like your job?",
+   "question_audio": "u1-l6-q4.mp3",
+   "sample_answer": "It's busy, but I love it.",
+   "answer_tts_text": "It's busy, but I love it.",
+   "answer_audio": "u1-l6-a4.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "like",
+    "love",
+    "busy"
+   ],
+   "hint_bn": "এক লাইনে মনের কথা"
+  },
+  {
+   "id": "u1-l6-5",
+   "unit": 1,
+   "lesson": 6,
+   "lesson_title": "How to talk about your work or study",
+   "number": 5,
+   "question": "You're looking for a job. So, what do you do?",
+   "question_audio": "u1-l6-q5.mp3",
+   "sample_answer": "I'm looking for a job.",
+   "answer_tts_text": "I'm looking for a job.",
+   "answer_audio": "u1-l6-a5.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "looking for a job"
+   ],
+   "hint_bn": "সোজাসুজি বলুন"
+  },
+  {
+   "id": "u1-l7-1",
+   "unit": 1,
+   "lesson": 7,
+   "lesson_title": "Story: Rafi's first day",
+   "number": 1,
+   "question": "Good morning. You must be Rafi.",
+   "question_audio": "u1-l7-q1.mp3",
+   "sample_answer": "Good morning, sir. I'm Rafi.",
+   "answer_tts_text": "Good morning, sir. I'm Rafi.",
+   "answer_audio": "u1-l7-a1.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "I'm Rafi",
+    "Yes"
+   ],
+   "hint_bn": "রাফি হয়ে উত্তর দিন"
+  },
+  {
+   "id": "u1-l7-2",
+   "unit": 1,
+   "lesson": 7,
+   "lesson_title": "Story: Rafi's first day",
+   "number": 2,
+   "question": "Rangpur? What's it like?",
+   "question_audio": "u1-l7-q2.mp3",
+   "sample_answer": "It's a small, green city. It's famous for its mangoes.",
+   "answer_tts_text": "It's a small, green city. It's famous for its mangoes.",
+   "answer_audio": "u1-l7-a2.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "small",
+    "green",
+    "mangoes"
+   ],
+   "hint_bn": "ছোট, সবুজ, আমের জন্য বিখ্যাত"
+  },
+  {
+   "id": "u1-l7-3",
+   "unit": 1,
+   "lesson": 7,
+   "lesson_title": "Story: Rafi's first day",
+   "number": 3,
+   "question": "And what do you do here?",
+   "question_audio": "u1-l7-q3.mp3",
+   "sample_answer": "I work in accounts. It's my first job!",
+   "answer_tts_text": "I work in accounts. It's my first job!",
+   "answer_audio": "u1-l7-a3.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "accounts",
+    "first job"
+   ],
+   "hint_bn": "accounts আর প্রথম চাকরি"
+  },
+  {
+   "id": "u1-l7-4",
+   "unit": 1,
+   "lesson": 7,
+   "lesson_title": "Story: Rafi's first day",
+   "number": 4,
+   "question": "So, Rafi, do you have any brothers or sisters?",
+   "question_audio": "u1-l7-q4.mp3",
+   "sample_answer": "Yes, I have a brother and a sister. I'm the eldest.",
+   "answer_tts_text": "Yes, I have a brother and a sister. I'm the eldest.",
+   "answer_audio": "u1-l7-a4.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "brother",
+    "sister",
+    "eldest"
+   ],
+   "hint_bn": "এক ভাই, এক বোন, রাফি বড়"
+  },
+  {
+   "id": "u1-l7-5",
+   "unit": 1,
+   "lesson": 7,
+   "lesson_title": "Story: Rafi's first day",
+   "number": 5,
+   "question": "Can I have your number? It's for the team list.",
+   "question_audio": "u1-l7-q5.mp3",
+   "sample_answer": "Sure. It's 01712 345 678.",
+   "answer_tts_text": "Sure. It's zero one seven one two, three four five, six seven eight.",
+   "answer_audio": "u1-l7-a5.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "Sure"
+   ],
+   "hint_bn": "তিন ভাগে বলুন"
+  },
+  {
+   "id": "u1-l8-1",
+   "unit": 1,
+   "lesson": 8,
+   "lesson_title": "Game: Who am I?",
+   "number": 1,
+   "question": "Are you a student?",
+   "question_audio": "u1-l8-q1.mp3",
+   "sample_answer": "No, I'm not.",
+   "answer_tts_text": "No, I'm not.",
+   "answer_audio": "u1-l8-a1.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "Yes, I am",
+    "No, I'm not"
+   ],
+   "hint_bn": "Are you প্রশ্নে I am"
+  },
+  {
+   "id": "u1-l8-2",
+   "unit": 1,
+   "lesson": 8,
+   "lesson_title": "Game: Who am I?",
+   "number": 2,
+   "question": "Do you live in Bangladesh?",
+   "question_audio": "u1-l8-q2.mp3",
+   "sample_answer": "Yes, I do.",
+   "answer_tts_text": "Yes, I do.",
+   "answer_audio": "u1-l8-a2.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "Yes, I do",
+    "No, I don't"
+   ],
+   "hint_bn": "Do you প্রশ্নে I do"
+  },
+  {
+   "id": "u1-l8-3",
+   "unit": 1,
+   "lesson": 8,
+   "lesson_title": "Game: Who am I?",
+   "number": 3,
+   "question": "Are you from Dhaka?",
+   "question_audio": "u1-l8-q3.mp3",
+   "sample_answer": "No, I'm not. I'm from Rangpur.",
+   "answer_tts_text": "No, I'm not. I'm from Rangpur.",
+   "answer_audio": "u1-l8-a3.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I am",
+    "I'm not"
+   ],
+   "hint_bn": "পুরো উত্তর দিন"
+  },
+  {
+   "id": "u1-l8-4",
+   "unit": 1,
+   "lesson": 8,
+   "lesson_title": "Game: Who am I?",
+   "number": 4,
+   "question": "Are you over thirty?",
+   "question_audio": "u1-l8-q4.mp3",
+   "sample_answer": "No, I'm not. I'm twenty-four.",
+   "answer_tts_text": "No, I'm not. I'm twenty-four.",
+   "answer_audio": "u1-l8-a4.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I am",
+    "I'm not"
+   ],
+   "hint_bn": "thirty তে জোর আগে"
+  },
+  {
+   "id": "u1-l8-5",
+   "unit": 1,
+   "lesson": 8,
+   "lesson_title": "Game: Who am I?",
+   "number": 5,
+   "question": "Do you have any brothers or sisters?",
+   "question_audio": "u1-l8-q5.mp3",
+   "sample_answer": "Yes, I do.",
+   "answer_tts_text": "Yes, I do.",
+   "answer_audio": "u1-l8-a5.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "Yes, I do",
+    "No, I don't"
+   ],
+   "hint_bn": "ছোট উত্তর দিন"
+  },
+  {
+   "id": "u1-l9-1",
+   "unit": 1,
+   "lesson": 9,
+   "lesson_title": "Challenge: Meet someone new",
+   "number": 1,
+   "question": "Hi there! I don't think we've met. Can you introduce yourself?",
+   "question_audio": "u1-l9-q1.mp3",
+   "sample_answer": "Hello, I'm Rafi. I'm from Rangpur. Nice to meet you.",
+   "answer_tts_text": "Hello, I'm Rafi. I'm from Rangpur. Nice to meet you.",
+   "answer_audio": "u1-l9-a1.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I'm",
+    "from",
+    "Nice to meet you"
+   ],
+   "hint_bn": "নাম, জেলা, শেষে Nice to meet you"
+  },
+  {
+   "id": "u1-l9-2",
+   "unit": 1,
+   "lesson": 9,
+   "lesson_title": "Challenge: Meet someone new",
+   "number": 2,
+   "question": "Tell me about your hometown.",
+   "question_audio": "u1-l9-q2.mp3",
+   "sample_answer": "It's a small, green city. It's famous for its mangoes.",
+   "answer_tts_text": "It's a small, green city. It's famous for its mangoes.",
+   "answer_audio": "u1-l9-a2.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "It's",
+    "famous for"
+   ],
+   "hint_bn": "কেমন আর কিসের জন্য বিখ্যাত"
+  },
+  {
+   "id": "u1-l9-3",
+   "unit": 1,
+   "lesson": 9,
+   "lesson_title": "Challenge: Meet someone new",
+   "number": 3,
+   "question": "Tell me about your family.",
+   "question_audio": "u1-l9-q3.mp3",
+   "sample_answer": "There are three of us. I'm the eldest.",
+   "answer_tts_text": "There are three of us. I'm the eldest.",
+   "answer_audio": "u1-l9-a3.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "There are",
+    "I'm the",
+    "only child"
+   ],
+   "hint_bn": "There are ... of us"
+  },
+  {
+   "id": "u1-l9-4",
+   "unit": 1,
+   "lesson": 9,
+   "lesson_title": "Challenge: Meet someone new",
+   "number": 4,
+   "question": "And what do you do?",
+   "question_audio": "u1-l9-q4.mp3",
+   "sample_answer": "I'm a banker. I work in accounts.",
+   "answer_tts_text": "I'm a banker. I work in accounts.",
+   "answer_audio": "u1-l9-a4.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I'm a",
+    "I work in",
+    "student"
+   ],
+   "hint_bn": "কাজ বা পড়াশোনা"
+  },
+  {
+   "id": "u1-l9-5",
+   "unit": 1,
+   "lesson": 9,
+   "lesson_title": "Challenge: Meet someone new",
+   "number": 5,
+   "question": "It was nice talking to you. Where am I from? Ask me.",
+   "question_audio": "u1-l9-q5.mp3",
+   "sample_answer": "And you? Where are you from?",
+   "answer_tts_text": "And you? Where are you from?",
+   "answer_audio": "u1-l9-a5.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "Where are you from"
+   ],
+   "hint_bn": "প্রশ্নটা ফিরিয়ে দিন"
+  },
+  {
+   "id": "u1-l10-1",
+   "unit": 1,
+   "lesson": 10,
+   "lesson_title": "Unit 1 check",
+   "number": 1,
+   "question": "Introduce yourself with your name and hometown.",
+   "question_audio": "u1-l10-q1.mp3",
+   "sample_answer": "I'm Rafi. I'm from Rangpur.",
+   "answer_tts_text": "I'm Rafi. I'm from Rangpur.",
+   "answer_audio": "u1-l10-a1.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I'm",
+    "from"
+   ],
+   "hint_bn": "Myself নয়"
+  },
+  {
+   "id": "u1-l10-2",
+   "unit": 1,
+   "lesson": 10,
+   "lesson_title": "Unit 1 check",
+   "number": 2,
+   "question": "How old are you, and how many of you are there?",
+   "question_audio": "u1-l10-q2.mp3",
+   "sample_answer": "I'm twenty-four. There are three of us.",
+   "answer_tts_text": "I'm twenty-four. There are three of us.",
+   "answer_audio": "u1-l10-a2.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I'm",
+    "of us"
+   ],
+   "hint_bn": "বয়স আর ভাইবোন"
+  },
+  {
+   "id": "u1-l10-3",
+   "unit": 1,
+   "lesson": 10,
+   "lesson_title": "Unit 1 check",
+   "number": 3,
+   "question": "You want to know about Rangpur. What do you ask?",
+   "question_audio": "u1-l10-q3.mp3",
+   "sample_answer": "What's Rangpur like?",
+   "answer_tts_text": "What's Rangpur like?",
+   "answer_audio": "u1-l10-a3.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "What's",
+    "like"
+   ],
+   "hint_bn": "How is নয়"
+  },
+  {
+   "id": "u1-l10-4",
+   "unit": 1,
+   "lesson": 10,
+   "lesson_title": "Unit 1 check",
+   "number": 4,
+   "question": "What's your job?",
+   "question_audio": "u1-l10-q4.mp3",
+   "sample_answer": "I'm a banker. I work at a bank.",
+   "answer_tts_text": "I'm a banker. I work at a bank.",
+   "answer_audio": "u1-l10-a4.mp3",
+   "personal_answer": true,
+   "expected_phrases": [
+    "I'm a",
+    "I work",
+    "student"
+   ],
+   "hint_bn": "a বা an বসান"
+  },
+  {
+   "id": "u1-l10-5",
+   "unit": 1,
+   "lesson": 10,
+   "lesson_title": "Unit 1 check",
+   "number": 5,
+   "question": "It was great meeting you!",
+   "question_audio": "u1-l10-q5.mp3",
+   "sample_answer": "Nice to meet you too.",
+   "answer_tts_text": "Nice to meet you too.",
+   "answer_audio": "u1-l10-a5.mp3",
+   "personal_answer": false,
+   "expected_phrases": [
+    "too",
+    "you too"
+   ],
+   "hint_bn": "হাসিমুখে বিদায়"
+  }
+ ],
+ "common_mistakes": [
+  {
+   "wrong": "Myself",
+   "right": "I'm ...",
+   "lessons": [
+    1,
+    7,
+    9,
+    10
+   ]
+  },
+  {
+   "wrong": "How is Rangpur",
+   "right": "What's Rangpur like?",
+   "lessons": [
+    2,
+    10
+   ]
+  },
+  {
+   "wrong": "My age is",
+   "right": "I'm twenty-four.",
+   "lessons": [
+    3,
+    10
+   ]
+  },
+  {
+   "wrong": "My name spelling is",
+   "right": "It's R-A-F-I.",
+   "lessons": [
+    4,
+    10
+   ]
+  },
+  {
+   "wrong": "cousin brother",
+   "right": "cousin",
+   "lessons": [
+    5,
+    10
+   ]
+  },
+  {
+   "wrong": "cousin sister",
+   "right": "cousin",
+   "lessons": [
+    5,
+    10
+   ]
+  },
+  {
+   "wrong": "I do job",
+   "right": "I work at ...",
+   "lessons": [
+    6,
+    7,
+    10
+   ]
+  }
+ ]
+}
