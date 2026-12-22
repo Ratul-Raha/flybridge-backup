@@ -12,7 +12,9 @@ import { normalize } from "@/lib/spoken-english/evaluators/normalize";
 
 export const runtime = "nodejs";
 
-export const MAX_ATTEMPTS = 3;
+// Next.js route files may only export handlers and route config, so this
+// stays module-local (the UI keeps its own copy for the counter).
+const MAX_ATTEMPTS = 3;
 
 type GradeResponse = {
   passed: boolean;
