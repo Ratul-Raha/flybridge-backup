@@ -28,6 +28,7 @@ import {
   Bot,
   Activity,
   Share2,
+  CircleHelp,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/auth-context";
@@ -502,6 +503,20 @@ export function DashboardLayout({
                 active: pathname.startsWith("/dashboard/admin/bot-config"),
               },
             ],
+          },
+        ],
+      });
+    }
+    if (user.accountType === "moderator" || user.accountType === "admin") {
+      segments.push({
+        title: "Help",
+        items: [
+          {
+            kind: "link",
+            label: "Guide",
+            href: "/dashboard/guide",
+            icon: CircleHelp,
+            active: pathname.startsWith("/dashboard/guide"),
           },
         ],
       });
