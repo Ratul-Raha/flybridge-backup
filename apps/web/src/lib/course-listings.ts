@@ -12,7 +12,7 @@ import {
 } from "@/lib/programs";
 import { displayEnrollmentCount } from "@/lib/enrollment-display";
 import { publicCoursePricing } from "@/lib/course-discount";
-import { courseDetails } from "@/app/programs/[slug]/course-data";
+import { courseDetails } from "@/app/(site)/programs/[slug]/course-data";
 import type { DbCourse } from "@/components/programs/db-course-card";
 
 export type PublicCourseListings = {

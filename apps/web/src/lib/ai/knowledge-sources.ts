@@ -4,7 +4,7 @@ import { connectDb } from "@/lib/db";
 import { Seminar } from "@/lib/models/seminar";
 import { Course } from "@/lib/models/course";
 import { programs } from "@/lib/programs";
-import { courseDetails } from "@/app/programs/[slug]/course-data";
+import { courseDetails } from "@/app/(site)/programs/[slug]/course-data";
 import { tokenize, type KnowledgeChunk } from "@/lib/ai/knowledge";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://flybridgeedu.com";

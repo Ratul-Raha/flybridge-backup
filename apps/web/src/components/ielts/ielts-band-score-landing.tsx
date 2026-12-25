@@ -26,7 +26,7 @@ import {
   type CourseBook,
   type CourseDetails,
   type CurriculumSection,
-} from "@/app/programs/[slug]/course-data";
+} from "@/app/(site)/programs/[slug]/course-data";
 import { BengaliText } from "@/components/bengali-text";
 import { WaitlistForm } from "@/components/programs/waitlist-form";
 import {
@@ -42,7 +42,7 @@ import {
   type HeroVersionOption,
 } from "@/components/ielts/interactive";
 import { LandingPixelEvents } from "@/components/ielts/landing-pixel-events";
-import { DbCoursePage } from "@/app/ielts-band-score-machine/db-course-page";
+import { DbCoursePage } from "@/app/(site)/ielts-band-score-machine/db-course-page";
 import { publicCoursePricing } from "@/lib/course-discount";
 import { hasFreePreview } from "@/lib/course-preview";
 import { displayEnrollmentCount } from "@/lib/enrollment-display";

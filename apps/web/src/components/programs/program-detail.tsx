@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
-import type { ComparisonSection, Faq } from "@/app/programs/[slug]/course-data";
+import type { ComparisonSection, Faq } from "@/app/(site)/programs/[slug]/course-data";
 import { BengaliText } from "../bengali-text";
 import { DealCountdown } from "./deal-countdown";
 import { RelatedProgramCard, type RelatedProgram } from "./related-program-card";
